@@ -1,34 +1,54 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Logo } from "./Logo";
+import { ThemeButton } from "./Theme";
 
-const parts = [["guess", "Guess"], ["draw", "Draw"], ["measure", "Measure"], ["history", "History"], ["what-if", "What if"]];
+type Props = {
+  /** Sections of this page ("#draw") or other pages ("/basics/..."). */
+  links: { href: string; name: string }[];
+  /** The current page, when the links are pages. */
+  here?: string;
+  action?: { href: string; name: string };
+};
 
-export function Nav() {
-  const [here, setHere] = useState("guess");
-  const [dark, setDark] = useState(true);
+export function Nav({ links, here: page, action }: Props) {
+  const [here, setHere] = useState(page);
+  const [dark, setDark] = useState(false);
+  const [away, setAway] = useState(false);
+  const key = links.map((l) => l.href).join();
   useEffect(() => {
-    const spy = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setHere(e.target.id)), { rootMargin: "-40% 0px -55% 0px" });
-    parts.forEach(([id]) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+    const spy = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setHere(`#${e.target.id}`)), { rootMargin: "-40% 0px -55% 0px" });
+    key.split(",").forEach((h) => { const el = h.startsWith("#") && document.getElementById(h.slice(1)); if (el) spy.observe(el); });
     // The bar takes on the tone of whichever scene is behind it.
     const scenes = [...document.querySelectorAll<HTMLElement>(".scene")];
+    let last = scrollY;
     const tone = () => {
-      const s = scenes.find((el) => { const q = el.getBoundingClientRect(); return q.top <= 26 && q.bottom > 26; });
+      // Out of the way while reading down, back as soon as you scroll up.
+      const y = scrollY;
+      if (y < 90) setAway(false); else if (Math.abs(y - last) > 6) setAway(y > last);
+      if (Math.abs(y - last) > 6) last = y;
+      const s = scenes.find((el) => { const q = el.getBoundingClientRect(); return q.top <= 38 && q.bottom > 38; });
       if (s) setDark(s.classList.contains("dark"));
     };
     tone();
     addEventListener("scroll", tone, { passive: true });
     addEventListener("resize", tone);
     return () => { spy.disconnect(); removeEventListener("scroll", tone); removeEventListener("resize", tone); };
-  }, []);
+  }, [key]);
   return (
-    <header className={dark ? "nav dark" : "nav"}>
-      <div>
-        <a className="mark" href="#top">NeuralGrad</a>
-        <nav aria-label="Lesson sections">
-          {parts.map(([id, name]) => <a key={id} href={`#${id}`} aria-current={here === id ? "true" : undefined}>{name}</a>)}
-        </nav>
-      </div>
+    <>
       <i className="progress" aria-hidden />
-    </header>
+      <header className={`nav${dark ? " dark" : ""}${away ? " away" : ""}`} onFocus={() => setAway(false)}>
+        <Link className="mark" href="/"><Logo /></Link>
+        <nav aria-label={page ? "Lessons" : "On this page"}>
+          {links.map(({ href, name }) => href.startsWith("#")
+            ? <a key={href} href={href} aria-current={here === href ? "true" : undefined}>{name}</a>
+            : <Link key={href} href={href} aria-current={here === href ? "page" : undefined}>{name}</Link>)}
+        </nav>
+        <ThemeButton />
+        {action && <Link className="btn" href={action.href}>{action.name}</Link>}
+      </header>
+    </>
   );
 }

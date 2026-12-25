@@ -1,0 +1,9 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  # Quiet launch: remove this line when the site goes public.
+  X-Robots-Tag: noindex, nofollow
+
+/_next/static/*
+  Cache-Control: public, max-age=31556952, immutable

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Bowl } from "@/components/Bowl";
 import { Ceres } from "@/components/Ceres";
 import { DrawLine } from "@/components/DrawLine";
@@ -9,6 +10,8 @@ import { Tex } from "@/components/Tex";
 import { houses } from "@/lib/data";
 import { formulas as f } from "@/lib/formulas";
 
+export const metadata: Metadata = { title: "Linear regression", description: "Learn linear regression by drawing the line yourself, then breaking it with difficult data." };
+
 // Small pictures of residuals, one for each warning sign.
 const signs: { name: string; means: string; dots: [number, number][] }[] = [
   { name: "An arch", means: "The shape is wrong.", dots: [[8, 50], [20, 36], [32, 25], [44, 18], [56, 16], [68, 19], [80, 26], [92, 37], [104, 51]] },
@@ -18,10 +21,12 @@ const signs: { name: string; means: string; dots: [number, number][] }[] = [
   { name: "One lone point", means: "Go and find out why.", dots: [[8, 28], [20, 31], [32, 27], [44, 30], [56, 28], [68, 31], [80, 58], [92, 27], [104, 30]] },
 ];
 
+const parts = [["guess", "Guess"], ["draw", "Draw"], ["measure", "Measure"], ["history", "History"], ["what-if", "What if"]].map(([id, name]) => ({ href: `#${id}`, name }));
+
 export default function LinearRegression() {
   return (
     <>
-      <Nav />
+      <Nav links={parts} />
       <main id="top">
         <section id="guess" className="scene dark hero">
           <div className="wrap">
@@ -113,7 +118,7 @@ export default function LinearRegression() {
                 </li>
               ))}
             </ul>
-            <p className="next">Next in this lesson: writing it yourself in Python. We’re building that part now.</p>
+            <p className="next">The code and math parts of this lesson come later, after the Pre-ML chapter.</p>
           </div>
         </section>
       </main>

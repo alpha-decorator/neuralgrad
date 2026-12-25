@@ -1,0 +1,7 @@
+{
+  "name": "neuralgrad-www",
+  "main": "redirect.js",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": false,
+  "routes": [{ "pattern": "www.neuralgrad.com", "custom_domain": true }]
+}

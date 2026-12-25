@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { Pt } from "@/lib/stats";
 
 export type Scale = {
@@ -56,8 +56,11 @@ export function Plot({
   const [w, setW] = useState(680);
   const [tip, setTip] = useState<Pt | null>(null);
   const clip = useId();
-  useEffect(() => {
-    const ro = new ResizeObserver(([e]) => setW(Math.max(200, Math.round(e.contentRect.width))));
+  // Measure before the first paint, so a chart never shows at the wrong width.
+  useLayoutEffect(() => {
+    const fit = (v: number) => { if (v > 0) setW(Math.max(200, Math.round(v))); };
+    fit(box.current!.clientWidth);
+    const ro = new ResizeObserver(([e]) => fit(e.contentRect.width));
     ro.observe(box.current!);
     return () => ro.disconnect();
   }, []);

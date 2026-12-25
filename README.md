@@ -1,7 +1,7 @@
 # NeuralGrad
 
 Domain: neuralgrad.com (purchased)
-Status: in development. The theory and visualization part of the first lesson, linear regression, is built.
+Status: live but unannounced (see Launch plan). Built so far: the home page, Section 1 (three pages), and three lessons parked for Section 3.
 
 Run it locally with `npm install` and `npm run dev`, then open http://localhost:3000.
 
@@ -10,6 +10,8 @@ Run it locally with `npm install` and `npm run dev`, then open http://localhost:
 A website where anyone, including a complete beginner, can learn AI from the ground up: machine learning, deep learning, NLP, computer vision, LLMs and agentic workflows, through to deployment.
 
 Learning should be truly interactive, not passive. Someone who completes it should be able to learn anything new in the field and be capable of working at a large institution, so the content must be industry relevant.
+
+It should also feel like one story. Each lesson follows a thread: a person, a place or a problem, something that goes wrong, then the idea that fixes it. Every topic ends with the question that the next one answers. This applies to every lesson, including code and math.
 
 ## The problem we are solving
 
@@ -58,12 +60,16 @@ We study each topic properly ourselves before building its lesson.
 
 ## Curriculum
 
-### Phase 1 (current focus)
+Four sections:
 
-1. Pre-ML: what a beginner needs before ML
-2. Machine learning
-3. Deep learning, up to transformers
-4. LLMs
+1. Basics of AI and ML (built): what ML is, regression, classification. No code, no formulas.
+2. Pre-ML foundations: content to be added
+3. ML algorithms and workflows: content to be added
+4. Deep learning: content to be added
+
+The sections, pages and topics live in `lib/course.ts`, which also draws the curriculum on the home page and the contents list of each page. A topic leaves out code or math when it adds nothing.
+
+Parked for Section 3: `/linear-regression` (theory part), `/start/find-groups` (clustering) and `/start/a-whole-project` (workflow). They work, but nothing links to them.
 
 ### Later: separate tracks
 
@@ -91,13 +97,13 @@ Rough estimate: 6 months for ML and deep learning alone. Revisit after the first
 ## Product decisions
 
 - Free to start with.
-- Accounts are needed, to save progress and code.
+- Accounts are needed, to save progress and code. For now `lib/place.ts` keeps progress in the browser; when sign-in is added, move it to the account and copy over what the browser already has.
 - Code runs in the browser for early ML. Deep learning is still to be decided.
 - Hosting: Cloudflare Workers (static pages). Accounts and database: Neon, with Google sign-in.
 
 ## First lesson
 
-Linear regression, then pre-ML. The theory and visualization part is built first, then code, math and test.
+The first thing a learner sees is `/basics/what-is-ml`. The first full lesson is linear regression: its theory part is built, and code, math and test follow after Pre-ML.
 
 ## Future idea: adaptive learning
 
@@ -114,6 +120,6 @@ Later, use AI to judge each learner's level from how they are doing, and give di
 ## Open questions
 
 - How are the hardest exercises graded?
-- Is LLMs part of Phase 1, or the first thing after it? (Listed in Phase 1 for now.)
+- Where do LLMs go: inside Deep learning, or a section of their own?
 - Where does code run for larger deep learning models?
 - Can people try a lesson before signing in?

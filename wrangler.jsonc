@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "neuralgrad",
+  "compatibility_date": "2026-12-24",
+  // Static files only: no server code runs, and requests for them are free.
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "neuralgrad.com", "custom_domain": true }
+  ]
+}

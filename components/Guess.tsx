@@ -17,8 +17,8 @@ export function Guess() {
 
   return (
     <figure className="stage">
-      <Plot label="House prices by size, with your guess for a 1,700 square foot house" height={400} x={X} y={Y}
-        xt={[500, 1000, 1500, 2000, 2500]} yt={[0, 200, 400, 600]} xName="Size, sq ft" yName="Sale price" hover={houses}>
+      <Plot label="House prices by size, with your guess for a 1,700 square foot house" height={320} x={X} y={Y}
+        xt={[500, 1000, 1500, 2000, 2500]} yt={[0, 200, 400, 600]} xName="Size, sq ft" yName="Sale price" hover={houses} onTap={(_, y) => set(y)}>
         {(s) => <>
           <line className="guide" x1={s.x(size)} x2={s.x(size)} y1={s.t} y2={s.b} />
           {reveal > 0 && <path className="line-best" clipPath={s.clip} d={curve(s, (x) => at(best, x), [X[0], X[0] + (X[1] - X[0]) * reveal], 2)} />}
@@ -31,7 +31,7 @@ export function Guess() {
             ? <circle className="mark-guess" cx={s.x(size)} cy={s.y(guess)} r={9} />
             : <Handle cx={s.x(size)} cy={s.y(guess)} label="Your price guess for the 1,700 square foot house" value={guess} min={10} max={590} text={money(guess)}
                 onDrag={(_, py) => set(s.iy(py))} onKey={(dx, dy) => set(guess + (dx + dy) * 5)} />}
-          <text className="note" x={s.x(size) + 32} y={clamp(s.y(guess) + 5, s.t + 14, s.b - 8)}>
+          <text className="note" x={s.x(size) + (done ? 0 : 32)} textAnchor={done ? "middle" : "start"} y={clamp(s.y(guess) + (done ? (guess >= answer ? -18 : 30) : 5), s.t + 14, s.b - 8)}>
             {done ? `You: ${money(guess)}` : touched ? money(guess) : "Drag me up"}
           </text>
         </>}

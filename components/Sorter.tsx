@@ -1,0 +1,33 @@
+"use client";
+import { useState } from "react";
+
+type Item = { text: string; bin: number; why: string };
+
+/** One card at a time: decide which kind of problem it is. */
+export function Sorter({ bins, items }: { bins: string[]; items: Item[] }) {
+  const [at, setAt] = useState(0);
+  const [pick, setPick] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const item = items[at], known = pick !== null;
+  if (!item) return (
+    <figure className="panel small sorter">
+      <p className="sorter-q">You got {score} of {items.length}.</p>
+      <p className="sorter-why">{score === items.length ? "You can now tell these problems apart, which is where every project begins." : "The ones you missed are worth another look."}</p>
+      <div className="row"><button className="btn" onClick={() => { setAt(0); setScore(0); setPick(null); }}>Go again</button></div>
+    </figure>
+  );
+  return (
+    <figure className="panel small sorter">
+      <div className="ticks" role="img" aria-label={`Question ${at + 1} of ${items.length}`}>{items.map((_, i) => <i key={i} className={i < at || (i === at && known) ? "on" : ""} />)}</div>
+      <p className="sorter-q" key={at}>{item.text}</p>
+      <div className="bins">
+        {bins.map((b, i) => (
+          <button key={b} disabled={known} className={known ? (i === item.bin ? "right" : i === pick ? "wrong" : "") : ""}
+            onClick={() => { setPick(i); if (i === item.bin) setScore(score + 1); }}>{b}</button>
+        ))}
+      </div>
+      <p className="sorter-why" aria-live="polite">{known && <><strong>{pick === item.bin ? "Yes. " : "Not quite. "}</strong>{item.why}</>}</p>
+      <div className="row"><button className="btn" disabled={!known} onClick={() => { setAt(at + 1); setPick(null); }}>{at === items.length - 1 ? "See my score" : "Next one"}</button></div>
+    </figure>
+  );
+}

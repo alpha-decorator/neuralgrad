@@ -23,7 +23,7 @@ const village = (i: number): 0 | 1 => ((i * 7) % 11 < 5 ? 1 : 0);
 export const sets = {
   clean: make(11, (x, z) => 60 + 0.16 * x + 24 * z),
   outlier: make(11, (x, z, i) => (i === OUTLIER ? 40 : 60 + 0.16 * x + 24 * z)),
-  curve: make(5, (x, z) => 40 + 0.46 * x - 0.000115 * x * x + 16 * z),
+  curve: make(5, (x, z) => 30 + 0.3 * x - 0.00005 * x * x + 16 * z),
   groups: make(8, (x, z, i) => (village(i) ? 20 : 205) + 0.13 * x + 15 * z, village),
   skew: make(21, (x, z) => Math.exp(4.35 + 0.00052 * x + 0.36 * z)),
   spread: make(4, (x, z) => 40 + 0.17 * x + 0.05 * x * z),

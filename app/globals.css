@@ -8,7 +8,7 @@
   --quiet: rgb(255 255 255 / 0.09); --quiet-hover: rgb(255 255 255 / 0.16); --track: rgb(255 255 255 / 0.18); --edge: rgb(255 255 255 / 0.22); --ring: #69748a; --knob: #1b202a;
   --glass: rgb(21 24 32 / 0.74); --raise: rgb(255 255 255 / 0.13); --lit: rgb(91 157 255 / 0.22); --lift: inset 0 0 0 1px rgb(255 255 255 / 0.085), inset 0 1px 0 rgb(255 255 255 / 0.05);
   --bar: rgb(24 27 34 / 0.66); --bar-line: 0 0 0 1px rgb(255 255 255 / 0.09); --btn: linear-gradient(#fff, #dde3ef); --btn-ink: #0a0b0e; --good: #4fd3a3; --bad: #ff9566;
-  --line: rgb(255 255 255 / 0.08); --sheet: rgb(255 255 255 / 0.035); --rim: linear-gradient(165deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.08) 30%, rgb(255 255 255 / 0.05) 70%, rgb(255 255 255 / 0.15)); --mist: rgb(255 255 255 / 0.03); --rim-soft: linear-gradient(170deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.05) 45%, rgb(255 255 255 / 0.09)); --light: rgb(255 255 255 / 0.2); --main-light: rgb(76 140 255 / 0.42); --main-depth: inset 0 1px 0 #fff, inset 0 -8px 14px -8px rgb(60 90 150 / 0.28), 0 10px 26px -12px rgb(140 175 255 / 0.5); --main-lift: inset 0 1px 0 #fff, inset 0 -8px 14px -8px rgb(60 90 150 / 0.28), 0 16px 38px -12px rgb(140 175 255 / 0.75); --shine: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0) 120px); --rim-on: linear-gradient(165deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.19) 40%, rgb(255 255 255 / 0.16) 65%, rgb(255 255 255 / 0.3)); --depth: 0 26px 60px -34px #000; --pane: rgb(255 255 255 / 0.055); --pane-on: rgb(255 255 255 / 0.12);
+  --line: rgb(255 255 255 / 0.08); --sheet: rgb(255 255 255 / 0.035); --rim: linear-gradient(165deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.08) 30%, rgb(255 255 255 / 0.05) 70%, rgb(255 255 255 / 0.15)); --light: rgb(255 255 255 / 0.2); --main-light: rgb(76 140 255 / 0.42); --main-depth: inset 0 1px 0 #fff, inset 0 -8px 14px -8px rgb(60 90 150 / 0.28), 0 10px 26px -12px rgb(140 175 255 / 0.5); --main-lift: inset 0 1px 0 #fff, inset 0 -8px 14px -8px rgb(60 90 150 / 0.28), 0 16px 38px -12px rgb(140 175 255 / 0.75); --shine: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0) 120px); --rim-on: linear-gradient(165deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.19) 40%, rgb(255 255 255 / 0.16) 65%, rgb(255 255 255 / 0.3)); --depth: 0 26px 60px -34px #000; --pane: rgb(255 255 255 / 0.055); --pane-on: rgb(255 255 255 / 0.12);
   --p0: #dfe5f0; --p1: #5b9dff; --p2: #ff9350; --t0: #5b9dff; --t1: #ff9350; --t2: #45d1a2;
   --g0: #5b9dff; --g1: #ff9350; --g2: #45d1a2; --g3: #b99bff; --g4: #ff8fc4;
   --grass: #1d2b1c; --blade: #30452d; --fence: #7d9a70; --stake: #a5c298;
@@ -20,7 +20,7 @@
   --quiet: rgb(30 55 100 / 0.075); --quiet-hover: rgb(30 55 100 / 0.13); --track: rgb(30 55 100 / 0.17); --edge: rgb(30 50 90 / 0.24); --ring: #aebbd0; --knob: #fff;
   --glass: rgb(255 255 255 / 0.62); --raise: #fff; --lit: #dbe8fd; --lift: inset 0 0 0 1px rgb(255 255 255 / 0.75), 0 0 0 1px rgb(40 70 120 / 0.06), 0 22px 48px -26px rgb(40 70 120 / 0.35);
   --bar: rgb(255 255 255 / 0.72); --bar-line: 0 0 0 1px rgb(15 20 35 / 0.07), 0 10px 30px -14px rgb(15 20 35 / 0.25); --btn: linear-gradient(#323b4e, #0f131c); --btn-ink: #fff; --good: #0b6d4b; --bad: #b3400a;
-  --line: rgb(40 70 120 / 0.12); --sheet: rgb(255 255 255 / 0.55); --rim: linear-gradient(165deg, rgb(45 80 150 / 0.24), rgb(45 80 150 / 0.1) 30%, rgb(45 80 150 / 0.07) 70%, rgb(45 80 150 / 0.18)); --mist: rgb(255 255 255 / 0.3); --rim-soft: linear-gradient(170deg, rgb(45 80 150 / 0.17), rgb(45 80 150 / 0.06) 45%, rgb(45 80 150 / 0.11)); --light: rgb(60 130 255 / 0.2); --main-light: rgb(110 165 255 / 0.55); --main-depth: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -8px 14px -8px rgb(90 140 255 / 0.4), 0 10px 24px -12px rgb(20 40 90 / 0.7); --main-lift: inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -8px 14px -8px rgb(90 140 255 / 0.55), 0 18px 36px -14px rgb(20 50 130 / 0.75); --shine: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 140px); --rim-on: linear-gradient(165deg, rgb(45 80 150 / 0.46), rgb(45 80 150 / 0.27) 40%, rgb(45 80 150 / 0.24) 65%, rgb(45 80 150 / 0.4)); --depth: 0 1px 2px rgb(30 50 90 / 0.04), 0 22px 46px -28px rgb(30 55 110 / 0.34); --pane: rgb(255 255 255 / 0.5); --pane-on: rgb(255 255 255 / 0.95);
+  --line: rgb(40 70 120 / 0.12); --sheet: rgb(255 255 255 / 0.55); --rim: linear-gradient(165deg, rgb(45 80 150 / 0.24), rgb(45 80 150 / 0.1) 30%, rgb(45 80 150 / 0.07) 70%, rgb(45 80 150 / 0.18)); --light: rgb(60 130 255 / 0.2); --main-light: rgb(110 165 255 / 0.55); --main-depth: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -8px 14px -8px rgb(90 140 255 / 0.4), 0 10px 24px -12px rgb(20 40 90 / 0.7); --main-lift: inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -8px 14px -8px rgb(90 140 255 / 0.55), 0 18px 36px -14px rgb(20 50 130 / 0.75); --shine: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 140px); --rim-on: linear-gradient(165deg, rgb(45 80 150 / 0.46), rgb(45 80 150 / 0.27) 40%, rgb(45 80 150 / 0.24) 65%, rgb(45 80 150 / 0.4)); --depth: 0 1px 2px rgb(30 50 90 / 0.04), 0 22px 46px -28px rgb(30 55 110 / 0.34); --pane: rgb(255 255 255 / 0.5); --pane-on: rgb(255 255 255 / 0.95);
   --p0: #7c8aa3; --p1: #2672f3; --p2: #ee7426; --t0: #2672f3; --t1: #ee7426; --t2: #0f9d72;
   --g0: #0b66ff; --g1: #b3400a; --g2: #0f7d57; --g3: #7a3fc2; --g4: #a3216b;
   --grass: #dfebd8; --blade: #c3d6b9; --fence: #7d9a70; --stake: #56704a;
@@ -37,9 +37,9 @@ body {
 button, input { font: inherit; letter-spacing: inherit; color: inherit; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent); outline-offset: 3px; }
 
-/* Navigation: a floating glass bar */
-.nav { position: sticky; top: 10px; z-index: 5; width: min(1184px, 100% - 24px); height: 56px; margin: 10px auto -66px; padding: 0 12px; display: flex; align-items: center; gap: 20px; transition: transform 0.4s var(--ease); }
-.nav::before { content: ""; position: absolute; inset: 0 -8px; z-index: -1; border-radius: 99px; background: var(--bar); backdrop-filter: saturate(1.6) blur(22px); box-shadow: var(--depth); opacity: 0; transition: opacity 0.35s; }
+/* Navigation: no frame. The page blurs softly behind it and fades out with no edge */
+.nav { position: sticky; top: 10px; z-index: 5; height: 56px; margin: 10px 0 -66px; padding: 0 max(24px, 50% - 580px); display: flex; align-items: center; gap: 20px; transition: transform 0.4s var(--ease); }
+.nav::before { content: ""; position: absolute; inset: -10px 0 -16px; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--paper) 78%, transparent); backdrop-filter: blur(16px); mask: linear-gradient(#000 62%, transparent); opacity: 0; transition: opacity 0.35s; }
 .nav.glass::before { opacity: 1; }
 .nav.away { transform: translateY(-84px); }
 .nav a:not(.btn) { color: var(--soft); text-decoration: none; font-size: 15px; transition: color 0.15s; }
@@ -508,7 +508,7 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 }
 @media (max-width: 640px) {
   .wrap { padding-inline: 18px; }
-  .nav { padding: 0 6px; }
+  .nav { padding: 0 18px; }
   .nav nav a { display: none; }
   .nav nav a[href="/#curriculum"], .nav nav a[aria-current="true"] { display: block; }
   .panel { padding: 22px 16px; border-radius: 22px; margin-inline: -8px; }
@@ -562,12 +562,10 @@ body:has(.airy) .progress { display: none; }
 @keyframes drift { to { transform: translate(5%, -4%) scale(1.08) rotate(4deg); } }
 /* The glass edge: a hairline that catches the light at the top and fades. Every frame on the site uses it, never a flat border.
    :where() keeps this rule weak, so an element’s own shape always wins over it. */
-.airy .panel, .keep, .facts, .develop, .tray, .palette, .dock, .theme, .airy .pick, .airy .btn.quiet, .paint .btn.quiet { position: relative; }
+.airy .panel, .keep, .facts, .develop, .tray, .dock, .theme, .airy .pick, .airy .btn.quiet, .paint .btn.quiet { position: relative; }
 .palette { position: absolute !important; } .dock { position: sticky !important; }
-:where(.airy .panel, .keep, .facts, .develop, .tray, .palette, .dock, .theme, .airy .pick, .airy .btn.quiet, .paint .btn.quiet, .nav)::after { content: ""; position: absolute; inset: 0; z-index: 2; padding: 1px; border-radius: inherit; pointer-events: none; background: var(--rim); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+:where(.airy .panel, .keep, .facts, .develop, .tray, .dock, .theme, .airy .pick, .airy .btn.quiet, .paint .btn.quiet)::after { content: ""; position: absolute; inset: 0; z-index: 2; padding: 1px; border-radius: inherit; pointer-events: none; background: var(--rim); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 :is(.theme, .airy .btn.quiet, .paint .btn.quiet)::after { background: var(--rim-on); }
-.nav::after { inset: 0 -8px; border-radius: 99px; opacity: 0; transition: opacity 0.35s; }
-.nav.glass::after { opacity: 1; }
 
 /* Structure: the interactive, tables and the takeaway get a frame. Text sits on the page, lists get hairlines. */
 .airy .panel, .airy .panel.small { background: var(--shine), var(--sheet); border-radius: 24px; padding: 28px; margin: 28px 0 34px; box-shadow: var(--depth); }
@@ -671,8 +669,9 @@ body:has(.home) .progress { display: none; }
 .paint .lead { margin: 18px auto 34px; }
 .probe { position: absolute; z-index: 1; transform: translate(16px, -44px); display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 99px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .probe i { width: 8px; height: 8px; border-radius: 50%; }
-.palette { position: absolute; left: 0; right: 0; bottom: 26px; z-index: 2; margin: auto; width: fit-content; max-width: calc(100% - 32px); padding: 8px 20px; display: flex; align-items: center; gap: 14px; border-radius: 99px; cursor: default; background: var(--mist); backdrop-filter: blur(7px); }
-.palette::after { background: var(--rim-soft); }
+.palette { position: absolute; left: 0; right: 0; bottom: 26px; z-index: 2; margin: auto; width: fit-content; max-width: calc(100% - 32px); padding: 8px 20px; display: flex; align-items: center; gap: 14px; border-radius: 99px; cursor: default; }
+/* No frame: the dots only dim softly behind the words */
+.palette::before { content: ""; position: absolute; inset: -14px -30px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 82%, transparent) 55%, transparent); }
 .palette strong { font-size: 15px; font-weight: 600; white-space: nowrap; }
 .palette p { font-size: 15px; padding-left: 4px; color: var(--soft); }
 .palette .btn { min-height: 40px; padding: 0 16px; font-size: 15px; margin-right: -10px; }

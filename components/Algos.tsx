@@ -1,4 +1,5 @@
 "use client";
+import { Pick } from "./Pick";
 import { useMemo, useState, type ReactNode } from "react";
 import { logistic, missR, nearC, nearR, newC, newR, poly, rightC, seenC, seenR, svm, treeC, treeR } from "@/lib/algos";
 import { curve, Plot } from "./Plot";
@@ -26,7 +27,7 @@ function Frame<T>({ kinds, plot, scores }: { kinds: Kind<T>[]; plot: (fit: T) =>
   const k = kinds[at], v = knobs[at], fit = useMemo(() => k.fit(v), [k, v]), sc = scores(fit);
   return (
     <figure className="panel small algos">
-      <div className="pick" role="group" aria-label="Algorithm">{kinds.map((q, i) => <button key={q.name} aria-pressed={at === i} onClick={() => setAt(i)}>{q.name}</button>)}</div>
+      <Pick label="Algorithm" items={kinds.map((q) => q.name)} at={at} onPick={setAt} />
       <div className="algo-body">
         <div>{plot(fit)}
           {k.knob ? <div className="slider">
@@ -36,8 +37,8 @@ function Frame<T>({ kinds, plot, scores }: { kinds: Kind<T>[]; plot: (fit: T) =>
           </div> : <p className="no-knob">Nothing to adjust: this one has a single best answer.</p>}
         </div>
         <div className="algo-side">
-          <p>{k.how}</p>
-          <dl><div><dt>Good at</dt><dd>{k.good}</dd></div><div><dt>Watch out</dt><dd>{k.bad}</dd></div></dl>
+          <p className="swap-in" key={k.name}>{k.how}</p>
+          <dl className="swap-in" key={`${k.name}-dl`}><div><dt>Good at</dt><dd>{k.good}</dd></div><div><dt>Watch out</dt><dd>{k.bad}</dd></div></dl>
           <div className="score-pair" aria-live="polite"><div><strong>{sc.seen}</strong>on data it has seen</div><div><strong>{sc.fresh}</strong>on new data</div></div>
           <p className="hint">{sc.note}</p>
         </div>
@@ -84,7 +85,9 @@ export function ClassificationAlgos() {
           if (out.length) d += `M${out.join("L")}Z`;
         }
         return <>
-          <rect className="side-a" x={s.l} y={s.t} width={s.r - s.l} height={s.b - s.t} /><path className="side-b" d={d} />
+          <clipPath id="map-edge"><rect x={s.l} y={s.t} width={s.r - s.l} height={s.b - s.t} rx={16} /></clipPath>
+          <g clipPath="url(#map-edge)"><rect className="side-a" x={s.l} y={s.t} width={s.r - s.l} height={s.b - s.t} /><path className="side-b" d={d} /></g>
+          <rect className="map-edge" x={s.l} y={s.t} width={s.r - s.l} height={s.b - s.t} rx={16} />
           {seenC.map((p, i) => <circle key={i} className={`fruit${p.k ? " ripe" : ""}${(g(p.x, p.y) > 0 ? 1 : 0) === p.k ? "" : " bad"}`} cx={s.x(p.x)} cy={s.y(p.y)} r={5} />)}
         </>;
       }}

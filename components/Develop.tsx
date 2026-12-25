@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Chapter } from "@/lib/history";
 import { random } from "@/lib/stats";
+import { colors, theme } from "@/lib/theme";
 
 type P = { x: number; y: number; u: number; v: number; c: number; s: number };
-const W = 480, H = 600, tone = ["#e4e8f0", "#5b9dff", "#ff9350"];
+const W = 480, H = 600;
 
 function drawing(of: NonNullable<Chapter["art"]>): P[] {
   const r = random(11), out: P[] = [];
@@ -27,12 +28,12 @@ function drawing(of: NonNullable<Chapter["art"]>): P[] {
   }
   return out;
 }
-/** Turns a photo into dots: the brighter the spot, the larger the dot. */
+/** Turns a photo into dots: light ones for the bright parts on a dark page, dark ones for the shadows on a light page. */
 function dots(img: HTMLImageElement): P[] {
   const n = 72, m = 90, el = document.createElement("canvas"); el.width = n; el.height = m;
   const c = el.getContext("2d", { willReadFrequently: true })!; c.drawImage(img, 0, 0, n, m);
-  const d = c.getImageData(0, 0, n, m).data, out: P[] = [];
-  for (let i = 0; i < n * m; i++) { const l = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255; if (l > 0.09) out.push({ x: ((i % n) + 0.5) * (W / n), y: (Math.floor(i / n) + 0.5) * (H / m), u: Math.random() * W, v: Math.random() * H, c: 0, s: 1 + l * 5 }); }
+  const d = c.getImageData(0, 0, n, m).data, out: P[] = [], light = theme() === "light";
+  for (let i = 0; i < n * m; i++) { const b = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255, l = light ? 1 - b : b; if (l > 0.09) out.push({ x: ((i % n) + 0.5) * (W / n), y: (Math.floor(i / n) + 0.5) * (H / m), u: Math.random() * W, v: Math.random() * H, c: 0, s: 1 + l * 5 }); }
   return out;
 }
 
@@ -43,10 +44,12 @@ export function Develop({ of }: { of: Chapter }) {
   useEffect(() => {
     const c = view.current!.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let id = 0, off = false, start = 0, timer = 0;
-    const run = (pts: P[]) => {
+    const run = (pts: P[], whole = calm) => {
       if (off) return;
+      cancelAnimationFrame(id);
+      const tone = colors(view.current!, "--ink", "--p1", "--p2");
       const step = (t: number) => {
-        start ||= t; const p = calm ? 1 : Math.min(1, (t - start) / 1500), v = (1 - p) ** 3;
+        start ||= t; const p = whole ? 1 : Math.min(1, (t - start) / 1500), v = (1 - p) ** 3;
         c.clearRect(0, 0, W, H);
         tone.forEach((color, k) => { c.fillStyle = color; c.globalAlpha = 0.35 + 0.65 * p; c.beginPath(); for (const q of pts) if (q.c === k) { const s = 1.6 + (q.s - 1.6) * p; c.rect(q.x + (q.u - q.x) * v - s / 2, q.y + (q.v - q.y) * v - s / 2, s, s); } c.fill(); });
         if (p < 1) id = requestAnimationFrame(step); else if (of.img) setClear(true);
@@ -57,7 +60,9 @@ export function Develop({ of }: { of: Chapter }) {
     if (of.art) run(drawing(of.art));
     // If the photo can't be read as dots, show it plainly.
     else if (img) { timer = window.setTimeout(() => setClear(true), 4000); img.decode().then(() => { clearTimeout(timer); run(dots(img)); }).catch(() => setClear(true)); }
-    return () => { off = true; cancelAnimationFrame(id); clearTimeout(timer); };
+    const again = () => { if (of.art) run(drawing(of.art), true); else if (img?.complete) run(dots(img), true); };
+    addEventListener("themechange", again);
+    return () => { off = true; removeEventListener("themechange", again); cancelAnimationFrame(id); clearTimeout(timer); };
   }, [of]);
   return (
     <div className={clear ? "develop clear" : "develop"}>

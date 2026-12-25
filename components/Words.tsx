@@ -1,4 +1,5 @@
 "use client";
+import { Pick } from "./Pick";
 import { useState } from "react";
 
 const rows = [["72", "81", "Ripe"], ["35", "20", "Not ripe"], ["64", "58", "Ripe"], ["18", "47", "Not ripe"]];
@@ -20,8 +21,8 @@ export function Words() {
         <tbody>{body.map((r, i) => <tr key={i} aria-hidden={!r[0] || undefined}>{r.map((v, c) => <td key={c} className={v && w.on(i, c) ? "lit" : ""}>{v || "\u00a0"}</td>)}</tr>)}</tbody>
       </table>
       <div>
-        <div className="pick" role="group" aria-label="Words to know">{words.map((q, i) => <button key={q.name} aria-pressed={at === i} onClick={() => setAt(i)}>{q.name}</button>)}</div>
-        <p className="def" aria-live="polite"><strong>{w.name}</strong>{w.text}</p>
+        <Pick label="Words to know" items={words.map((q) => q.name)} at={at} onPick={setAt} />
+        <div className="def" aria-live="polite"><p className="swap-in" key={at}><strong>{w.name}</strong>{w.text}</p></div>
       </div>
     </figure>
   );

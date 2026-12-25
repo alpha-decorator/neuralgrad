@@ -1,4 +1,5 @@
 "use client";
+import { Pick } from "./Pick";
 import { useState } from "react";
 
 type Dial = { name: string; min: number; max: number; step?: number; start: number; show: (v: number) => string };
@@ -30,8 +31,8 @@ export function Cases({ kind }: { kind: "number" | "category" }) {
   const c = list[at], [a, b] = v[at], sc = "kinds" in c ? c.score(a, b) : null, top = sc ? sc.indexOf(Math.max(...sc)) : 0;
   return (
     <figure className="panel small cases">
-      <div className="pick" role="group" aria-label="Case">{list.map((q, i) => <button key={q.name} aria-pressed={at === i} onClick={() => setAt(i)}>{q.name}</button>)}</div>
-      <div className="case-body">
+      <Pick label="Case" items={list.map((q) => q.name)} at={at} onPick={setAt} />
+      <div className="case-body swap-in" key={at}>
         <div>
           {c.dials.map((d, i) => <div className="slider" key={c.name + d.name}>
             <label htmlFor={`dial-${i}`}>{d.name} <strong>{d.show(v[at][i])}</strong></label>

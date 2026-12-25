@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { basics } from "@/lib/course";
 import { finish, finished, forget, keep, resume } from "@/lib/place";
+import { Arrow } from "./Arrow";
 import { Toc } from "./Toc";
 import { Trail } from "./Trail";
 
@@ -71,24 +72,22 @@ export function Stage({ at, lead, children }: { at: number; lead: string; childr
       <div className="wrap">
         <Toc at={at} cur={cur} done={done} go={(id) => go(steps.indexOf(id))} />
         <article ref={box} tabIndex={-1} className={dir} aria-label={names[i]}>
-          {back && <p className="welcome" role="status">Welcome back. This is where you stopped.<button onClick={again}>Start from the beginning</button></p>}
-          {i === 0 ? <header><h1>{lesson.name}</h1><p className="lead">{lead}</p></header> : cur !== END && <p className="crumb">{lesson.name}</p>}
+          {back && <p className="welcome" role="status">Welcome back.<button onClick={again}>Start from the beginning</button></p>}
+          {i === 0 ? <header><h1>{lesson.name}</h1><p className="lead">{lead}</p></header> : null}
           {children}
           {cur === END && <section className="end">
             <div className="petals" aria-hidden>{Array.from({ length: 14 }, (_, k) => <i key={k} />)}</div>
-            <p className="crumb">{lesson.name}</p>
             <h2>That’s the whole lesson</h2>
             <ul>{lesson.topics.filter((t) => t.keep).map((t) => <li key={t.id} className={done.includes(t.id) ? "on" : ""}><button onClick={() => go(steps.indexOf(t.id))}><svg viewBox="0 0 16 16" aria-hidden><path d="m3 8.500 3.200 3.200L13 5" /></svg><span>{t.keep}</span></button></li>)}</ul>
             <button className="btn quiet" onClick={again}>Go again</button>
           </section>}
         </article>
       </div>
-      <div className="dock dark" role="group" aria-label="Lesson progress">
+      <div className="dock" role="group" aria-label="Lesson progress">
         <button className="dock-back" disabled={!i} onClick={() => go(i - 1)} aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden><path d="M10 3 5 8l5 5" /></svg></button>
-        <span className="dock-at" aria-hidden>{cur === END ? "Done" : <><b>{i + 1}</b> of {steps.length - 1}</>}</span>
         <Trail names={names} at={i} done={steps.map((s) => done.includes(s))} go={go} />
-        {cur === END ? <Link className="btn" href={next ? next.href : "/#curriculum"}>{next ? "Next lesson" : "Curriculum"}</Link>
-          : <button className="btn" onClick={onward}>{i === steps.length - 2 ? "Finish" : "Continue"}</button>}
+        {cur === END ? <Link className="btn" href={next ? next.href : "/#curriculum"}>{next ? "Next lesson" : "Curriculum"}<Arrow /></Link>
+          : <button className="btn" onClick={onward}>{i === steps.length - 2 ? "Finish" : "Continue"}<Arrow /></button>}
       </div>
     </Now.Provider>
   );
@@ -96,6 +95,10 @@ export function Stage({ at, lead, children }: { at: number; lead: string; childr
 
 /** One topic. Its heading comes from lib/course.ts, so the contents list always matches. */
 export function Topic({ of, id, children }: { of: number; id: string; children: ReactNode }) {
-  const topic = basics[of].topics.find((t) => t.id === id)!;
-  return <section id={id} hidden={useContext(Now) !== id}><h2>{topic.name}</h2>{children}{topic.keep && <p className="keep"><i aria-hidden />{topic.keep}</p>}{topic.then && <p className="then">{topic.then}</p>}</section>;
+  const all = basics[of].topics, n = all.findIndex((t) => t.id === id), topic = all[n];
+  return <section id={id} hidden={useContext(Now) !== id}>
+    <p className="step-at">Step {n + 1} of {all.length}</p><h2>{topic.name}</h2>
+    {children}
+    {topic.keep && <aside className="keep"><p><strong>Remember</strong>{topic.keep}</p>{topic.then && <p><strong>Up next</strong>{topic.then}</p>}</aside>}
+  </section>;
 }

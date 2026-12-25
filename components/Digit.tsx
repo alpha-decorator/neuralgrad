@@ -1,4 +1,5 @@
 "use client";
+import { Pick } from "./Pick";
 import { useRef, useState, type PointerEvent } from "react";
 
 const W = 10, H = 12;
@@ -50,7 +51,7 @@ export function Digit() {
       </div>
       <div>
         <h3>Can three rules recognize a 7?</h3>
-        <div className="pick" role="group" aria-label="Samples">{samples.map((q, i) => <button key={q.name} aria-pressed={at === i} onClick={() => { setAt(i); setB(bits(q.rows)); }}>{q.name}</button>)}</div>
+        <Pick label="Samples" items={samples.map((q) => q.name)} at={at} onPick={(i) => { setAt(i); setB(bits(samples[i].rows)); }} />
         <ul className="ticklist">{r.map((q) => <li key={q.text} className={q.ok ? "yes" : ""}><svg viewBox="0 0 16 16" aria-hidden>{q.ok ? <path d="m3 8.500 3.200 3.200L13 5" /> : <path d="M4 4l8 8M12 4l-8 8" />}</svg>{q.text}<span className="sr">{q.ok ? ": yes" : ": no"}</span></li>)}</ul>
         <p className="verdict" aria-live="polite"><strong>The rules say: {says ? "it’s a 7" : "not a 7"}.</strong> {right === null ? "Were they right about yours?" : right ? "Correct." : <em>{s!.seven ? "Wrong. Any person can see it’s a 7." : "Wrong. It’s a 9 with a flat top."}</em>}</p>
       </div>

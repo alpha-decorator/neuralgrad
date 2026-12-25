@@ -1,4 +1,5 @@
 "use client";
+import { Pick } from "./Pick";
 import { useState, type ReactNode } from "react";
 import { nearest, shoppers, type P } from "@/lib/first-look";
 import { areas, centers, closest, crowd, groupOf, groups } from "@/lib/play";
@@ -10,6 +11,7 @@ const Shop = ({ s, p, g, cls = "", k = 1, wait }: { s: Scale; p: P; g: number; c
   <g transform={`translate(${s.x(p.x)} ${s.y(p.y)}) scale(${k})`}><g className={`shopper g${g} ${cls}`} style={wait === undefined ? undefined : { animationDelay: `${wait}ms` }}><Mark g={g} /></g></g>
 );
 const Key = ({ g }: { g: number }) => <svg className={`shopper g${g}`} viewBox="-9 -9 18 18" aria-hidden><Mark g={g} /></svg>;
+const asks = [1, 5, 15];
 const easy: P = { x: 15.6, y: 34 }, hard: P = { x: 5.8, y: 69 };
 
 /** From groups you can see, to newcomers you can place, to a crowd that needs an algorithm. */
@@ -70,7 +72,7 @@ export function Vote() {
         </>}
       </Plot>
       <div className="side">
-        <div><h3>How many neighbors vote?</h3><div className="pick" role="group" aria-label="Neighbors">{[1, 5, 15].map((q) => <button key={q} aria-pressed={k === q} onClick={() => setK(q)}>{q}</button>)}</div></div>
+        <div><h3>How many neighbors vote?</h3><Pick label="Neighbors" items={asks} at={asks.indexOf(k)} onPick={(i) => setK(asks[i])} /></div>
         <ul className="votes">{groups.map((t, g) => <li key={t} className={`g${g}${g === win ? " top" : ""}`}><span><Key g={g} />{t}</span><i><b style={{ transform: `scaleX(${votes[g] / k})` }} /></i><span>{votes[g]}</span></li>)}</ul>
         <p>{votes[win] === k ? "All of them agree, so the model is confident here." : `${votes[win]} of ${k} agree. The closer the vote, the less sure the model is.`}</p>
         <p className="hint">Drag the blue circle, or tap anywhere on the chart.</p>

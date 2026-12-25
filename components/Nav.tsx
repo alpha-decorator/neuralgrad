@@ -16,6 +16,7 @@ export function Nav({ links, here: page, action }: Props) {
   const [here, setHere] = useState(page);
   const [dark, setDark] = useState(false);
   const [away, setAway] = useState(false);
+  const [glass, setGlass] = useState(false);
   const key = links.map((l) => l.href).join();
   useEffect(() => {
     const spy = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setHere(`#${e.target.id}`)), { rootMargin: "-40% 0px -55% 0px" });
@@ -26,6 +27,7 @@ export function Nav({ links, here: page, action }: Props) {
     const tone = () => {
       // Out of the way while reading down, back as soon as you scroll up.
       const y = scrollY;
+      setGlass(y > 24);
       if (y < 90) setAway(false); else if (Math.abs(y - last) > 6) setAway(y > last);
       if (Math.abs(y - last) > 6) last = y;
       const s = scenes.find((el) => { const q = el.getBoundingClientRect(); return q.top <= 38 && q.bottom > 38; });
@@ -39,13 +41,13 @@ export function Nav({ links, here: page, action }: Props) {
   return (
     <>
       <i className="progress" aria-hidden />
-      <header className={`nav${dark ? " dark" : ""}${away ? " away" : ""}`} onFocus={() => setAway(false)}>
+      <header className={`nav${dark ? " dark" : ""}${away ? " away" : ""}${glass ? " glass" : ""}`} onFocus={() => setAway(false)}>
         <Link className="mark" href="/"><Logo /></Link>
-        <nav aria-label={page ? "Lessons" : "On this page"}>
+        {links.length > 0 && <nav aria-label={page ? "Lessons" : "On this page"}>
           {links.map(({ href, name }) => href.startsWith("#")
             ? <a key={href} href={href} aria-current={here === href ? "true" : undefined}>{name}</a>
             : <Link key={href} href={href} aria-current={here === href ? "page" : undefined}>{name}</Link>)}
-        </nav>
+        </nav>}
         <ThemeButton />
         {action && <Link className="btn" href={action.href}>{action.name}</Link>}
       </header>

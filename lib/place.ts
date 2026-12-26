@@ -21,3 +21,13 @@ export const finished = (path: string) => read().done[path] ?? [];
 export const forget = (path: string) => change((s) => { delete s.done[path]; delete s.spots[path]; });
 /** The lesson that was open most recently, if any. */
 export const latest = () => { const s = Object.entries(read().spots).filter(([, p]) => p.step !== "finish").sort((a, b) => b[1].at - a[1].at)[0]; return s ? s[0] : null; };
+
+/** The learner’s own version of each code sample, and the tasks they have solved. */
+const CODE = "neuralgrad-code";
+type Work = { text: Record<string, string>; solved: string[] };
+function work(): Work { try { return { text: {}, solved: [], ...JSON.parse(localStorage.getItem(CODE) ?? "{}") }; } catch { return { text: {}, solved: [] }; } }
+function edit(f: (w: Work) => void) { const w = work(); f(w); try { localStorage.setItem(CODE, JSON.stringify(w)); } catch {} }
+export const mine = (id: string): string | null => work().text[id] ?? null;
+export const saveMine = (id: string, text: string | null) => edit((w) => { if (text === null) delete w.text[id]; else w.text[id] = text; });
+export const solved = (id: string) => work().solved.includes(id);
+export const solve = (id: string) => edit((w) => { w.solved = [...new Set([...w.solved, id])]; });

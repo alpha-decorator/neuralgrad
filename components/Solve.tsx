@@ -1,0 +1,66 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { solve, solved } from "@/lib/place";
+
+/** A math problem, with every text already turned into HTML by lib/say.ts. */
+export type Shown = { id: string; title: string; level: string; ask: string; fields: { label?: string; answer: number }[]; slips: { got: number[]; teach: string }[]; hint: string; steps: string[] };
+
+const near = (a: number, b: number) => Math.abs(a - b) <= 0.006;
+/** Reads 4, -2.5, 2,5, 1/3 and 45°. */
+function read(text: string): number | null {
+  const s = text.trim().replace(/[−–]/g, "-").replace(/[°\s]/g, "").replace(/^(-?\d+),(\d+)$/, "$1.$2"), m = s.match(/^(-?\d*\.?\d+)(?:\/(-?\d*\.?\d+))?$/);
+  if (!m) return null;
+  const v = m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1]);
+  return Number.isFinite(v) ? v : null;
+}
+/** When the mistake isn’t a known one, what the numbers themselves give away. */
+function guess(got: number[], want: number[], names: string[]): string {
+  const bad = want.flatMap((w, i) => (near(got[i], w) ? [] : [i]));
+  if (bad.length < want.length) return `${want.length - bad.length} of ${want.length} are right. Look again at: ${bad.map((i) => names[i]).join(", ")}.`;
+  if (want.every((w, i) => near(got[i], -w))) return "The size is right, and the sign is not. Go through your minus signs one by one.";
+  if (want.length === 1 && got[0] && near(1 / got[0], want[0])) return "Your fraction is upside down.";
+  if (want.length === 1 && (near(got[0], want[0] * 2) || near(got[0] * 2, want[0]))) return "You are off by a factor of exactly 2. Did you lose a 2 on the way, or use one twice?";
+  if (want.length === 1 && Math.abs(got[0] - want[0]) < 0.06) return "Very close. Keep more decimals until the end, and round only the result.";
+  return "That isn’t it. Compare your first step with the one below.";
+}
+
+export function Solve({ id, title, level, ask, fields, slips, hint, steps }: Shown) {
+  const [text, setText] = useState(fields.map(() => "")), [teach, setTeach] = useState(""), [right, setRight] = useState(false), [done, setDone] = useState(false);
+  const [tries, setTries] = useState(0), [open, setOpen] = useState(0), [help, setHelp] = useState(false);
+  useEffect(() => setDone(solved(`math-${id}`)), [id]);
+  const names = fields.map((f, i) => (f.label ?? `number ${i + 1}`).replace(/<annotation.*?<\/annotation>/g, "").replace(/<span class="katex-html".*$/, "").replace(/<[^>]+>/g, "").toLowerCase());
+  const check = (e: FormEvent) => {
+    e.preventDefault();
+    const got = text.map(read), want = fields.map((f) => f.answer);
+    if (got.some((v) => v === null)) { setRight(false); setTeach("Write a number in every box, such as 4, -2.5 or 1/3."); return; }
+    const mine = got as number[];
+    if (mine.every((v, i) => near(v, want[i]))) { setRight(true); setTeach(""); setDone(true); solve(`math-${id}`); return; }
+    const known = slips.find((s) => s.got.every((v, i) => near(v, mine[i])));
+    setRight(false); setTries(tries + 1); setTeach(known?.teach ?? guess(mine, want, names));
+    // An unknown mistake gets the first step, and so does a second wrong answer. The last step holds the answer, so it opens only on a click.
+    setOpen((n) => Math.min(steps.length - 1, Math.max(n, known ? tries : tries + 1)));
+  };
+  const shown = right ? steps.length : open;
+  return (
+    <figure className="panel code task solve">
+      <figcaption><strong>{title}<small>{level}</small>{done && <em>Solved</em>}</strong><p dangerouslySetInnerHTML={{ __html: ask }} /></figcaption>
+      <form onSubmit={check}>
+        <div className={fields.length === 4 ? "solve-in four" : "solve-in"}>{fields.map((f, i) => (
+          <label key={i}><span dangerouslySetInnerHTML={{ __html: f.label ?? "Your answer" }} />
+            <input value={text[i]} inputMode="text" autoComplete="off" onChange={(e) => { setText(text.map((t, k) => (k === i ? e.target.value : t))); setRight(false); }} /></label>
+        ))}</div>
+        <div className="code-do">
+          <button className="btn">Check</button>
+          <button type="button" className="btn quiet" aria-expanded={help} onClick={() => setHelp(!help)}>Hint</button>
+          {tries > 0 && !right && open < steps.length && <button type="button" className="btn quiet" onClick={() => setOpen(open + 1)}>{open ? "Next step" : "Show a step"}</button>}
+        </div>
+      </form>
+      {help && <p className="code-help swap-in" dangerouslySetInnerHTML={{ __html: hint }} />}
+      <div aria-live="polite">{(right || teach || shown > 0) && <div className="code-out">
+        {right && <p className="solve-yes">Right. Here is the whole way, to compare with yours.</p>}
+        {teach && <div className="code-teach" key={tries + teach}>{tries > 0 && <strong>What happened</strong>}<p dangerouslySetInnerHTML={{ __html: teach }} /></div>}
+        {shown > 0 && <ol className="solve-steps">{steps.slice(0, shown).map((s, i) => <li key={i} className="swap-in" dangerouslySetInnerHTML={{ __html: s }} />)}</ol>}
+      </div>}</div>
+    </figure>
+  );
+}

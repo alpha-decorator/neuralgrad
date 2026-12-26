@@ -46,7 +46,7 @@ export function Nav({ links, here: page, action }: Props) {
         {links.length > 0 && <nav aria-label={page ? "Lessons" : "On this page"}>
           {links.map(({ href, name }) => href.startsWith("#")
             ? <a key={href} href={href} aria-current={here === href ? "true" : undefined}>{name}</a>
-            : <Link key={href} href={href} aria-current={here === href ? "page" : undefined}>{name}</Link>)}
+            : <Link key={href} href={href} className={href.startsWith("/#") ? "up" : undefined} aria-current={here === href ? "page" : undefined}>{name}</Link>)}
         </nav>}
         <ThemeButton />
         {action && <Link className="btn" href={action.href}>{action.name}</Link>}

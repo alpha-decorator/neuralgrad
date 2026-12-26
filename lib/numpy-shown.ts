@@ -1,0 +1,20 @@
+/** Short examples in the text of the NumPy lessons, with what they show. `npm run check-code` runs each one and compares. */
+export const shown = {
+  dims: { code: "import numpy as np\n\nline = np.array([12, 15, 11])\ngrid = np.array([[12, 15, 11], [20, 24, 19]])\nprint(line.ndim, line.shape)\nprint(grid.ndim, grid.shape)", out: "1 (3,)\n2 (2, 3)" },
+  mixed: { code: "import numpy as np\n\nprint(np.array([1, 2, 3.5]))\nprint(np.array([1, 2, \"tea\"]).dtype.kind)", out: "[1.  2.  3.5]\nU" },
+  like: { code: "import numpy as np\n\npicture = np.array([[5, 6], [7, 8]])\nprint(np.zeros_like(picture))\nprint(np.arange(6).reshape(2, 3))", out: "[[0 0]\n [0 0]]\n[[0 1 2]\n [3 4 5]]" },
+  casts: { code: "import numpy as np\n\nshades = np.array([12.2, 63.9])\nprint(shades.astype(int))\nprint(shades.round().astype(int))", out: "[12 63]\n[12 64]" },
+  fancy: { code: "import numpy as np\n\nshades = np.array([10, 20, 30, 40])\nprint(shades[[3, 0, 0]])", out: "[40 10 10]" },
+  keep: { code: "import numpy as np\n\npart = np.arange(12).reshape(3, 4)\nprint(part[1].shape)\nprint(part[1:2].shape)", out: "(4,)\n(1, 4)" },
+  both: { code: "import numpy as np\n\nshades = np.array([3, 40, 18, 55])\nprint(shades[(shades > 10) & (shades < 50)])\nprint(shades[~(shades > 10)])", out: "[40 18]\n[3]" },
+  share: { code: "import numpy as np\n\nshades = np.array([12, 15, 11, 14])\nprint(np.shares_memory(shades, shades[:2]))\nprint(np.shares_memory(shades, shades[shades > 11]))", out: "True\nFalse" },
+  pairs: { code: "import numpy as np\n\na = np.array([1, 2, 3])\nb = np.array([10, 20, 30])\nprint(a + b)\nprint(a * b)\nprint(a @ b)", out: "[11 22 33]\n[10 40 90]\n140" },
+  ufunc: { code: "import numpy as np\n\nx = np.array([0, 1, 4])\nprint(np.sqrt(x))\nprint(np.exp(x).round(1))", out: "[0. 1. 2.]\n[ 1.   2.7 54.6]" },
+  gap: { code: "import numpy as np\n\nheat = np.array([21.0, np.nan, 23.0])\nprint(heat.mean())\nprint(np.nanmean(heat))", out: "nan\n22.0" },
+  keepdims: { code: "import numpy as np\n\npart = np.array([[1, 2, 3], [4, 5, 6]])\nprint(part.mean(axis=1).shape)\nprint(part.mean(axis=1, keepdims=True).shape)", out: "(2,)\n(2, 1)" },
+  clash: { code: "import numpy as np\n\npart = np.array([[1, 2, 3], [4, 5, 6]])\nprint(part - part.mean(axis=0))\nprint(part - part.mean(axis=1))", out: "[[-1.5 -1.5 -1.5]\n [ 1.5  1.5  1.5]]\nTraceback (most recent call last):\n  File \"main.py\", line 5, in <module>\n    print(part - part.mean(axis=1))\n          ~~~~~^~~~~~~~~~~~~~~~~~~\nValueError: operands could not be broadcast together with shapes (2,3) (2,)" },
+  order: { code: "import numpy as np\n\na = np.arange(6)\nprint(a.reshape(2, 3))\nprint(a.reshape(3, 2))", out: "[[0 1 2]\n [3 4 5]]\n[[0 1]\n [2 3]\n [4 5]]" },
+  turn: { code: "import numpy as np\n\na = np.arange(6).reshape(2, 3)\nprint(a.T)\nprint(a.reshape(3, 2))", out: "[[0 3]\n [1 4]\n [2 5]]\n[[0 1]\n [2 3]\n [4 5]]" },
+  sides: { code: "import numpy as np\n\na = np.array([[1, 2], [3, 4]])\nprint(np.concatenate([a, a], axis=0).shape)\nprint(np.concatenate([a, a], axis=1).shape)\nprint(np.stack([a, a]).shape)", out: "(4, 2)\n(2, 4)\n(2, 2, 2)" },
+  one: { code: "import numpy as np\n\npicture = np.zeros((36, 48))\nprint(picture[None].shape)\nprint(picture[None].squeeze().shape)", out: "(1, 36, 48)\n(36, 48)" },
+};

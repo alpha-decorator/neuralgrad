@@ -1,0 +1,20 @@
+/** The terms of each NumPy topic, for the list at its end. The key is lesson/topic. */
+export const terms: Record<string, [term: string, meaning: string][] | undefined> = {
+  "arrays/signal": [["Array", "A grid of values of one type, in one or more dimensions."], ["Shape", "The size of each dimension, as a tuple. For a picture: rows, then columns."], ["Pixel", "One point of a picture. In a gray picture, it is a single number."]],
+  "arrays/vectors": [["Vectorized", "Written for whole arrays, so that no Python loop is needed."], ["Vector", "An array with one dimension."], ["Matrix", "An array with two dimensions: rows and columns."]],
+  "arrays/creating": [["np.arange", "Numbers with a fixed step. The end is left out."], ["np.linspace", "A fixed count of evenly spaced numbers. The end is included."]],
+  "arrays/types": [["dtype", "The type that all values of an array share."], ["uint8", "A whole number from 0 to 255 in one byte. The usual type for pictures."], ["Overflow", "A result that doesn’t fit into its type, and starts again from the other end."]],
+  "selecting/index": [["Index", "The position of a value: one number for each dimension."], ["ndim", "How many dimensions an array has."]],
+  "selecting/slices": [["Slice", "A range of positions, start:stop:step."], ["Region of interest", "The part of a picture that you cut out to work on."]],
+  "selecting/conditions": [["Mask", "An array of True and False that says which values to take."], ["Boolean indexing", "Selecting values with a mask: a[mask]."]],
+  "selecting/replacing": [["np.where", "Takes one value where a condition is true, and another where it is false."], ["Interpolation", "Estimating a missing value from the values around it."]],
+  "selecting/views": [["View", "A second array that uses the memory of the first."], ["Copy", "An array with numbers of its own."]],
+  "math/arithmetic": [["Elementwise", "Position by position: the first with the first, the second with the second."], ["ufunc", "A NumPy function that works on every value, such as np.sqrt."], ["Dot product", "Multiply elementwise, then add everything up. Written a @ b."]],
+  "math/summaries": [["Reduction", "An operation that turns many values into fewer, such as a sum."], ["Standard deviation", "How far values typically lie from their mean."], ["nan", "“Not a number”: the mark for a gap in decimal data."]],
+  "math/axis": [["Axis", "The number of a dimension. In a grid, 0 is the rows and 1 is the columns."]],
+  "math/broadcasting": [["Broadcasting", "Stretching a dimension of size 1, so that two shapes fit."], ["keepdims", "Keeps the summarized dimension, with size 1."], ["Drift", "A slow change in a measuring device that adds an error to its values."]],
+  "reshaping/stream": [["reshape", "The same values in the same order, with another shape."], ["Color plane", "The values of one color for the whole picture."]],
+  "reshaping/order": [["Transpose", "Changes the order of the dimensions. For a grid, .T swaps rows and columns."], ["Channel", "One of the values of a pixel, such as its red."]],
+  "reshaping/joining": [["np.concatenate", "Joins arrays along a dimension they already have."], ["np.stack", "Joins arrays of equal shape along a new dimension."]],
+  "reshaping/batches": [["Batch", "Several examples that a model processes together."], ["Flatten", "To write all the values of an example in one row."], ["Matrix product", "Every row of the first with every column of the second, as dot products."]],
+};

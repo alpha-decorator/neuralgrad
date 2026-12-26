@@ -1,0 +1,21 @@
+/** The terms of each Pandas topic, for the list at its end. The key is lesson/topic. */
+export const terms: Record<string, [term: string, meaning: string][] | undefined> = {
+  "tables/page": [["DataFrame", "A table of Pandas."], ["Row", "One entry of the table, from left to right: here, what one helper sold."], ["Column", "One property of all entries, from top to bottom. It has a name."], ["Index", "The names of the rows. Without your own, they are 0, 1, 2 and so on."]],
+  "tables/file": [["CSV", "“Comma-separated values”: a table as plain text, with one line for each row."], ["pd", "The usual short name for Pandas, from import pandas as pd."]],
+  "tables/column": [["Series", "One column with its index."], ["Median", "The value in the middle when all are sorted."]],
+  "tables/look": [["dtype", "The type of a column, such as str, int64 or float64."], ["NaN", "“Not a number”: how Pandas shows a missing value."], ["Quartile", "25%, 50% and 75% in describe: a quarter, half and three quarters of the values are at or below these numbers."]],
+  "tables/dates": [["datetime", "The type for dates and times."], [".dt", "Leads to what a column of dates can do, such as .dt.day_name()."]],
+  "selecting/columns": [["unique", "Every different value, once."], ["Feature", "In machine learning: a column that a model learns from."]],
+  "selecting/rows": [["loc", "Finds rows and columns by their names."], ["iloc", "Finds them by their positions, counted from 0. The i stands for “integer”."]],
+  "selecting/filter": [["Filter", "To keep only the rows that meet a condition."], ["Mask", "The True and False values that say which rows to keep."]],
+  "selecting/both": [["& | ~", "And, or, not: for whole columns."], ["isin", "Asks whether a value is in a list."]],
+  "changing/new": [["Derived column", "A column that is worked out from others, such as revenue."], ["Feature engineering", "Making new columns that help a model."]],
+  "changing/sort": [["ascending", "From small to large. ascending=False turns the order around."], ["reset_index", "Numbers the rows again from 0. With drop=True, the old numbers are thrown away."]],
+  "changing/text": [[".str", "Leads to the text methods for a whole column, such as .str.strip()."], ["Duplicate", "A row that is in the table more than once."]],
+  "changing/gaps": [["Missing value", "A cell without a value. Pandas shows NaN."], ["Impute", "To fill gaps with an estimate, such as the median."], ["dropna", "Removes the rows that have gaps."]],
+  "changing/cells": [["Copy", "A second table with values of its own."], ["Chained assignment", "Changing a selection of a selection. It never changes the table itself."]],
+  "summarizing/counts": [["Frequency", "How often a value occurs."], ["normalize=True", "Shows shares of the whole instead of counts."]],
+  "summarizing/groups": [["groupby", "Forms a group of rows for each value of a column."], ["Aggregate", "To turn many values into one, as sum, mean and count do."]],
+  "summarizing/grid": [["Pivot table", "A summary with one category in the rows and another in the columns."], ["aggfunc", "How the values that land in one cell are combined."]],
+  "summarizing/trail": [["Drill down", "To split a total into smaller and smaller parts, until you see the cause."]],
+};

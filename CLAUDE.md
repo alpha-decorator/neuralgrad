@@ -11,6 +11,7 @@ NeuralGrad (neuralgrad.com) teaches AI from the ground up through interactive le
 ```bash
 npm run dev          # http://localhost:3000
 npm run typecheck
+npm run check-code   # runs every Python sample, guess and solution of the lessons
 npm run build        # static export to out/
 
 # Publish. Build first: wrangler uploads whatever is already in out/.
@@ -36,6 +37,33 @@ There is no linter or test suite in the repo, so check changes with `typecheck`,
    - `lib/cases.ts` defines the "what if" datasets of `/linear-regression`; `components/Lab.tsx` renders them. To add a case, add its dataset to `sets` in `lib/data.ts`, an entry in `cases`, and a `<id>Fix` formula in `lib/formulas.ts` if it has a fix.
    - `components/Lesson.tsx` frames `app/start/*`, with data in `lib/first-look.ts`.
 
+**Python lessons** (`app/python/*`, Section 2) are stepped lessons too: `<Doc book="python" at={n}>`. `books` in `lib/course.ts` lists the runs of lessons; their topics are in `lib/python.ts`, and the outline of Section 2 is in `lib/foundations.ts`.
+
+- `components/Code.tsx` is the editor: `<Code {...code.id} />`. Samples and tasks live in `lib/python-code.ts`, the first task of each last page in `lib/python-drills.ts`, and the practice set in `lib/python-practice.ts`. It looks like a real code editor (the user asked for this), so its file tabs and result tabs are square and don’t use `Pick`. Run `npm run check-code` after changing one. An id is also the key of the learner’s saved version, so never rename it.
+- Python is Pyodide in a worker (`public/py/worker.js`), and `public/py/harness.py` runs, checks and steps through code. `lib/run.ts` talks to it. Every run starts fresh; samples don’t share variables. `scripts/copy-python.mjs` copies Pyodide into `public/pyodide/` (not in git) before dev and build.
+- Python lessons ask for code, not for clicks: the learner types a prediction (`guess`), and then changes each sample against tests (`lib/python-moves.ts`). Don’t add option buttons or `Sorter` there.
+- Every topic also has a deeper section with the exact terms and a short example (`<Shown {...shown.id} />` from `lib/python-shown.ts`, whose output `check-code` verifies).
+- The structure of a Python topic: the story, the program, numbered sections with standard names as headings (“Slice notation”, not “How to read it”), then “Key terms” from `lib/python-terms.ts`. `goals` in `lib/python.ts` opens a lesson. Remarks use `components/Note.tsx`, which has only three kinds: Common mistake, Good practice, In machine learning. `Toc` lists the sections of the open topic from its `h3`s.
+- `components/Problems.tsx` shows a practice set as a list with one workspace: 8 problems per level. Well-known interview problems are fine, but in our own words, never copied.
+- Exercises teach from the mistake. `lib/python-slips.ts` lists the typical wrong programs of each task; a learner’s code that gives the same results gets that explanation. Other mistakes are judged by `compare` and `diagnose` in the harness. Every new task needs a `level` (easy if left out), its own slips, and exactly 8 cases with input and output: tests with a `want` and no `say`, most of them in `lib/python-examples.ts`. `lib/show-examples.ts` makes the first 4 public and the other 4 private: the learner sees only whether a private case passes, and the explanation must never show its values. They are hidden on screen, not secret, because everything runs in the browser.
+- Math problems are in `lib/math-problems.ts` and use `components/Solve.tsx`. Text between $ signs is a formula, rendered on the server by `lib/say.ts`. `by` proves each answer in Python.
+- The editor (CodeMirror, `components/editor.ts`) is imported only when it is first seen.
+
+**NumPy lessons** (`app/numpy/*`, Section 2): `<Doc book="numpy" at={n}>`, topics in `lib/numpy.ts`, terms in `lib/numpy-terms.ts`. Same structure as Python, but a more formal tone and one mystery: a damaged picture (`lib/signal.ts`) arrives as numbers and each lesson repairs a part. Never say in the text what it shows, or that a message is hidden, before the learner’s own code reveals it.
+
+- Samples are in `lib/numpy-code.ts`, exercises with their slips in `lib/numpy-tasks.ts`. Expected results aren’t typed: `npm run wants -- numpy` works them out from the solutions into `lib/numpy-wants.ts`. Run it after changing a case, and read the result.
+- `from viewer import show` draws an array on the page (`show` in the harness, `components/Picture.tsx`).
+- `components/Aim.tsx` is the puzzle in which a typed index lights up cells (`lib/numpy-aims.ts`).
+- The files of NumPy, Pandas and Matplotlib are in `vendor/pyodide/` (in git, because npm doesn’t have them). Each library is loaded only when code mentions it. A new Pyodide version needs new files.
+- `npm run check-code -- numpy` checks one book (python, numpy, pandas or matplotlib), and `-- matplotlib 1/4` the first quarter of it, so that several can run at once.
+
+**Pandas and Matplotlib lessons** (`app/pandas/*`, `app/matplotlib/*`, Section 2) have the same structure and are written for people who have never used a table or a chart library. Data comes from `lib/stall-data.ts`: a made-up tea business, plus Anscombe’s four sets.
+
+- Pandas is a case: takings fall from 15 June, a helper is suspected, and the learner finds a price typed as 2.5 instead of 25. Don’t give this away before “Following the trail”, and not in `lib/pandas.ts` at all, because the home page shows it.
+- Exercises are built by `lib/lab.ts` from short descriptions in `lib/pandas-tasks.ts` and `lib/matplotlib-tasks.ts`. A case with `|` in it is a small table. Run `npm run wants -- pandas` (or `matplotlib`) after a change, with `--show` to read the results.
+- Charts are divided into Basic charts and Advanced charts (optional), and not into ML and DL charts (the user asked for this).
+- A chart is judged by `look` in the harness, which describes it in words. Colors count only with `colors: true`. `wants` also draws the goal pictures into `public/charts/`: look at them, because a course about clear charts can’t show unclear ones.
+
 **Data.** `lib/stats.ts` has the pure math and the seeded random generator. Datasets are seeded, so every visitor sees the same points and the lesson text can make claims about them. If you change a seed or generator, check that the text is still true.
 
 **Home page.** `components/Paint.tsx` is the cover, a small live classifier. `Curriculum` opens one section at a time; `/#<section id>` opens it from a link.
@@ -49,17 +77,26 @@ There is no linter or test suite in the repo, so check changes with `typecheck`,
 **Styling and themes.** Everything is in `app/globals.css`, with no CSS framework.
 
 - Colors are variables at the top of the file, one block per theme. Use them instead of fixed values. Dark is the default; light is the visitor’s choice, stored in localStorage and applied by an inline script in `app/layout.tsx` before the first paint.
-- `.dark` applies the dark block to one part of a page in either theme (the dock, parked `.scene.dark` sections).
+- `.dark` applies the dark block to one part of a page in either theme (only the parked `.scene.dark` sections use it).
 - Canvases read colors with `colors()` from `lib/theme.ts` and must redraw on the `themechange` event.
 - `flip()` in the same file runs the theme change: a View Transition with a canvas of dust on top. It switches at once where that is unsupported or motion is reduced.
-- `Nav` takes section links (`#draw`) or page links, and picks its tone from the `.scene` behind it, so every section needs the `scene` class.
+- `Nav` takes section links (`#draw`) or page links, and picks its tone from the `.scene` behind it, so sections of the home page and the long pages need the `scene` class. Stepped lessons do not.
 
-## Lesson conventions
+## Teaching conventions
+
+- Teach, don’t summarize. A topic goes: a situation the learner can picture (“Suppose you own a plot of land”), the idea, the interactive, what it just showed, the proper name for it, then the takeaway. Keep one situation through the whole lesson. Short sentences, but never cut an explanation to save space.
+- Teach everything as a story. Each lesson is one thread, not a list of facts: a person, a place or a problem, something that goes wrong, then the idea that fixes it. Every topic ends with a question (`then` in `lib/course.ts`) that the next topic answers, and every history chapter does the same (`then` in `lib/history.ts`). Keep it true: no invented scenes or quotes.
+- A lesson must not feel like a book: one topic on screen at a time. Use an interactive only when it teaches something no other one does, usually one per topic. Every topic ends with one takeaway (`keep` in `lib/course.ts`), and the last screen collects them.
+- Learners predict before they see the answer.
+- The theory level shows the basic formulas and explains each symbol with a real example. Derivations belong in the math level.
+- Names in the curriculum are the standard terms (Regression, Clustering), so people can search for them.
+- In `lib/history.ts` each chapter has a `part` (the act of the story) and an `idea` (what it added).
+
+## Design conventions
 
 - Color carries meaning on every chart: ink is data, blue is the line, orange is error, green is the better fit. Clusters are the exception: they use `--g0` to `--g4`, always with a different shape too.
-- Logo: `components/Logo.tsx` is the vector version of `logo designs/N1 - Curve.pdf`; use `--brand-blue`, `--brand-ink` and `--brand-orange` for it. The ball on the curriculum curve is the ball in the logo.
-- Names in the curriculum are the standard terms (Regression, Clustering), so people can search for them.
-- Look: every page shares the home page’s look (reference: smallest.ai): fine dots (`Paint`, `Grain`, `Dust`, `Develop`), light headline weight, one pill button per view. Sections are bare dot pictures with a name; the lessons inside them are rows on one sheet of glass, in the same theme, so parent and child never look alike. Real `backdrop-filter` blur is only for the header and the dock, because it is slow on large areas. No badges, gradient text or tiny uppercase labels.
+- Logo: `components/Logo.tsx` is the vector version of `logo designs/N1 - Curve.pdf`; use `--brand-blue`, `--brand-ink` and `--brand-orange` for it. The ball on the lesson progress curve (`Trail`) is the ball in the logo.
+- Look: every page shares the home page’s look (reference: smallest.ai): fine dots (`Paint`, `Grain`, `Dust`, `Develop`), light headline weight, one solid button per view. Sections are bare dot pictures with a name; the lessons inside them are rows on one sheet of glass, in the same theme, so parent and child never look alike. Real `backdrop-filter` blur is only for the header and the dock, because it is slow on large areas. No badges, gradient text or tiny uppercase labels.
 - Minimal, but structured. The home page sections stay without boxes. In a lesson only the interactive (`.panel`), tables (`.facts`) and the takeaway (`.keep`) get a frame, a thin line on faint glass; never put a frame inside a frame. Text sits on the page and lists use hairlines that fade out: `.points` for ideas side by side, `.steps` for things in order, `.facts` for comparisons.
 - Borders: never a flat, even outline on a frame. Frames share the glass edge (`--rim`, drawn by one `::after` rule in `globals.css`), a hairline that is brighter at the top and fades, with the soft `--depth` shadow. Add new frames to that rule. Chart grids are fine dots with a solid baseline, and diagrams use the same thin lines.
 - Tabs are always `Pick` (`components/Pick.tsx`): the glass highlight glides to the new choice. Motion follows thetrata.com: colors fade in 0.3s, a press dims and gives a little at once and eases back slowly (`--glide`), arrows drift on hover. New content after a tap fades in with `.swap-in`. Use the shared press rule in `globals.css`; do not write new ones.
@@ -67,13 +104,7 @@ There is no linter or test suite in the repo, so check changes with `typecheck`,
 - Buttons are reactive: `components/Touch.tsx` (in the layout) and the “Buttons answer the pointer” rules in `globals.css` give a light that follows the pointer, a slight lean and a ripple. A new kind of button joins both lists. The color picker on the cover has no frame at all (the user asked for this): only its color buttons have an edge.
 - The header never has a frame, outline, pill or shadow (the user asked for this permanently). Behind it the page only blurs and fades out with no edge.
 - Every button must look like a button. The main one is solid (`.btn`), the others have an outline (`.btn.quiet`). Controls say what to do in words (“Pick a color, then tap anywhere”).
-- Teach, don’t summarize. A topic goes: a situation the learner can picture (“Suppose you own a plot of land”), the idea, the interactive, what it just showed, the proper name for it, then the takeaway. Keep one situation through the whole lesson. Short sentences, but never cut an explanation to save space.
-- In `lib/history.ts` each chapter has a `part` (the act of the story) and an `idea` (what it added).
 - Dot pictures always start scattered and then gather; never show the finished picture first. `Grain` rests about 90% scattered and gathers almost completely on hover, focus or opening.
-- A lesson must not feel like a book: one topic on screen at a time. Use an interactive only when it teaches something no other one does, usually one per topic. Every topic ends with one takeaway (`keep` in `lib/course.ts`), and the last screen collects them.
-- Teach everything as a story. Each lesson is one thread, not a list of facts: a person, a place or a problem, something that goes wrong, then the idea that fixes it. Every topic ends with a question (`then` in `lib/course.ts`) that the next topic answers, and every history chapter does the same (`then` in `lib/history.ts`). Keep it true: no invented scenes or quotes.
-- Learners predict before they see the answer.
-- The theory level shows the basic formulas and explains each symbol with a real example. Derivations belong in the math level.
 - Apple devices get San Francisco from the system font stack and everyone else gets Inter. Apple's license does not allow serving San Francisco as a web font.
 
 ## Quiet launch

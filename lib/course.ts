@@ -1,5 +1,13 @@
-export type Lesson = { name: string; short: string; about: string; href: string; topics: { id: string; name: string; /** What to remember from it. */ keep?: string; /** The question that leads to the next topic. */ then?: string }[] };
-export type Section = { id: string; name: string; intro: string; lessons: Lesson[] };
+export type Lesson = { name: string; short: string; about: string; href: string; /** What the learner can do after the lesson. */ goals?: string[]; topics: { id: string; name: string; /** What to remember from it. */ keep?: string; /** The question that leads to the next topic. */ then?: string }[] };
+import { foundations, type Track } from "./foundations";
+import { math } from "./math";
+import { matplotlib } from "./matplotlib";
+import { numpy } from "./numpy";
+import { pandas } from "./pandas";
+import { python } from "./python";
+
+/** `tracks` is the outline of a section whose lessons are not written yet. */
+export type Section = { id: string; name: string; intro: string; lessons: Lesson[]; tracks?: Track[] };
 
 /** Section 1. The topics are also the contents list and the headings of each page. */
 export const basics: Lesson[] = [
@@ -29,9 +37,13 @@ export const basics: Lesson[] = [
   ] },
 ];
 
+/** A book is a run of lessons that lead into each other, and the place to return to after the last one. */
+export const books = { basics: { lessons: basics, home: "/#curriculum" }, python: { lessons: python, home: "/#foundations" }, numpy: { lessons: numpy, home: "/#foundations" }, pandas: { lessons: pandas, home: "/#foundations" }, matplotlib: { lessons: matplotlib, home: "/#foundations" }, math: { lessons: math, home: "/#foundations" } };
+export type Book = keyof typeof books;
+
 export const sections: Section[] = [
   { id: "basics", name: "Basics of AI and ML", intro: "What an algorithm is, why some problems need machine learning, and the two kinds of prediction behind most of it.", lessons: basics },
-  { id: "foundations", name: "Pre-ML foundations", intro: "", lessons: [] },
+  { id: "foundations", name: "Pre-ML foundations", intro: "The math and the code that machine learning is built on.", lessons: [], tracks: foundations },
   { id: "algorithms", name: "ML algorithms and workflows", intro: "", lessons: [] },
   { id: "deep-learning", name: "Deep learning", intro: "", lessons: [] },
 ];

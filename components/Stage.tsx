@@ -1,17 +1,21 @@
 "use client";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { basics } from "@/lib/course";
+import { books, type Book } from "@/lib/course";
+import { terms as matplotlib } from "@/lib/matplotlib-terms";
+import { terms as numpy } from "@/lib/numpy-terms";
+import { terms as pandas } from "@/lib/pandas-terms";
+import { terms as python } from "@/lib/python-terms";
 import { finish, finished, forget, keep, resume } from "@/lib/place";
 import { Arrow } from "./Arrow";
 import { Toc } from "./Toc";
 import { Trail } from "./Trail";
 
-const END = "finish", Now = createContext("");
+const END = "finish", Now = createContext<{ cur: string; book: Book }>({ cur: "", book: "basics" });
 
 /** One lesson, one topic on screen at a time. The address keeps the topic, so links and the Back button work. */
-export function Stage({ at, lead, children }: { at: number; lead: string; children: ReactNode }) {
-  const lesson = basics[at], next = basics[at + 1], path = lesson.href;
+export function Stage({ book, at, lead, children }: { book: Book; at: number; lead: string; children: ReactNode }) {
+  const { lessons, home } = books[book], lesson = lessons[at], next = lessons[at + 1], path = lesson.href;
   const steps = [...lesson.topics.map((t) => t.id), END], names = [...lesson.topics.map((t) => t.name), "Finish"];
   const [cur, setCur] = useState(steps[0]);
   const [dir, setDir] = useState("");
@@ -68,12 +72,12 @@ export function Stage({ at, lead, children }: { at: number; lead: string; childr
   const again = () => { forget(path); setDone([]); setBack(false); if (i) go(0); else scrollTo({ top: 0, behavior: "instant" }); };
 
   return (
-    <Now.Provider value={cur}>
+    <Now.Provider value={{ cur, book }}>
       <div className="wrap">
-        <Toc at={at} cur={cur} done={done} go={(id) => go(steps.indexOf(id))} />
+        <Toc book={book} at={at} cur={cur} done={done} go={(id) => go(steps.indexOf(id))} />
         <article ref={box} tabIndex={-1} className={dir} aria-label={names[i]}>
           {back && <p className="welcome" role="status">Welcome back.<button onClick={again}>Start from the beginning</button></p>}
-          {i === 0 ? <header><h1>{lesson.name}</h1><p className="lead">{lead}</p></header> : null}
+          {i === 0 ? <header><h1>{lesson.name}</h1><p className="lead">{lead}</p>{lesson.goals && <div className="goals"><strong>In this lesson you will</strong><ul>{lesson.goals.map((g) => <li key={g}>{g[0].toLowerCase() + g.slice(1)}</li>)}</ul></div>}</header> : null}
           {children}
           {cur === END && <section className="end">
             <div className="petals" aria-hidden>{Array.from({ length: 14 }, (_, k) => <i key={k} />)}</div>
@@ -86,7 +90,7 @@ export function Stage({ at, lead, children }: { at: number; lead: string; childr
       <div className="dock" role="group" aria-label="Lesson progress">
         <button className="dock-back" disabled={!i} onClick={() => go(i - 1)} aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden><path d="M10 3 5 8l5 5" /></svg></button>
         <Trail names={names} at={i} done={steps.map((s) => done.includes(s))} go={go} />
-        {cur === END ? <Link className="btn" href={next ? next.href : "/#curriculum"}>{next ? "Next lesson" : "Curriculum"}<Arrow /></Link>
+        {cur === END ? <Link className="btn" href={next ? next.href : home}>{next ? "Next lesson" : "Curriculum"}<Arrow /></Link>
           : <button className="btn" onClick={onward}>{i === steps.length - 2 ? "Finish" : "Continue"}<Arrow /></button>}
       </div>
     </Now.Provider>
@@ -95,10 +99,12 @@ export function Stage({ at, lead, children }: { at: number; lead: string; childr
 
 /** One topic. Its heading comes from lib/course.ts, so the contents list always matches. */
 export function Topic({ of, id, children }: { of: number; id: string; children: ReactNode }) {
-  const all = basics[of].topics, n = all.findIndex((t) => t.id === id), topic = all[n];
-  return <section id={id} hidden={useContext(Now) !== id}>
+  const { cur, book } = useContext(Now), all = books[book].lessons[of].topics, n = all.findIndex((t) => t.id === id), topic = all[n];
+  const words = ({ python, numpy, pandas, matplotlib } as Partial<Record<Book, typeof python>>)[book]?.[`${books[book].lessons[of].href.split("/").pop()}/${id}`];
+  return <section id={id} hidden={cur !== id} style={{ counterReset: `topic ${n + 1} part` }}>
     <p className="step-at">Step {n + 1} of {all.length}</p><h2>{topic.name}</h2>
     {children}
+    {words && <><h3 className="plain">Key terms</h3><dl className="terms">{words.map(([w, m]) => <div key={w}><dt>{w}</dt><dd>{m}</dd></div>)}</dl></>}
     {topic.keep && <aside className="keep"><p><strong>Remember</strong>{topic.keep}</p>{topic.then && <p><strong>Up next</strong>{topic.then}</p>}</aside>}
   </section>;
 }

@@ -63,11 +63,15 @@ We study each topic properly ourselves before building its lesson.
 Four sections:
 
 1. Basics of AI and ML (built): what ML is, regression, classification. No code, no formulas.
-2. Pre-ML foundations: content to be added
+2. Pre-ML foundations: two separate tracks. The Move on level of the code track is written (`/python/*`, `/numpy/*`, `/pandas/*` and `/matplotlib/*`, each with a practice set); the rest is an outline.
+   - **Math**: basic math (skippable), linear algebra, calculus and optimization, descriptive statistics, probability, inferential statistics, graphs. Everything is part of the course except topics rarely used in ML, which are marked optional.
+   - **Code**: Python, NumPy, Pandas and Matplotlib, each in three levels. *Move on* is just enough to continue, *Deep dive* is junior developer level, and *Expert* comes later. The *Move on* level of all four is written.
+   - Every lesson ends with easy exercises. Moderate and hard exercises also sit inside the lessons. Every math part and every code level ends with a practice set: moderate, hard and really hard. The set of Basic math is written.
+   - A wrong answer is a chance to teach: the exercise finds out which mistake was made and explains that one.
 3. ML algorithms and workflows: content to be added
 4. Deep learning: content to be added
 
-The sections, pages and topics live in `lib/course.ts`, which also draws the curriculum on the home page and the contents list of each page. A topic leaves out code or math when it adds nothing.
+The outline of Pre-ML lives in `lib/foundations.ts`. The sections, pages and topics live in `lib/course.ts`, which also draws the curriculum on the home page and the contents list of each page. A topic leaves out code or math when it adds nothing.
 
 Parked for Section 3: `/linear-regression` (theory part), `/start/find-groups` (clustering) and `/start/a-whole-project` (workflow). They work, but nothing links to them.
 
@@ -98,7 +102,8 @@ Rough estimate: 6 months for ML and deep learning alone. Revisit after the first
 
 - Free to start with.
 - Accounts are needed, to save progress and code. For now `lib/place.ts` keeps progress in the browser; when sign-in is added, move it to the account and copy over what the browser already has.
-- Code runs in the browser for early ML. Deep learning is still to be decided.
+- Code runs in the visitor’s browser for early ML, with Pyodide served from our own site, so it is free and needs no server. Deep learning is still to be decided.
+- File reading is taught in the Move on level of Python, because every ML project starts with it. The Python Deep dive centers on classes and objects, and ends with a small PyTorch, to prepare for the real one.
 - Hosting: Cloudflare Workers (static pages). Accounts and database: Neon, with Google sign-in.
 
 ## First lesson

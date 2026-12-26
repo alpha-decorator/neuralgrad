@@ -20,8 +20,13 @@ function make(of: string): P[] {
     const s = [[30, 128, 30, 56, 46, 24, 72, 24], [72, 24, 106, 24, 106, 122, 146, 122], [146, 122, 196, 122, 226, 78, 236, 22]];
     for (let i = 0; i < 1300; i++) { const [x, y] = bend(s[i % 3], r.u()); put(x, y, i % 4 ? 1 : 0, 2); }
     disc(147, 84, 17, 2, 420);
-  } else if (of === "foundations") {
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) { const hot = (i * 3 + j * 5) % 9 === 1; for (let q = 0; q < 48; q++) dot(28 + i * 30 + r.u() * 21, 18 + j * 31 + r.u() * 21, hot ? 2 : (i + j) % 3 === 0 ? 1 : 0); }
+  } else if (of === "foundations") { // a bell curve over its data, the average in orange
+    const bell = (x: number) => 136 - 118 * Math.exp(-(((x - 130) / 38) ** 2) / 2);
+    for (let k = -5; k <= 5; k++) { const x = 130 + k * 17, top = bell(x) + 11, tall = 136 - top, n = Math.round(tall * 2.2); for (let i = 0; i < n; i++) dot(x - 4.5 + 9 * r.u(), top + (tall * (i + r.u())) / n, k ? 0 : 2); }
+    for (let x = 12; x < 248; x++) { // the line is fullest at the top and thins out at both ends
+      const high = (136 - bell(x)) / 118, long = Math.hypot(1, bell(x + 1) - bell(x)), n = Math.round(long * (3 + 5 * high));
+      for (let i = 0; i < n; i++) { const t = (i + r.u()) / n, off = (r.u() + r.u() - 1) * (0.9 + 2.3 * high), rise = bell(x + 1) - bell(x); dot(x + t - (off * rise) / long, bell(x + t) + off / long, 1); }
+    }
   } else if (of === "algorithms") {
     for (let i = 0; i < 460; i++) put(80, 60, 1, 17); for (let i = 0; i < 460; i++) put(184, 94, 2, 17);
     path([96, 142, 108, 78, 162, 82, 176, 10], 0, 460, 0.9);

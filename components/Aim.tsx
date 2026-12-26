@@ -39,7 +39,8 @@ export function Aim({ of }: { of: keyof typeof aims }) {
       </div>
       <div className="aim-type">
         <label><span>a[</span><input ref={field} value={text} onChange={(e) => { setText(e.target.value); if (!busy) setShot(null); }} aria-label="What goes between the brackets" autoComplete="off" autoCapitalize="off" spellCheck={false} /><span>]</span></label>
-        <button className="btn">{hit && at < all.length - 1 ? "Next puzzle" : busy ? "Selecting…" : "Select"}</button>
+        <button className="btn" disabled={hit && at === all.length - 1}>{hit && at < all.length - 1 ? "Next puzzle" : busy ? "Selecting…" : "Select"}</button>
+        {hit && <button type="button" className="btn quiet" onClick={() => go(at)}>Try again</button>}
       </div>
       <p className={hit ? "aim-say ok" : "aim-say"} role="status">{say}{!hit && misses > 1 && ` Hint: ${aim.hint}`}</p>
       <div className="aim-steps" role="group" aria-label="Puzzles">{all.map((a, i) => <button type="button" key={a.say} aria-pressed={i === at} aria-label={`Puzzle ${i + 1}${done.includes(i) ? ", solved" : ""}`} className={done.includes(i) ? "on" : ""} onClick={() => go(i)}>{i + 1}</button>)}</div>

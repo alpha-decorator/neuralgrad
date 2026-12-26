@@ -40,6 +40,7 @@ export function Solve({ id, title, level, ask, fields, slips, hint, steps }: Sho
     // An unknown mistake gets the first step, and so does a second wrong answer. The last step holds the answer, so it opens only on a click.
     setOpen((n) => Math.min(steps.length - 1, Math.max(n, known ? tries : tries + 1)));
   };
+  const again = () => { setText(fields.map(() => "")); setTeach(""); setRight(false); setTries(0); setOpen(0); setHelp(false); };
   const shown = right ? steps.length : open;
   return (
     <figure className="panel code task solve">
@@ -53,6 +54,7 @@ export function Solve({ id, title, level, ask, fields, slips, hint, steps }: Sho
           <button className="btn">Check</button>
           <button type="button" className="btn quiet" aria-expanded={help} onClick={() => setHelp(!help)}>Hint</button>
           {tries > 0 && !right && open < steps.length && <button type="button" className="btn quiet" onClick={() => setOpen(open + 1)}>{open ? "Next step" : "Show a step"}</button>}
+          {(right || tries > 0) && <button type="button" className="btn quiet" onClick={again}>Try again</button>}
         </div>
       </form>
       {help && <p className="code-help swap-in" dangerouslySetInnerHTML={{ __html: hint }} />}

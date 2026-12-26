@@ -6,13 +6,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NeuralGrad (neuralgrad.com) teaches AI from the ground up through interactive lessons. `README.md` holds the product vision, curriculum, decisions and open questions: read it before planning a new lesson.
 
+Read `LESSON-GUIDE.md` before writing or changing a lesson: it holds the structure, writing style and formatting that all lessons share.
+
 ## Commands
 
 ```bash
 npm run dev          # http://localhost:3000
 npm run typecheck
-npm run check-code   # runs every Python sample, guess and solution of the lessons
-npm run build        # static export to out/
+npm run check-code                         # every Python sample, guess, solution and typical mistake (slow)
+npm run check-code -- pandas               # one book: python, numpy, pandas or matplotlib
+npm run check-code -- matplotlib 1/4       # a quarter of it, so that parts can run side by side
+npm run wants -- pandas --show             # work out the expected results again, and print them
+npm run build                              # static export to out/
 
 # Publish. Build first: wrangler uploads whatever is already in out/.
 npx wrangler deploy                          # neuralgrad.com
@@ -20,7 +25,9 @@ npx wrangler deploy --dry-run                # check without publishing
 npx wrangler deploy -c www/wrangler.jsonc    # the www redirect, a separate Worker
 ```
 
-There is no linter or test suite in the repo, so check changes with `typecheck`, `build` and a browser, in both themes and at phone and desktop widths. Pushing to GitHub does not update the live site.
+There is no linter or unit test suite. `check-code` tests the lesson code, and it can’t pick a single sample, so use the smallest part. For everything else, check changes with `typecheck`, `build` and a browser, in both themes and at phone and desktop widths. Pushing to GitHub does not update the live site.
+
+`typecheck` also reads the page list that the last build wrote to `.next/types`. After removing or renaming a page, build first, or it reports missing modules.
 
 ## Architecture
 
@@ -36,6 +43,10 @@ There is no linter or test suite in the repo, so check changes with `typecheck`,
 2. *Long scrolling pages* (`app/linear-regression`, `app/start/*`), parked for Section 3 and not linked. They are full-width `.scene` sections (plain, `.tint` or `.dark`), each holding one client component.
    - `lib/cases.ts` defines the "what if" datasets of `/linear-regression`; `components/Lab.tsx` renders them. To add a case, add its dataset to `sets` in `lib/data.ts`, an entry in `cases`, and a `<id>Fix` formula in `lib/formulas.ts` if it has a fix.
    - `components/Lesson.tsx` frames `app/start/*`, with data in `lib/first-look.ts`.
+
+**How learner code runs.** `Code.tsx` → `run` in `lib/run.ts` → `public/py/worker.js` → `handle` in `public/py/harness.py`, which runs, checks (`judge`, then `compare`, `diagnose` and the slips) or steps through it. `check-code` and `wants` load the same harness in Node, so a change to it affects all four books: check them all.
+
+The lesson data in `lib/` is therefore loaded both by Next.js and directly by Node. Those files import each other with the ending (`./lab.ts`), never with `@/`, and contain only types that Node can strip (no enums, no JSX).
 
 **Python lessons** (`app/python/*`, Section 2) are stepped lessons too: `<Doc book="python" at={n}>`. `books` in `lib/course.ts` lists the runs of lessons; their topics are in `lib/python.ts`, and the outline of Section 2 is in `lib/foundations.ts`.
 
@@ -55,7 +66,6 @@ There is no linter or test suite in the repo, so check changes with `typecheck`,
 - `from viewer import show` draws an array on the page (`show` in the harness, `components/Picture.tsx`).
 - `components/Aim.tsx` is the puzzle in which a typed index lights up cells (`lib/numpy-aims.ts`).
 - The files of NumPy, Pandas and Matplotlib are in `vendor/pyodide/` (in git, because npm doesn’t have them). Each library is loaded only when code mentions it. A new Pyodide version needs new files.
-- `npm run check-code -- numpy` checks one book (python, numpy, pandas or matplotlib), and `-- matplotlib 1/4` the first quarter of it, so that several can run at once.
 
 **Pandas and Matplotlib lessons** (`app/pandas/*`, `app/matplotlib/*`, Section 2) have the same structure and are written for people who have never used a table or a chart library. Data comes from `lib/stall-data.ts`: a made-up tea business, plus Anscombe’s four sets.
 

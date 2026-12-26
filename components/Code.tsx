@@ -53,7 +53,7 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
   const [text, setText] = useState(code), [tab, setTab] = useState(file), [wrote, setWrote] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<"" | "run" | "check" | "trace">(""), [out, setOut] = useState(""), [reply, setReply] = useState<Reply | null>(null);
   const [said, setSaid] = useState(""), [told, setTold] = useState(false), [ran, setRan] = useState(false);
-  const [tries, setTries] = useState(0), [help, setHelp] = useState<"" | "hint" | "solution">(""), [done, setDone] = useState(false);
+  const [tries, setTries] = useState(0), [help, setHelp] = useState<"" | "hint" | "solution">(""), [done, setDone] = useState(false), [old, setOld] = useState<string | null>(null);
   const [walk, setWalk] = useState<Step[] | null>(null), [at, setAt] = useState(0), [pane, setPane] = useState<"cases" | "output">(task ? "cases" : "output"), [one, setOne] = useState(0);
   const [spot, setSpot] = useState([1, 1]), [big, setBig] = useState(false), [canGrow, setCanGrow] = useState(false);
   const frame = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), ed = useRef<Editor | null>(null), latest = useRef(code), go = useRef<(k: "run" | "check" | "trace") => void>(() => {});
@@ -111,7 +111,11 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
   const step = walk?.[at];
   useEffect(() => { if (step) ed.current?.mark(step.end ? null : { line: step.line, kind: "now" }); }, [step]);
 
-  const reset = () => { ed.current?.set(code); saveMine(id, null); setReply(null); setOut(""); setWalk(null); setWrote({}); setHelp(""); setTab(file); };
+  const put = (s: string) => { latest.current = s; setText(s); ed.current?.set(s); saveMine(id, s === code ? null : s); };
+  /** Back to the beginning. The learner’s code is kept, in case they want it back. A solved task stays solved. */
+  const reset = () => { setOld(latest.current === code ? null : latest.current); put(code); setReply(null); setOut(""); setWalk(null); setWrote({}); setHelp(""); setTab(file); ed.current?.mark(null); if (task) setPane("cases"); };
+  const back = () => { if (old !== null) put(old); setOld(null); };
+  const guessAgain = () => { setTold(false); setSaid(""); requestAnimationFrame(() => document.getElementById(`say-${id}`)?.focus({ preventScroll: true })); };
   const predict = (e: FormEvent) => { e.preventDefault(); if (!said.trim()) return; setTold(true); start("run"); };
   const grow = () => setBig(!big);
   const tabs = { ...files, ...wrote }, names = [file, ...Object.keys(tabs)], shown = tab !== file && tab in tabs ? tab : file;
@@ -121,6 +125,7 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
   // A sample asks for its change only once it has been run.
   const asks = !!task || (!!move && (ran || done));
   const state = busy ? (waiting ? "Starting Python…" : busy === "check" ? "Testing…" : "Running…") : e ? (e.kind in ended ? "Stopped" : e.kind) : marks ? `${right} of ${marks.length} tests passed` : reply ? "Finished" : python === "ready" ? "Ready" : python === "failed" ? "Offline" : "Python is loading";
+  const undo = old !== null && text === code, again = undo || ((tries > 0 || done) && (text !== code || !!reply));
   const helpers = job && <>
     <button className="btn quiet" aria-expanded={help === "hint"} onClick={() => setHelp(help === "hint" ? "" : "hint")}>Hint</button>
     {(tries > 0 || done) && <button className="btn quiet" aria-expanded={help === "solution"} onClick={() => setHelp(help === "solution" ? "" : "solution")}>Solution</button>}
@@ -153,7 +158,7 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
 
         {guess && <form className="code-guess" onSubmit={predict}>
           <label htmlFor={`say-${id}`}>{guess.q}</label>
-          {told ? <p className="swap-in"><strong>{agrees(said, guess) ? `Yes, ${guess.answer}.` : `You wrote ${said.trim()}. It is ${guess.answer}.`}</strong> {guess.why}</p>
+          {told ? <><p className="swap-in"><strong>{agrees(said, guess) ? `Yes, ${guess.answer}.` : `You wrote ${said.trim()}. It is ${guess.answer}.`}</strong> {guess.why}</p><button type="button" className="btn quiet again" onClick={guessAgain}>Try again</button></>
             : <div><input id={`say-${id}`} value={said} onChange={(e) => setSaid(e.target.value)} placeholder="Type what you expect" autoComplete="off" autoCapitalize="off" spellCheck={false} /><button className="btn">Run and compare</button></div>}
         </form>}
         {!task && asks && <div className="code-move swap-in"><strong>Now write it yourself{done && <em>Solved</em>}</strong><p><Say>{move!.text}</Say></p></div>}
@@ -163,6 +168,7 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
             <button className={asks || (guess && !told) ? "btn quiet" : "btn"} onClick={() => start("run")} title="Ctrl or ⌘ + Enter"><Icon d="M5 3.200v9.600L12.500 8z" />Run</button>
             {asks && <button className="btn" onClick={() => start("check")} title="Shift + Ctrl or ⌘ + Enter">Run tests</button>}
             {canStep && <button className="btn quiet" onClick={() => start("trace")}>Step by step</button>}
+            {asks && again && <button className="btn quiet" onClick={undo ? back : reset}>{undo ? "Bring back my code" : "Try again"}</button>}
             {!task && asks && helpers}
           </>}
         </div>

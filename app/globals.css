@@ -841,6 +841,8 @@ code, .code pre, .code dd, .code-guess input, .code-file, .code-status, .cm-edit
 .code-guess input::placeholder { color: var(--soft); }
 .code-guess input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--blue); }
 .code-guess .btn { min-height: 46px; padding: 0 20px; font-size: 15px; }
+.code-guess .again { margin-top: 12px; min-height: 44px; }
+.answer .again { justify-self: start; }
 .code-guess > p { margin-top: 8px; max-width: 76ch; text-wrap: pretty; }
 .code-move { padding: 18px 24px 0; }
 .code-move strong { display: flex; gap: 12px; font-weight: 600; }

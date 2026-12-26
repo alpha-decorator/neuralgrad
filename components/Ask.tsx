@@ -15,7 +15,7 @@ export function Ask({ q, options, right, why, onPick, children }: { q: string; o
           </button>
         ))}
       </fieldset>
-      <div aria-live="polite">{known && <div className="answer"><p>{why}</p>{children}</div>}</div>
+      <div aria-live="polite">{known && <div className="answer"><p>{why}</p>{children}<button type="button" className="btn quiet again" onClick={() => setPick(null)}>Try again</button></div>}</div>
     </div>
   );
 }

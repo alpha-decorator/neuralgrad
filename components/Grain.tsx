@@ -77,8 +77,10 @@ function make(of: string): P[] {
     for (let i = 0; i < 900; i++) { const k = r.u() * 6.283, d = Math.sqrt(r.u()), x = 184 + 37 * d * Math.cos(k), y = 53 + 22 * d * Math.sin(k), grin = 54 + 10 * (1 - ((x - 194) / 24) ** 2); if (!(Math.abs(x - 194) < 24 && Math.abs(y - grin) < 2.6) && eyes.every((e) => Math.hypot(x - e[0], y - e[1]) > 17)) dot(x, y, 1); }
     for (const [x, y, a, b] of eyes) for (let i = 0; i < 300; i++) { const k = r.u() * 6.283, d = 14.5 * Math.sqrt(r.u()), u = x + d * Math.cos(k), v = y + d * Math.sin(k); if (Math.hypot(u - a, v - b) > 5.5) dot(u, v, 0); }
     path([212, 60, 226, 52, 226, 80, 240, 72], 2, 150, 1.6); line(240, 72, 253, 64, 2, 50, 1.2); line(240, 72, 252, 82, 2, 50, 1.2);
-  } else if (of === "NumPy") { // an array with one row picked out
-    for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) for (let j = 0; j < 46; j++) dot(33 + i * 33 + 26 * r.u(), 11 + k * 33 + 26 * r.u(), k === 1 ? 2 : i === 3 ? 0 : 1);
+  } else if (of === "NumPy") { // an array with three dimensions, one layer picked out
+    const R = [21, 10], L = [-21, 10], D = [0, 23];
+    for (const [x, y, a, b, side] of [[130, 6, R, L, 0], [67, 36, R, D, 1], [130, 66, [21, -10], D, 2]] as [number, number, number[], number[], number][])
+      for (let m = 0; m < 3; m++) for (let n = 0; n < 3; n++) for (let q = 0; q < (side === 1 ? 74 : 50); q++) { const e = m + 0.09 + 0.82 * r.u(), f = n + 0.09 + 0.82 * r.u(); dot(x + a[0] * e + b[0] * f, y + a[1] * e + b[1] * f, !side ? 0 : n === 1 ? 2 : 1); }
   } else if (of === "Pandas") { // a table: names on top, labels on the left
     for (let i = 0; i < 330; i++) dot(28 + 204 * r.u(), 14 + 22 * r.u(), 2);
     for (let k = 0; k < 4; k++) { const y = 54 + k * 26; line(30, y, 68, y, 1, 90, 2.4); [94, 146, 198].forEach((x, i) => line(x, y, x + [30, 22, 34, 26, 32][(i + k) % 5], y, 0, 60, 2)); }

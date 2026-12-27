@@ -1147,7 +1147,7 @@ button.stop:hover i { scale: 1.7; }
   .palette { flex-wrap: wrap; justify-content: center; gap: 8px 14px; bottom: 18px; padding: 12px 18px 14px; border-radius: 26px; }
   .palette p { flex-basis: 100%; padding: 0; border: 0; text-align: center; min-height: 3em; text-wrap: balance; }
   .palette .btn { margin: 0; }
-  .theme { width: 44px; padding: 0; justify-content: center; }
+  button.theme { width: 44px; padding: 0; justify-content: center; }
   .theme span, .dock .arrow { display: none; }
   .airy .panel, .airy .panel.small { padding: 18px 16px; border-radius: 20px; }
   .steps { grid-auto-flow: row; gap: 18px; }
@@ -1307,7 +1307,7 @@ button.stop:hover i { scale: 1.7; }
   .nav.many > nav { display: none; }
   .nav.many .menu-open { display: flex; padding: 0 17px 0 13px !important; width: auto !important; }
 }
-@media (max-width: 340px) { .menu-open { width: 44px !important; padding: 0 !important; font-size: 0; justify-content: center; } }
+@media (max-width: 340px) { .menu-open { width: 44px !important; padding: 0 !important; font-size: 0; gap: 0; justify-content: center; } }
 .menu { position: fixed; inset: 74px max(18px, 50% - 580px) auto auto; width: min(380px, 100% - 36px); max-height: calc(100dvh - 92px); margin: 0; padding: 12px; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 24px; color: var(--ink); background: var(--shine), var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 30px 70px -24px rgb(0 0 0 / 0.55); }
 .menu:popover-open { animation: swap-in 0.35s var(--glide); }
 .menu::backdrop { background: color-mix(in srgb, var(--paper) 55%, transparent); }

@@ -116,6 +116,15 @@ A practice set is a lesson of its own with three topics: Moderate, Hard, Really 
 - Code lessons have **no buttons with answers to choose from**. Learners write code or type a prediction.
 - **Every exercise can be tried again**, after a pass and after a fail. “Try again” clears the answer, a solved exercise stays marked as solved, and in the editor “Bring back my code” undoes it. A new kind of question needs this button too.
 
+### A diagram in a question
+
+The user asked for this, for all sections written from now on: a question in “Check yourself”, in the exercises at the end of a section or in a practice set may have a diagram. Most questions have none.
+
+- **Only when the question itself demands one**: the learner has to read something from the picture (a graph, an angle, a network, a region), or the situation can’t be described clearly in one or two sentences. If the question is clear in words, leave it out.
+- **It explains the question, never the answer.** Show what is given and mark what is asked with a question mark. Don’t draw or label the result, and don’t give it away in the caption or in the description for screen readers. The description must still hold everything that is needed to solve the question.
+- The rules of part 4 hold here too: search for the best kind, draw it ourselves, use the numbers of the question, and check it in both themes and at 390 pixels.
+- Exercises have no place for a diagram yet. The first one that needs it adds an optional field. `Solve` runs in the browser and the diagrams are drawn on the server, so pass the finished picture to it, and don’t import the tools of `components/diagrams/draw.tsx` there.
+
 ## 6. Writing style
 
 - **Reader**: a complete beginner. Explain a row, an axis or an index the first time it appears. Never assume another library or a word from machine learning.

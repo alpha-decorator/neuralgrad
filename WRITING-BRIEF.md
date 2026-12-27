@@ -120,6 +120,7 @@ Situation → idea → the learner tries it → what it showed → the proper na
 - *Asked:* easy ones at the end of a lesson, moderate and hard ones in between, and a practice set after each level: moderate, hard and really hard.
 - *Asked:* a wrong answer is a chance to teach. The exercise finds out **which** mistake was made, explains that one, and shows the way out.
 - *Asked:* every exercise can be tried again, after a pass and after a fail.
+- *Asked, for sections written from now on:* a question in “Check yourself” or at the end of a section may have a diagram that explains the question. Not in every question, and not in most: only when the question itself demands one. `LESSON-GUIDE.md`, part 5, has the rules.
 - Well-known interview problems are welcome, in our own words.
 
 ### 1.8 Structure and look of the text
@@ -363,6 +364,7 @@ New requests go to the top, with the date and the section. Then change the rule 
 
 | Date | Where | Request |
 |---|---|---|
+| 28 Dec 2026 | All, from the next section on | A diagram in a question of “Check yourself” or at the end of a section, only when the question itself demands one |
 | 28 Dec 2026 | All | Diagrams where a concept is hard to grasp, not everywhere. Search first for the kind that explains it best |
 | 28 Dec 2026 | All | Keep this file: the tone and the requests for each section and subject, so that later sessions find the tone. Deep learning may need other rules |
 | 27 Dec 2026 | Math | Calculus alone and with one reviewer, to save tokens. Optimizers only by name, and taught in deep learning |

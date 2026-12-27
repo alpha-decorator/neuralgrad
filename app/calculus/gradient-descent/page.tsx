@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { FogWalk, LineSteps, Narrow, RateMap } from "@/components/calculus/gradient-descent";
+import { FourRates, TwoStarts } from "@/components/diagrams/calculus";
 import { exercises } from "@/lib/calculus-exercises";
 
 export const metadata: Metadata = { title: "Calculus: Gradient descent", description: "A walk down in the fog: feel the slope, take a small step, and repeat. This is how models learn." };
@@ -56,6 +57,7 @@ export default function Page() {
         <RateMap />
         <h3>Too small, right, too large</h3>
         <Facts head={["Learning rate","What you see","What to do"]} rows={[["Too small","The loss falls, but very slowly","Try a rate 3 or 10 times as large"],["Right","The loss falls fast at first, and then more and more slowly","Keep it"],["A bit too large","You jump from one side of the valley to the other","Take a smaller one"],["Much too large","The loss grows from step to step. The method **diverges**","Take a much smaller one"]]} />
+        <FourRates />
         <h3>Where the limit comes from</h3>
         <P>{"For the time dial, the slope is $4(y - 3)$. Put it into the rule, and look at the distance to the best setting:"}</P>
         <Eq of={"y_{\\text{new}} - 3 = (1 - 4\\eta)(y - 3)"} where={[["$y - 3$","How far you are from the best time."],["$1 - 4\\eta$","In each step, the distance is multiplied by this number."]]} />
@@ -74,6 +76,7 @@ export default function Page() {
         <P>{"If one direction is steep and another one is flat, one learning rate has to fit both. The steep direction allows only small steps, and with them, you need many steps along the flat one. The path becomes a **zigzag**. Often this comes from the data: one column has values up to 1, and another one up to 100,000. If you bring all columns to a similar scale first, the valley becomes round."}</P>
         <h3>Other weak sides</h3>
         <Points of={[["Local minima and saddle points","If the loss isn’t convex, you may end up in a valley that isn’t the lowest one. Near a saddle point, the slopes are almost 0, so you become very slow. The start decides where you arrive."],["One rate for all weights","Some weights need large steps and others small ones. Plain gradient descent treats them all alike."],["No memory","Each step looks only at the present slope. It doesn’t notice that it has been going back and forth."],["All the data for one step","The loss is a mean over all examples. With ten million of them, one single step takes very long."]]} />
+        <TwoStarts />
         <h3>Batches</h3>
         <p>The last problem has a simple answer: estimate the gradient from a few examples.</p>
         <Facts head={["Name","Examples for one step","What you get"]} rows={[["**Batch gradient descent**","all $n$","The exact gradient, but slow steps"],["**Stochastic gradient descent**, SGD","1, chosen at random","Fast steps that wobble a lot"],["**Mini-batch gradient descent**","a few, often 32 to 512","A good estimate and fast steps. This is what people mostly use"]]} />

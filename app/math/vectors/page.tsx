@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Steps, Terms } from "@/components/Text";
 import { TwoStreets, TwoWalks } from "@/components/math/vectors";
+import { SameArrow, TipToTip } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
 
 export const metadata: Metadata = { title: "Basic math: Vectors", description: "A trip across the map is a vector, and so is a whole day of sales." };
@@ -18,6 +19,7 @@ export default function Page() {
         <P>{"An instruction of this kind is a **vector**. You can draw it as an arrow, or write it as a list of numbers, its **components**:"}</P>
         <Eq of={"v = \\begin{pmatrix} 3 \\\\ 4 \\end{pmatrix} = (3, 4)"} where={[["$v$","The vector."],["$3$","The first component, the way across."],["$4$","The second component, the way up."]]} />
         <P>{"A point says **where** something is. A vector says **how to get** from one place to another. If you move the arrow without turning it, it stays the same vector."}</P>
+        <SameArrow />
         <h3>The vector between two points</h3>
         <P>{"Take the end minus the start, for each component. From the Market at $(8, 4)$ to the Park at $(-2, 4)$:"}</P>
         <P>{"$(-2 - 8, \\; 4 - 4) = (-10, 0)$"}</P>
@@ -43,6 +45,7 @@ export default function Page() {
         <Steps of={[["Draw the first arrow","From the start."],["Put the second at its tip","Don’t turn it."],["Draw the sum","From the start of the first to the tip of the second."]]} />
         <h3>Subtracting</h3>
         <P>{"$u - v$ is subtracted component by component. Draw both arrows from the same start. Then $u - v$ is the arrow from the tip of $v$ to the tip of $u$. It is the way from one to the other, end minus start."}</P>
+        <TipToTip />
         <Note is="Common mistake"><P>{"Lengths don’t add up. 3 steps to the right and 4 up are 7 steps of walking, but you end only 5 away. $|u + v|$ is usually less than $|u| + |v|$: “everything is additive” fails here too."}</P></Note>
         <Note is="Good practice"><P>{"In plain Python, `[1, 2] + [3, 4]` joins the lists to `[1, 2, 3, 4]`. For vectors, use NumPy arrays: `np.array([1, 2]) + np.array([3, 4])` gives `[4 6]`."}</P></Note>
         <h3>Exercise</h3>

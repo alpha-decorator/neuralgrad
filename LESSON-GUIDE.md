@@ -1,6 +1,6 @@
 # Lesson guide
 
-How the lessons of NeuralGrad are structured, written and formatted. Read this before writing or changing a lesson, so that new ones match the finished ones. `CLAUDE.md` explains how the code works, and `README.md` holds the vision and the curriculum.
+How the lessons of NeuralGrad are structured, written and formatted. Read this before writing or changing a lesson, so that new ones match the finished ones. `WRITING-BRIEF.md` holds the storytelling and the tone of each section: read it first. `CLAUDE.md` explains how the code works, and `README.md` holds the vision and the curriculum.
 
 Best models to copy from: `app/matplotlib/basic/page.tsx` (code lesson), `app/matplotlib/practice/page.tsx` (practice set), `app/basics/*` (lesson without code), `app/math/functions/page.tsx` (math lesson).
 
@@ -73,6 +73,35 @@ An overview isn’t enough. The first topic that uses a function lists it with *
 
 If a topic uses a score or a method (correlation, precision, ROC, cross-entropy, softmax), show the basic formula with `<Eq of="…" where={[…]} />`, say what each symbol means, and work it out once with numbers small enough to follow by hand. Derivations belong in the math lessons.
 
+### A diagram where the idea is hard to grasp
+
+The user asked for this: add a diagram whenever a concept needs one, and only then. Many topics need none.
+
+**When it is needed.** The learner has to see something that words, a formula or a program can’t show well: a shape, a movement, steps that depend on each other, parts inside a whole, or how data flows. Test: read the text without the diagram. If a beginner would have to draw the idea on paper to follow it, add the diagram. If the text, a table or the topic’s interactive already makes it clear, leave it out. Never add one as decoration.
+
+**Search first, then draw.** The best kind of diagram differs from concept to concept, so don’t take the first one that comes to mind.
+
+1. Write down in one sentence what the learner should understand from the diagram.
+2. Search the internet thoroughly for how this concept is usually explained: textbooks, university courses, documentation, well-known visual explainers. Compare several kinds of diagram, not several versions of one.
+3. Choose the kind that shows that one sentence most directly to a beginner. If the concept has a standard diagram, prefer it, because learners will meet it again elsewhere.
+4. Draw it ourselves, with the story and the numbers of the lesson. Never copy an image from the internet.
+
+Starting points for the search, not a fixed list:
+
+| What must be understood | Diagrams to consider |
+|---|---|
+| Steps and decisions | Flowchart, decision tree |
+| Parts that pass data on | Block diagram, computational graph, network of layers |
+| Overlap of groups | Venn diagram |
+| Shapes of arrays and matrices | Grid of cells with labeled axes |
+| Directions and movements | Arrows on a coordinate plane, before and after |
+| A surface with high and low places | Contour lines |
+| Order in time | Timeline, sequence of small pictures |
+
+**How it looks.** One diagram shows one idea. Put it right after the sentence that it explains, label the parts directly, and say in the text what to notice. It follows the “Design conventions” in `CLAUDE.md`, works in both themes and at 390 pixels, and has a text description for screen readers.
+
+### Practice sets
+
 A practice set is a lesson of its own with three topics: Moderate, Hard, Really hard. Each has 8 problems in `<Problems of={…} />`. Well-known interview problems are fine, in our own words.
 
 ## 5. Exercises
@@ -111,6 +140,7 @@ A practice set is a lesson of its own with three topics: Moderate, Hard, Really 
 | `<Note is="In machine learning">` | Where this is used later |
 | `<Shown />` | A few lines of code with their output |
 | `<Eq />` | A formula and its symbols. `where` may hold formulas between $ signs |
+| `<Fig>` with `<Pane>` | A diagram in a math lesson, from `components/diagrams/`. `label` describes it to people who can’t see it, `note` says what to notice |
 
 These three kinds of remarks are the only ones. Keep a topic as a flat list of elements, because the layout with headings on the left comes from the CSS. Never put a frame inside a frame. The rules for colors, borders, tabs and motion are in `CLAUDE.md` under “Design conventions”.
 
@@ -156,8 +186,9 @@ The id of a sample or exercise is also the key of the learner’s saved code, so
 2. Write the outline. Read only the `then` questions in order: they should tell the story by themselves.
 3. Write the samples and exercises, then run `npm run wants -- <book> --show` and read the results. Look at every goal picture in `public/charts/`.
 4. Write the page, with numbers from the real output.
-5. Add the functions with their parameters, and the key terms.
-6. Check:
+5. Read each topic as a beginner. Where the idea is hard to grasp without seeing it, search for the best kind of diagram and add it (section 4).
+6. Add the functions with their parameters, and the key terms.
+7. Check:
    - `npm run typecheck` and `npm run build` (after removing a page, build first),
    - `npm run check-code -- <book>`, for Matplotlib in four parts (`-- matplotlib 1/4` and so on),
    - in the browser: each new sample and one exercise, at 1280 and 390 pixels, dark and light.

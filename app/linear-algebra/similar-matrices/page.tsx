@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Terms } from "@/components/Text";
 import { ManyMatrices } from "@/components/algebra/similar-matrices";
+import { OtherWay, TwoMaps } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Equivalent and similar matrices", description: "Two maps of one town. Find out what belongs to the town and what only to the map." };
@@ -40,6 +41,7 @@ export default function Page() {
         <h3>The formula</h3>
         <p>You can also calculate it. Translate the address, move, and translate back:</p>
         <Eq of={"B = P^{-1} A P"} where={[["$P$","Acts first. From the old address to usual coordinates."],["$A$","The movement in usual coordinates."],["$P^{-1}$","Back to an address on the old map."],["$B$","The same movement, written for the old map."]]} />
+        <OtherWay />
         <P>{"For the mirror, $A P = \\begin{pmatrix} 2 & 1 \\\\ 1 & -2 \\end{pmatrix}$, because $(2, 1)$ stays and $(-1, 2)$ becomes $(1, -2)$. Then:"}</P>
         <Eq of={["B = \\frac{1}{5} \\begin{pmatrix} 2 & 1 \\\\ -1 & 2 \\end{pmatrix} \\begin{pmatrix} 2 & 1 \\\\ 1 & -2 \\end{pmatrix}","= \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}"]} />
         <ManyMatrices />
@@ -76,6 +78,7 @@ export default function Page() {
         <h3>Two changes at once</h3>
         <P>{"Two matrices of the same shape are **equivalent** if"}</P>
         <Eq of={"B = T^{-1} A S"} where={[["$S$","The change of basis for the **inputs**."],["$T$","The change of basis for the **outputs**."],["$A$, $B$","Matrices of the same shape, which don’t have to be square."]]} />
+        <TwoMaps />
         <h3>What is left</h3>
         <P>{"With so much freedom, almost everything can be changed. Only the shape and the **rank** stay. Every matrix of rank $r$ is equivalent to the simplest one, with $r$ ones on its diagonal and zeros elsewhere:"}</P>
         <Eq of={"\\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 5 & 4 \\end{pmatrix} \\sim \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\end{pmatrix}"} where={[["$\\sim$","Here, “is equivalent to”."],["both","Two rows, three columns and the rank 2."]]} />

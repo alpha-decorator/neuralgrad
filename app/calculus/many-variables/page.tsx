@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { SameHeights, TwoSlices } from "@/components/calculus/many-variables";
+import { CutOpen, Landscape } from "@/components/diagrams/calculus";
 import { exercises } from "@/lib/calculus-exercises";
 
 export const metadata: Metadata = { title: "Calculus: Functions of many variables", description: "A tea machine with two dials. Draw a map of all its settings, and measure the slope of each dial." };
@@ -39,6 +40,7 @@ export default function Page() {
         <P>{"All places with the same height form a **contour line**, also called a **level curve**:"}</P>
         <Eq of={"C(x, y) = c"} where={[["$c$","The fixed height, for example 13 complaints."],["all pairs $(x, y)$ that make this true","The contour line for $c$."]]} />
         <P>{"A map with several contour lines is a **contour map**. You know it from hiking maps and from weather maps with their lines of equal pressure."}</P>
+        <Landscape />
         <h3>Reading a contour map</h3>
         <Points of={[["Lines close together","The height changes fast. The slope is steep."],["Lines far apart","The ground is nearly flat."],["Closed rings","They lie around a lowest or a highest place. The numbers on the rings tell you which one."],["No crossing","Two lines with different heights never meet, because one place has only one height."]]} />
         <p>Look at the rings of the tea machine. They are longer from left to right than from bottom to top. If you go up from the center, you cross the next line sooner. So the taste reacts more strongly to the time than to the heat.</p>
@@ -52,6 +54,7 @@ export default function Page() {
         <P>{"Ten guests are waiting, and you stand at the setting $(2, 1)$ with its 21 complaints. In Basic math, the derivative told you what happens if you change **the** input a little. But now there are two. The question “what is the slope here?” has no single answer. So ask about one dial at a time."}</P>
         <h3>Hold one dial, turn the other</h3>
         <P>{"Leave the time at 1. Then only the heat can change, and the function has one input again: $C(x, 1) = (x - 5)^2 + 8 + 4$. This curve is a **slice** through the landscape. Its slope is an ordinary derivative, $2(x - 5)$. At $x = 2$ it is $-6$: with a bit more heat, the complaints fall by about 6 for each step of the dial."}</P>
+        <CutOpen />
         <TwoSlices />
         <h3>Partial derivative</h3>
         <P>{"The slope of such a slice is a **partial derivative**. It has its own sign, the round ∂:"}</P>

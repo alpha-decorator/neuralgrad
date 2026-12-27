@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Terms } from "@/components/Text";
 import { Addresses, Reach } from "@/components/algebra/spaces";
+import { Sheet } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Vector spaces", description: "A small shelf and too many tins. Find out which ones add something new." };
@@ -39,6 +40,7 @@ export default function Page() {
         <p>Now each tin holds three spices. Look at these three:</p>
         <P>{"$(1, 0, 1), \\quad (0, 1, 1), \\quad (1, 1, 2)$"}</P>
         <p>None is a multiple of another one. Still, they are dependent, because the third is the sum of the first two. With three arrows, it isn’t enough to compare them in pairs. In space, picture two arrows that span a flat sheet. The third one is new only if it sticks out of the sheet.</p>
+        <Sheet />
         <h3>The exact test</h3>
         <p>Asking for each vector “can the others make it?” takes long. One question covers all of them: can you walk along the vectors and come back to the origin, without all amounts being 0?</p>
         <Eq of={"c_1 v_1 + c_2 v_2 + c_3 v_3 = 0"} where={[["$v_1, v_2, v_3$","The vectors."],["$c_1, c_2, c_3$","The amounts that you look for."],["$0$","The zero vector, the origin."]]} />

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { clamp, Handle } from "../Plot";
+import { F } from "../diagrams/marks";
 import { signed, type Scale } from "../math/kit";
 
 export type V = [number, number];
@@ -44,7 +45,6 @@ export function Grid({ s, m, w }: { s: Scale; m: M; w: number }) {
   return <g clipPath={s.clip} className="lab-grid">{out.map(([p, q], i) => <line key={i} x1={s.x(p[0])} y1={s.y(p[1])} x2={s.x(q[0])} y2={s.y(q[1])} />)}</g>;
 }
 
-const F: V[] = [[0, 0], [0.3, 0], [0.3, 0.6], [0.75, 0.6], [0.75, 0.9], [0.3, 0.9], [0.3, 1.2], [1, 1.2], [1, 1.5], [0, 1.5]];
 /** The letter F of the shop sign, moved by a matrix. */
 export const Sign = ({ s, m, className }: { s: Scale; m: M; className: string }) => <path className={`lab-sign ${className}`} clipPath={s.clip} d={`M${F.map((p) => px(s, move(m, p)).map((v) => v.toFixed(1)).join(" ")).join("L")}Z`} />;
 

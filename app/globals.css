@@ -1435,3 +1435,27 @@ button.stop:hover i { scale: 1.7; }
 .wheel-arms { stroke: var(--blue); stroke-width: 3; stroke-linecap: round; animation: wheel-turn 4s linear infinite; }
 @keyframes wheel-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .wheel-arms { animation: none; } }
+
+/* Diagrams: still pictures inside a lesson. They stand on the page without a frame, because only interactives have one. */
+.fig { margin: 24px 0 26px; }
+.fig > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 22px 28px; }
+.fig-pane { flex: 0 1 auto; min-width: 0; width: 100%; } .fig-pane svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fig-pane p { margin: 0 0 8px !important; text-align: center; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.fig figcaption { margin: 16px auto 0; max-width: 620px; font-size: 15px; line-height: 1.5; color: var(--soft); text-wrap: pretty; } .fig figcaption strong { color: var(--ink); font-weight: 600; }
+.fig-text { font-size: 14px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.fig-text.soft { font-weight: 400; fill: var(--soft); } .fig-text.var { font-style: italic; font-size: 15px; }
+.fig-dot { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; } .fig-dot.blue { fill: var(--blue); } .fig-dot.orange { fill: var(--orange); } .fig-dot.green { fill: var(--green); }
+.fig-box { fill: var(--pane); stroke: var(--edge); stroke-width: 1.5; } .fig-box.blue { fill: color-mix(in srgb, var(--blue) 12%, transparent); }
+.fig-ring { fill: none; stroke: var(--soft); stroke-width: 1.5; } .fig-ring.on { stroke: var(--orange); stroke-width: 2; }
+.fig-fill { fill: color-mix(in srgb, var(--blue) 26%, transparent); }
+.fig-cell { fill: color-mix(in srgb, var(--ink) 20%, transparent); } .fig-cell.blue { fill: color-mix(in srgb, var(--blue) 45%, transparent); } .fig-cell.green { fill: color-mix(in srgb, var(--green) 45%, transparent); }
+.fig-sheet { fill: color-mix(in srgb, var(--blue) 13%, transparent); stroke: color-mix(in srgb, var(--blue) 40%, transparent); stroke-width: 1; }
+.fig-thin { fill: none; stroke: var(--edge); stroke-width: 1; }
+.fig-flow { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.fig-node { fill: color-mix(in srgb, var(--ink) 8%, var(--paper)); stroke: var(--soft); stroke-width: 1.5; } .fig-node.blue { fill: color-mix(in srgb, var(--blue) 18%, var(--paper)); }
+.fig-land path { stroke: color-mix(in srgb, var(--blue) 45%, var(--paper)); stroke-width: 0.7; stroke-linejoin: round; }
+.fig-land .t0 { fill: color-mix(in srgb, var(--blue) 7%, var(--paper)); } .fig-land .t1 { fill: color-mix(in srgb, var(--blue) 12%, var(--paper)); } .fig-land .t2 { fill: color-mix(in srgb, var(--blue) 17%, var(--paper)); } .fig-land .t3 { fill: color-mix(in srgb, var(--blue) 22%, var(--paper)); } .fig-land .t4 { fill: color-mix(in srgb, var(--blue) 27%, var(--paper)); } .fig-land .t5 { fill: color-mix(in srgb, var(--blue) 32%, var(--paper)); }
+.fig-cut { fill: color-mix(in srgb, var(--blue) 20%, var(--paper)); } .fig-board { fill: color-mix(in srgb, var(--orange) 42%, transparent); stroke: var(--orange); stroke-width: 1.5; }
+.fig .ring-line.top { stroke: var(--ink); }
+@media (max-width: 640px) { .fig.small > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } .fig.small .fig-pane { margin-inline: auto; } .fig.small .fig-pane:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 7px); } .fig.small .fig-text { font-size: 17px; } }
+@media (min-width: 1100px) { .doc article > section > h3 ~ .fig { grid-column: 2; justify-self: stretch; } }

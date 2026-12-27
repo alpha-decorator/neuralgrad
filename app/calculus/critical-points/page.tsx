@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Steps, Terms } from "@/components/Text";
 import { FlatPlaces, Rope } from "@/components/calculus/critical-points";
+import { ThreeGrounds } from "@/components/diagrams/calculus";
 import { exercises } from "@/lib/calculus-exercises";
 
 export const metadata: Metadata = { title: "Calculus: Critical points", description: "A flat place can be the bottom of a valley, the top of a hill, or neither." };
@@ -34,6 +35,7 @@ export default function Page() {
         <h3>Three kinds of flat places</h3>
         <Facts head={["Name","What it looks like","At the old machine"]} rows={[["**Local minimum**","The ground rises in all directions, like in a bowl","$(1, 1)$ with 6 complaints"],["**Local maximum**","The ground falls in all directions, like on a hill","$(-1, -1)$ with 14 complaints"],["**Saddle point**","It rises in some directions and falls in others, like a horse saddle or a mountain pass","$(1, -1)$ and $(-1, 1)$ with 10 complaints"]]} />
         <P>{"**Local** means: compared to the places nearby. A place that is lower than all others is a **global minimum**."}</P>
+        <ThreeGrounds />
         <h3>Second partial derivatives</h3>
         <P>{"How the ground bends is shown by the slope of the slope. With one input, it is written $f''(x)$, read “f double prime”. For $f(x) = x^3$, $f'(x) = 3x^2$ and $f''(x) = 6x$. With two inputs, there are more ways to take the derivative twice:"}</P>
         <Eq of={"F_{xx} = 6x \\qquad F_{yy} = 6y \\qquad F_{xy} = 0"} where={[["$F_{xx}$","$F_x = 3x^2 - 3$, taken by $x$ once more. If it is positive, the slice along $x$ bends upward."],["$F_{yy}$","The same for $y$."],["$F_{xy}$","First by $x$, and then by $y$. It says whether one dial changes the slope of the other one."]]} />

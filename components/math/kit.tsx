@@ -64,14 +64,7 @@ export function Plane({ label, x, y, step = 1, marks = 2, max = 560, names, chil
   );
 }
 
-/** An arrow from one point to another, in pixels. */
-export function Arrow({ from, to, tone = "blue", faint }: { from: [number, number]; to: [number, number]; tone?: "blue" | "ink" | "orange" | "green"; faint?: boolean }) {
-  const dx = to[0] - from[0], dy = to[1] - from[1], n = Math.hypot(dx, dy);
-  if (n < 2) return <circle className={`vec ${tone}`} cx={from[0]} cy={from[1]} r={3} />;
-  const u = dx / n, v = dy / n, k = Math.min(12, n * 0.6), bx = to[0] - u * k, by = to[1] - v * k;
-  return <g className={`vec ${tone}${faint ? " faint" : ""}`}><line x1={from[0]} y1={from[1]} x2={bx} y2={by} /><path d={`M${to[0]} ${to[1]}L${bx - v * k * 0.45} ${by + u * k * 0.45}L${bx + v * k * 0.45} ${by - u * k * 0.45}Z`} /></g>;
-}
-
+export { Arrow } from "../diagrams/marks";
 export const signed = (v: number, d = 0) => { const t = Math.abs(v).toFixed(d); return v < 0 && +t ? `−${t}` : t; };
 export const count = (v: number) => Math.round(v).toLocaleString("en-US");
 export { type Scale };

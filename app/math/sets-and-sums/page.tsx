@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { Overlap, SumSteps } from "@/components/math/sets-and-sums";
+import { LeftOver } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
 
 export const metadata: Metadata = { title: "Basic math: Sets and sums", description: "Are the customers of a new stand really new? And how do you write a year of sales in one line?" };
@@ -22,6 +23,7 @@ export default function Page() {
         <Facts head={["Notation","Meaning"]} rows={[["$3 \\in S$","3 is an element of $S$. Card 3 was there."],["$4 \\notin S$","4 is not an element of $S$."],["$\\{1, 3\\} \\subseteq S$","$\\{1, 3\\}$ is a **subset**: each of its elements is in $S$ too."],["$\\emptyset$","The **empty set**, with no elements. Its size is 0."]]} />
         <h3>Difference and complement</h3>
         <P>{"$S \\setminus T$ is the **difference**: everything in $S$ that is not in $T$. With $T = \\{3, 9\\}$, $S \\setminus T = \\{1, 2, 5\\}$. If all cards run from 1 to 10, then the cards that are not in $S$ are its **complement**, here $\\{4, 6, 7, 8, 9, 10\\}$."}</P>
+        <LeftOver />
         <h3>Sets of numbers</h3>
         <P>{"$\\mathbb{R}$ is the set of all real numbers, the whole number line. $\\mathbb{R}^3$ is the set of all lists of 3 numbers. So $x \\in \\mathbb{R}^3$ is a short way to say “$x$ is a list of 3 numbers”."}</P>
         <Note is="Common mistake"><P>{"$\\in$ is for one element, and $\\subseteq$ is for a set. $2 \\in S$ is right, and so is $\\{2\\} \\subseteq S$. But $2 \\subseteq S$ makes no sense, because 2 is a card and not a set of cards."}</P></Note>

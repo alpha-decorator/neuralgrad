@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Steps, Terms } from "@/components/Text";
 import { SlopeDiary, TwoMoments, Valley } from "@/components/math/derivatives";
+import { FlatThree, ProductArea } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
 
 export const metadata: Metadata = { title: "Basic math: Derivatives", description: "How fast is the milk cart right now, and which price earns the most?" };
@@ -62,6 +63,7 @@ export default function Page() {
         <h3>Product rule</h3>
         <p>A product is different. Both parts change, and each change is multiplied by the other part:</p>
         <Eq of={"(u \\cdot v)' = u' \\cdot v + u \\cdot v'"} where={[["$u, v$","Two functions of $x$."],["$u', v'$","Their derivatives."]]} />
+        <ProductArea />
         <P>{"Test it with $x^2 \\cdot (x + 1)$ at $x = 2$. The rule gives $2x(x + 1) + x^2 \\cdot 1 = 12 + 4 = 16$. Multiplied out, the function is $x^3 + x^2$, with the derivative $3x^2 + 2x = 12 + 4 = 16$. Multiplying only the two derivatives gives $2x \\cdot 1 = 4$, which is wrong."}</P>
         <Note is="Common mistake"><P>{"The power rule is for $x^2$, not for $2^x$. In an exponential, the variable is at the top. Of these functions, you need only $e^x$ for now."}</P></Note>
         <Note is="In machine learning"><p>Nobody works out the derivatives of a large network by hand. Libraries such as PyTorch do it, with these rules and the chain rule, which has its own lesson in Calculus.</p></Note>
@@ -78,6 +80,7 @@ export default function Page() {
         <p>So 15 rupees, the price of the other stands, is right here too. It brings 40 cups and 400 rupees, and after the rent 100 rupees are left.</p>
         <h3>Maximum or minimum?</h3>
         <P>{"A slope of 0 can be a **maximum**, the top of a hill, or a **minimum**, the bottom of a valley. Look at the slope on both sides. Plus, then minus: a maximum. Minus, then plus: a minimum. It can also be neither. $x^3$ is flat at 0 and climbs on both sides."}</P>
+        <FlatThree />
         <h3>Walking downhill</h3>
         <P>{"Some functions are too complicated to solve. Then you walk. Suppose the cost of ordering $x$ liters of milk is $C(x) = 2(x - 6)^2 + 10$. Too much milk is poured away, and too little loses customers. Its slope is $C'(x) = 4(x - 6)$."}</P>
         <Eq of={"x_{\\text{new}} = x - \\eta \\cdot C'(x)"} where={[["$x$","Where you are now."],["$C'(x)$","The slope there. Its sign shows where it goes up."],["$\\eta$","The learning rate, the Greek letter eta, which sets the size of the step."],["the minus sign","You want to go down, so walk against the slope."]]} />

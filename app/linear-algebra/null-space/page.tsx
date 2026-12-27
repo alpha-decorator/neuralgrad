@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Steps, Terms } from "@/components/Text";
 import { SameHeight } from "@/components/algebra/null-space";
+import { MovedLine } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Null space and nullity", description: "An old notebook lists heights, but not places. Find out what got lost." };
@@ -62,6 +63,7 @@ export default function Page() {
         <P>{"So the null space decides **how many** solutions there are, and the column space decides **whether** there is one."}</P>
         <h3>The smallest solution</h3>
         <P>{"If there are many solutions, which one should a program return? A common choice is the one with the smallest L2 norm, the point of the line that is nearest to the origin. You know how to find it: it is perpendicular to the null space. For $x + y = 4$, it is $(2, 2)$, because $(2, 2) \\cdot (1, -1) = 0$."}</P>
+        <MovedLine />
         <Note is="Good practice"><P>{"`np.linalg.solve(A, b)` refuses a square matrix with a null space larger than 0. `np.linalg.lstsq(A, b)` accepts it and returns the solution with the smallest L2 norm. So a single answer doesn’t prove that it was the only one."}</P></Note>
         <Note is="In machine learning"><P>{"Suppose that a table has a length in meters and the same length in centimeters. The second column is 100 times the first, so $(100, -1)$ is in the null space. The weights can slide along this direction and predict the same. Their single values then have no meaning of their own."}</P></Note>
         <h3>Exercise</h3>

@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Steps, Terms } from "@/components/Text";
 import { DrawField, FlowBox, Wheel } from "@/components/calculus/divergence-curl";
+import { BoxFlow } from "@/components/diagrams/calculus";
 import { exercises } from "@/lib/calculus-exercises";
 
 export const metadata: Metadata = { title: "Calculus: Divergence and curl", description: "Tea leaves drift apart, come together and turn. Read from the arrows what the water does." };
@@ -39,6 +40,7 @@ export default function Page() {
         <h3>By hand</h3>
         <P>{"Take $F(x, y) = (\\frac{x^2}{4}, \\frac{y}{2})$. The formula gives $\\operatorname{div} F = \\frac{x}{2} + \\frac{1}{2}$. At $(1, 0)$, this is 1. Test it with a box with sides of 1 around $(1, 0)$:"}</P>
         <Steps of={[["Right side, $x = 1.5$","$\\frac{1.5^2}{4} = 0.5625$ flows out"],["Left side, $x = 0.5$","$\\frac{0.5^2}{4} = 0.0625$ flows in"],["Top and bottom","At $y = 0.5$, 0.25 flows out upward. At $y = -0.5$, 0.25 flows out downward"],["Out minus in","$0.5625 - 0.0625 + 0.25 + 0.25 = 1$"]]} />
+        <BoxFlow />
         <P>{"With three parts, $F = (P, Q, R)$, you add a third slope, $\\frac{\\partial R}{\\partial z}$."}</P>
         <Note is="Common mistake"><P>{"Looking at the length of the arrows. A strong and even current has long arrows and the divergence 0. Only the **change** along the way counts."}</P></Note>
         <Note is="In machine learning"><p>Some models that create pictures move random points along a learned field until they form a picture. Where the divergence is positive, the points spread out, so each place becomes less likely. With it, the model can calculate how likely a picture is.</p></Note>

@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { TurnLine, TwoPictures } from "@/components/algebra/systems";
+import { Crossing, ThreeCases } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Systems of equations", description: "Two tins of spices and one wish for the pot. Find out how much to take from each." };
@@ -21,6 +22,7 @@ export default function Page() {
         <h3>One line for each row</h3>
         <P>{"Take the second equation, $x + y = 5$. Many pairs fit: $(5, 0)$, $(4, 1)$, $(3, 2)$, $(0, 5)$. Draw them as points, and they lie on a straight line. The first equation gives another line, through $(4, 0)$ and $(0, 8)$."}</P>
         <P>{"A point on one line gets one spice right. You need a point that is on both lines, so look for the place where they **cross**. That is $(3, 2)$: 3 red spoons and 2 blue ones."}</P>
+        <Crossing />
         <h3>Checking a solution</h3>
         <P>{"Put the numbers back into every equation. Ginger: $2 \\cdot 3 + 2 = 8$. Cardamom: $3 + 2 = 5$. Both are true, so the pot is right. This check takes a few seconds, and it finds almost every mistake."}</P>
         <Note is="Common mistake"><P>{"Checking only one equation. The pair $(4, 0)$ gives exactly 8 grams of ginger, but only 4 grams of cardamom. A solution has to satisfy all the rows."}</P></Note>
@@ -82,6 +84,7 @@ export default function Page() {
         <P>{"One condition is left, $x + 2y = 4$. You may choose $y$ freely, and $x$ follows: $(4, 0)$, $(2, 1)$ and $(0, 2)$ all work, and so does every point between them. An unknown that you may choose is a **free variable**."}</P>
         <h3>Reading the last row</h3>
         <Facts head={["Last row","Lines","Solutions"]} rows={[["$0 \\; {-1} \\; | \\; {-2}$","They cross.","One"],["$0 \\; 0 \\; | \\; {-2}$","They are parallel.","None"],["$0 \\; 0 \\; | \\; 0$","They are the same line.","Infinitely many"]]} />
+        <ThreeCases />
         <p>There is nothing in between. Two straight lines can’t meet exactly twice.</p>
         <Note is="Common mistake"><P>{"Reading $0 = 0$ as “no solution” or as $x = 0$. It only says that this row was a repetition. The row that means “impossible” has zeros on the left and another number on the right."}</P></Note>
         <Note is="In machine learning"><p>A model often has a few unknowns and thousands of rows of data, and each row is an equation. Three lines usually don’t meet in one point, and a thousand lines almost never do. So there is no exact solution, and you look for the best compromise. That is the subject of lesson 5.</p></Note>

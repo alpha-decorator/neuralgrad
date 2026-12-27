@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { BalanceErrors, ShortCable } from "@/components/algebra/orthogonality";
+import { NearestInSpace, TwoShadows } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Orthogonality", description: "The shortest cable meets the line at a right angle. The best forecast does the same." };
@@ -40,6 +41,7 @@ export default function Page() {
         <Eq of={"b = (q_1 \\cdot b)\\,q_1 + (q_2 \\cdot b)\\,q_2"} where={[["$q_1 \\cdot b$","How far $b$ goes along $q_1$."],["$q_2 \\cdot b$","How far $b$ goes along $q_2$."]]} />
         <P>{"Take $b = (2, 11)$. Then $q_1 \\cdot b = 1.2 + 8.8 = 10$ and $q_2 \\cdot b = -1.6 + 6.6 = 5$. So the address of $(2, 11)$ in these streets is $(10, 5)$. Check it: $10 \\cdot (0.6, 0.8) + 5 \\cdot (-0.8, 0.6) = (2, 11)$."}</P>
         <p>Each street can be asked on its own, because neither of them contains a part of the other. This is the reason why perpendicular directions are so convenient. With crooked streets, the shadows overlap, and their sum misses the point.</p>
+        <TwoShadows />
         <h3>More dimensions</h3>
         <p>The idea stays the same with any number of components. To project a point onto a flat sheet that is spanned by orthonormal vectors, add its shadows on each of them.</p>
         <Note is="Common mistake"><P>{"Using the short formula with vectors that aren’t orthonormal. With $(3, 4)$ in place of $(0.6, 0.8)$, the first coordinate would be $3 \\cdot 2 + 4 \\cdot 11 = 50$, and not 10."}</P></Note>
@@ -55,6 +57,7 @@ export default function Page() {
         <P>{"A line has a start $w_0$ and a slope $w_1$. Each week is one equation, $w_0 + w_1 x = y$:"}</P>
         <Eq of={"A w = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \\end{pmatrix} \\begin{pmatrix} w_0 \\\\ w_1 \\end{pmatrix} \\quad b = \\begin{pmatrix} 2 \\\\ 1 \\\\ 6 \\end{pmatrix}"} where={[["$A$","The matrix of the data. The column of ones belongs to the start, and the second column holds the weeks."],["$w$","The two unknowns, the start $w_0$ and the slope $w_1$."],["$b$","The sales, one for each week."]]} />
         <P>{"Three equations, two unknowns, no solution. In the language of the columns, $b$ isn’t in the column space of $A$. So you look for the point of the column space that is **nearest** to $b$. This is the cable again: the error must be perpendicular, now to both columns."}</P>
+        <NearestInSpace />
         <BalanceErrors />
         <h3>The normal equations</h3>
         <P>{"“The error is perpendicular to every column” can be written in one line. The rows of $A^T$ are the columns of $A$:"}</P>

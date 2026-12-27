@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Steps, Terms } from "@/components/Text";
 import { RowColumn, TwoArrows } from "@/components/math/matrices";
+import { ShapeRule } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
 
 export const metadata: Metadata = { title: "Basic math: Matrices and determinants", description: "All stands in one table, and one calculation that answers whether the fourth one pays." };
@@ -45,6 +46,7 @@ export default function Page() {
         <P>{"$\\begin{pmatrix} 1 & 2 \\\\ 0 & 3 \\end{pmatrix} \\begin{pmatrix} 4 & 1 \\\\ 5 & 2 \\end{pmatrix} = \\begin{pmatrix} 1 \\cdot 4 + 2 \\cdot 5 & 1 \\cdot 1 + 2 \\cdot 2 \\\\ 0 \\cdot 4 + 3 \\cdot 5 & 0 \\cdot 1 + 3 \\cdot 2 \\end{pmatrix} = \\begin{pmatrix} 14 & 5 \\\\ 15 & 6 \\end{pmatrix}$"}</P>
         <h3>The shape rule</h3>
         <P>{"Write the shapes next to each other: $(4 \\times 3)(3 \\times 2)$. The two **inner** numbers must be equal: 3 drinks on the left, 3 drinks on the right. The two **outer** numbers are the shape of the result: $4 \\times 2$."}</P>
+        <ShapeRule />
         <h3>The order matters</h3>
         <P>{"With numbers, $2 \\cdot 3 = 3 \\cdot 2$. With matrices, $AB$ and $BA$ are usually different. Prices times cups would be $(3 \\times 2)(4 \\times 3)$. The inner numbers 2 and 4 don’t match, so this product doesn’t even exist."}</P>
         <Note is="Common mistake"><P>{"Multiplying the numbers in the same places is another operation. In NumPy, `A * B` does that, and `A @ B` is the matrix product."}</P></Note>

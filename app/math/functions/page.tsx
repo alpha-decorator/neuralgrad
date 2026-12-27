@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Terms } from "@/components/Text";
 import { Growth, ParkLine, SlideRule } from "@/components/math/functions";
+import { OneOutput, Shapes } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
 
 export const metadata: Metadata = { title: "Basic math: Functions", description: "A fourth tea stand would cost 300 rupees a day. Find out when it pays." };
@@ -22,6 +23,7 @@ export default function Page() {
         <P>{"$f(40)$ means: put 40 in place of every $x$. So $f(40) = 300 + 5 \\cdot 40 = 500$. The input can also be a longer expression: $f(x + 1) = 300 + 5(x + 1) = 305 + 5x$. One more cup costs 5 more."}</P>
         <h3>What counts as a function</h3>
         <Facts head={["Rule","Is it a function?"]} rows={[["Drink → price, as a list","Yes. It needs no formula."],["Any number of cups → rent of 300","Yes. All inputs may share one output."],["Parcel weight → postage, which jumps at certain weights","Yes. The graph may have steps."],["Price → drink, if two drinks cost the same","No. One input would have two outputs."]]} />
+        <OneOutput />
         <h3>Graph of a function</h3>
         <P>{"Go right to the input $x$, then up to the output $f(x)$, and draw a dot. All the dots together are the **graph**. Above each $x$ there is at most one dot, because each input has only one output."}</P>
         <h3>One function after another</h3>
@@ -45,6 +47,7 @@ export default function Page() {
         <P>{"So $m = \\frac{540 - 300}{60 - 20} = \\frac{240}{40} = 6$. For the intercept, go back from the first point: 20 cups cost $20 \\cdot 6 = 120$, and $300 - 120 = 180$ is left. A positive slope climbs, a negative one falls, and a slope of 0 is flat."}</P>
         <h3>Other shapes</h3>
         <Facts head={["Type","How it behaves"]} rows={[["Constant, $f(x) = 300$","Always the same. A flat line."],["Linear, $f(x) = 6x + 180$","Adds the same amount each time."],["Quadratic, $f(x) = x^2$","1, 4, 9, 16: the steps grow by themselves. A curve with one turning point, called a parabola."],["Polynomial, $f(x) = 2x^3 - x + 4$","Powers of $x$, multiplied by numbers and added. It can turn several times."],["Step function","Flat, then a jump. If one cart holds 50 cups, then 51 cups need 2 carts."],["Exponential, $f(x) = 2^x$","Multiplies by the same factor each time. That is the next topic."]]} />
+        <Shapes />
         <Note is="Common mistake"><P>{"The slope is not $\\frac{y}{x}$. In the Park, 20 cups cost 300 rupees, and $\\frac{300}{20} = 15$. That is the cost per cup with the rent spread over it. Only the difference between two days tells you what one more cup costs."}</P></Note>
         <Note is="In machine learning"><P>{"Linear regression looks for exactly this line. There, the slope is called the weight, $w$, and the intercept the bias, $b$. The function ReLU, used in many networks, has two pieces: it is 0 for negative inputs and $x$ for the others."}</P></Note>
         <h3>Exercise</h3>

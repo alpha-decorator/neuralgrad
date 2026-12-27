@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { BackGraph, ThreeScales } from "@/components/calculus/chain-rule";
+import { WheelPaths } from "@/components/diagrams/calculus";
 import { exercises } from "@/lib/calculus-exercises";
 
 export const metadata: Metadata = { title: "Calculus: Chain rule", description: "The dial moves the heater, the heater warms the water, and the water changes the taste. Follow a change through the whole chain." };
@@ -55,6 +56,7 @@ export default function Page() {
         <Eq of={"\\frac{dC}{dt} = \\frac{\\partial C}{\\partial x} \\cdot \\frac{dx}{dt} + \\frac{\\partial C}{\\partial y} \\cdot \\frac{dy}{dt}"} where={[["first product","The path through the heat $x$."],["second product","The path through the time $y$."],["$\\frac{dC}{dt}$","The whole effect of the wheel."],["$\\partial$ and $d$","The round one where a function has several inputs, the straight one where it has only one."]]} />
         <h3>At t = 2</h3>
         <Steps of={[["Where are you?","$x = 8 - 2 = 6$ and $y = 6 - 4 = 2$"],["Path through $x$","$\\frac{\\partial C}{\\partial x} = 2 \\cdot (6 - 5) = 2$, times $-1$, is $-2$"],["Path through $y$","$\\frac{\\partial C}{\\partial y} = 4 \\cdot (2 - 3) = -4$, times $-2$, is $8$"],["Add the paths","$-2 + 8 = 6$"]]} />
+        <WheelPaths />
         <p>Through the heat, more flow would help. Through the time, it does harm, and that path is stronger. All in all, opening the valve brings more complaints.</p>
         <P>{"You have seen this sum of products before. It is a dot product, the gradient times the speed of the two dials: $(2, -4) \\cdot (-1, -2) = 6$."}</P>
         <h3>The rule for any graph</h3>

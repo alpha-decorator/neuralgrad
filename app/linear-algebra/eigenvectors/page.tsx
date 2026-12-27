@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { StillArrows, Weeks } from "@/components/algebra/eigenvectors";
+import { OwnParts, StandFlow } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Eigenvalues and eigenvectors", description: "Customers move between two stands every week. Find out where it ends, and why." };
@@ -17,6 +18,7 @@ export default function Page() {
         <h3>The matrix of a week</h3>
         <p>Write the numbers of customers as a vector: first the Station, then the new stand. Each column of the matrix says where the people of one stand go:</p>
         <Eq of={"x_{\\text{next}} = \\begin{pmatrix} 0.9 & 0.2 \\\\ 0.1 & 0.8 \\end{pmatrix}\\, x"} where={[["first column","Of the Station’s people, 0.9 stay and 0.1 leave."],["second column","Of the new stand’s people, 0.2 go to the Station and 0.8 stay."],["$x$","The customers of this week, for example $(300, 0)$."]]} />
+        <StandFlow />
         <P>{"Each column adds up to 1, because nobody gets lost. Begin with everybody at the Station. After one week: $0.9 \\cdot 300 = 270$ and $0.1 \\cdot 300 = 30$. After two weeks: $0.9 \\cdot 270 + 0.2 \\cdot 30 = 249$ and $0.1 \\cdot 270 + 0.8 \\cdot 30 = 51$."}</P>
         <Weeks />
         <h3>A direction that stays</h3>
@@ -79,6 +81,7 @@ export default function Page() {
         <h3>One arrow in two parts</h3>
         <P>{"Take $(3, 0)$. In the streets $(1, 1)$ and $(1, -2)$, it is $2 \\cdot (1, 1) + 1 \\cdot (1, -2)$. The matrix stretches each part by its own factor:"}</P>
         <Eq of={["A \\begin{pmatrix} 3 \\\\ 0 \\end{pmatrix} = 5 \\cdot 2 \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix} + 2 \\cdot 1 \\begin{pmatrix} 1 \\\\ -2 \\end{pmatrix}","= \\begin{pmatrix} 12 \\\\ 6 \\end{pmatrix}"]} where={[["$5$ and $2$","The eigenvalues."],["$2$ and $1$","The coordinates of $(3, 0)$ in the eigenvectors."]]} />
+        <OwnParts />
         <P>{"Three times in a row? Then the factors are $5^3$ and $2^3$: $125 \\cdot 2 \\cdot (1, 1) + 8 \\cdot (1, -2) = (258, 234)$. You never had to multiply matrices."}</P>
         <h3>A = PDP⁻¹</h3>
         <p>The same idea as one line of matrices:</p>

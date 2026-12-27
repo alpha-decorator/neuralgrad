@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Terms } from "@/components/Text";
 import { SmallestPot, TurnArrow } from "@/components/algebra/products";
+import { SignSides } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Inner products and norms", description: "Which customers have the same taste? One number for each pair can tell you." };
@@ -21,6 +22,7 @@ export default function Page() {
         <h3>What the sign says</h3>
         <Points of={[["Positive","The arrows point roughly the same way. The tastes agree."],["Zero","The arrows stand at a right angle: they are **perpendicular**. One taste says nothing about the other."],["Negative","The arrows point roughly against each other. The tastes clash."]]} />
         <p>With Ben, the agreement in one question and the clash in the other cancel exactly.</p>
+        <SignSides />
         <h3>Rules</h3>
         <P>{"The dot product works almost like multiplying numbers. The order doesn’t matter: $u \\cdot v = v \\cdot u$. A factor can be pulled out: $(2u) \\cdot v = 2\\,(u \\cdot v)$. And you can multiply out: $u \\cdot (v + w) = u \\cdot v + u \\cdot w$."}</P>
         <P>{"For longer lists, go on adding: $(1, 2, 2) \\cdot (2, 1, -2) = 2 + 2 - 4 = 0$. These two arrows in space are perpendicular, and you know it without a drawing."}</P>

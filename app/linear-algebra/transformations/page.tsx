@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Terms } from "@/components/Text";
 import { MoveSign, TwoCards } from "@/components/algebra/transformations";
+import { FiveSigns, TurnColumns } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Linear transformations", description: "One letter becomes every sign. Four numbers say where each point goes." };
@@ -36,9 +37,11 @@ export default function Page() {
         <P>{"The painter comes with a list of wishes: twice as wide, mirrored, leaning, turned by a quarter. You don’t need to look up the matrices. For each wish, ask where $(1, 0)$ goes and where $(0, 1)$ goes. Write these two places down as columns, and you are done."}</P>
         <h3>Five movements</h3>
         <Facts head={["Movement","Matrix","$(x, y)$ becomes"]} rows={[["Scaling","$\\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$","$(2x, y)$: twice as wide"],["Reflection","$\\begin{pmatrix} -1 & 0 \\\\ 0 & 1 \\end{pmatrix}$","$(-x, y)$: left and right swapped"],["Shear","$\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$","$(x + y, y)$: leaning, and more so at the top"],["Quarter turn","$\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$","$(-y, x)$: turned to the left"],["Projection","$\\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$","$(x, 0)$: pressed flat on the horizontal axis"]]} />
+        <FiveSigns />
         <h3>Rotation</h3>
         <P>{"For a turn by any angle, look at the unit circle. After the turn, $(1, 0)$ stands at $(\\cos\\theta, \\sin\\theta)$. The other arrow is a quarter turn ahead of it, at $(-\\sin\\theta, \\cos\\theta)$. Write both as columns:"}</P>
         <Eq of={"R = \\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}"} where={[["$R$","The **rotation** matrix. It turns every point around the origin, against the clock."],["$\\theta$","The angle of the turn."],["$\\cos\\theta$, $\\sin\\theta$","The way across and the way up after a turn by $\\theta$."]]} />
+        <TurnColumns />
         <p>For 90 degrees, the cosine is 0 and the sine is 1. This gives the quarter turn from the table.</p>
         <h3>The determinant again</h3>
         <P>{"You know the determinant $ad - bc$ as an area. Now you can say what it does to the sign."}</P>

@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Terms } from "@/components/Text";
 import { Hinge, MapSpot, RushHours } from "@/components/math/coordinates";
+import { DayCircle, Sides, TownMap } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
 
 export const metadata: Metadata = { title: "Basic math: Coordinates and angles", description: "Find the best place on the map, and see why the day goes in waves." };
@@ -21,6 +22,7 @@ export default function Page() {
         <h3>Quadrants</h3>
         <P>{"The axes cut the map into four parts, the **quadrants**. They are counted from the top right, against the clock."}</P>
         <Facts head={["Quadrant","Signs"]} rows={[["First, top right","$x$ and $y$ positive, such as the Market"],["Second, top left","$x$ negative, $y$ positive, such as the Park"],["Third, bottom left","both negative"],["Fourth, bottom right","$x$ positive, $y$ negative"]]} />
+        <TownMap />
         <h3>More than two axes</h3>
         <P>{"A place on a map needs two numbers. A point with a height needs three. Nothing stops you from going on: a day with 31 degrees, 60 cups of tea and 20 cups of coffee is the point $(31, 60, 20)$. With four numbers, nobody can draw it, but you can still calculate with it."}</P>
         <Note is="Common mistake"><P>{"$(4, 8)$ isn’t the Market. The order counts: across first, then up. This is a pair, and not a set, where the order wouldn’t matter."}</P></Note>
@@ -57,6 +59,7 @@ export default function Page() {
         <h3>In a right triangle</h3>
         <P>{"If the arm is longer, everything grows with it. An arm of 2 meters at 30 degrees ends $2 \\cdot 0.5 = 1$ meter up. So sine and cosine say which part of the long side you get:"}</P>
         <Eq of={["\\sin\\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}}", "\\cos\\theta = \\frac{\\text{adjacent}}{\\text{hypotenuse}}", "\\tan\\theta = \\frac{\\text{opposite}}{\\text{adjacent}}"]} where={[["hypotenuse","The longest side, here the arm."],["opposite","The side that doesn’t touch the angle, here the height."],["adjacent","The other side at the angle, here the way across."]]} />
+        <Sides />
         <h3>Tangent</h3>
         <P>{"The **tangent** is the way up divided by the way across. That is a slope, as in the lesson on functions. At 45 degrees it is 1. Toward 90 degrees it grows without a limit, and at 90 degrees it doesn’t exist, because you would divide by 0."}</P>
         <Note is="Common mistake"><P>{"$\\sin 30^\\circ + \\sin 60^\\circ$ is about $0.5 + 0.87 = 1.37$. That can’t be $\\sin 90^\\circ$, because no sine is larger than 1. A sine is not additive."}</P></Note>
@@ -77,6 +80,7 @@ export default function Page() {
         <Points of={[["Amplitude","How far the wave goes up and down from its middle, here 15."],["Frequency","How many waves fit into a period, here 2 a day."],["Period","How long one wave takes, here 6 hours."]]} />
         <h3>The day as a circle</h3>
         <P>{"For a computer, 23 and 1 are far apart: $23 - 1 = 22$. But 23:00 and 1:00 are only two hours apart. So put the 24 hours on a circle, 15 degrees for each hour, and use the cosine and the sine as two new columns. On the circle, 23:00 and 1:00 are neighbors."}</P>
+        <DayCircle />
         <Note is="Common mistake"><P>{"In Python, `math.sin(30)` is about −0.99, and not 0.5. It reads 30 as radians. Write `math.sin(math.radians(30))`."}</P></Note>
         <Note is="In machine learning"><p>The first Transformer, the kind of network behind today’s language models, used sine and cosine waves of many frequencies to tell the model at which position each word stands.</p></Note>
         <h3>Exercise</h3>

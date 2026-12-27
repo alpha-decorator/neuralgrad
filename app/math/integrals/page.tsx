@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Terms } from "@/components/Text";
 import { FillArea, Pieces } from "@/components/math/integrals";
+import { AreaMinus, BusArea, Slanted } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
 
 export const metadata: Metadata = { title: "Basic math: Integrals", description: "The cart shows only its speed. Find out how far it went." };
@@ -40,8 +41,10 @@ export default function Page() {
         <P>{"If you know only a few points of a curve, join them with straight lines. Each piece is then a **trapezoid**, and its area is the mean of its two heights, times its width:"}</P>
         <Eq of={"A = \\frac{h_1 + h_2}{2} \\cdot w"} where={[["$h_1, h_2$","The heights on the left and on the right."],["$w$","The width."]]} />
         <P>{"With heights of 4 and 6 and a width of 3, the area is $5 \\cdot 3 = 15$."}</P>
+        <Slanted />
         <h3>Probability as an area</h3>
         <P>{"Suppose a bus comes at some time in the next half hour, and each moment is equally likely. Draw a flat line above 0 to 0.5 hours. The whole area must be 1, because the bus surely comes. So the height must be 2, as $2 \\cdot 0.5 = 1$. The chance that it comes in the first 0.1 hours is $2 \\cdot 0.1 = 0.2$. A height above 1 is no problem. Only areas are probabilities."}</P>
+        <BusArea />
         <Note is="Common mistake"><P>{"“How far is it from the Station?” and “how many meters did it drive?” are different questions. The first is the integral, 160 after 4 minutes. For the second, count the way back as well: $200 + 40 = 240$."}</P></Note>
         <Note is="In machine learning"><p>The score AUC is the area under a curve that shows how well a model separates two classes. It is worked out with trapezoids. An AUC of 1 is perfect, and 0.5 is no better than a coin.</p></Note>
         <h3>Exercise</h3>
@@ -63,6 +66,7 @@ export default function Page() {
         <P>{"The speed is $2t$, and you want the first 3 seconds:"}</P>
         <P>{"$\\int_0^3 2t \\, dt = 3^2 - 0^2 = 9$"}</P>
         <P>{"That lies between 7.5 and 10.5, as the pieces said. From second 1 to second 4 it is $4^2 - 1^2 = 15$ meters. And in the interactive, the speed was $0.06t^2$. An antiderivative is $0.02t^3$, so 10 seconds give $0.02 \\cdot 1000 = 20$ meters."}</P>
+        <AreaMinus />
         <P>{"The constant $C$ doesn’t matter here. It is in $F(b)$ and in $F(a)$, and the subtraction removes it."}</P>
         <Note is="Common mistake"><P>{"$\\int u \\cdot v \\, dx$ is not $\\int u \\, dx \\cdot \\int v \\, dx$. Test it from 0 to 1 with $u = v = x$: the integral of $x^2$ is $\\frac{1}{3}$, but $\\frac{1}{2} \\cdot \\frac{1}{2} = \\frac{1}{4}$. Sums may be split. Products may not."}</P></Note>
         <Note is="In machine learning"><P>{"You will read integrals more often than you solve them. In probability, $\\int x \\, p(x) \\, dx$ is a mean: each value $x$ times its weight $p(x) \\, dx$, all added up."}</P></Note>

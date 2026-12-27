@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { P, Steps, Terms } from "@/components/Text";
 import { TakeShadow } from "@/components/algebra/gram-schmidt";
+import { ThirdArrow } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Gram-Schmidt process", description: "The streets on an old map are crooked. Straighten them without losing a single place." };
@@ -37,6 +38,7 @@ export default function Page() {
         <h3>An example in space</h3>
         <P>{"Begin with $a_1 = (1, 2, 2)$, $a_2 = (3, 3, 0)$ and $a_3 = (5, 1, 1)$."}</P>
         <Steps of={[["First","The length is 3, so $q_1 = \\frac{1}{3}(1, 2, 2)$."],["Shadow of the second","$q_1 \\cdot a_2 = \\frac{3 + 6 + 0}{3} = 3$"],["What is left of it","$(3, 3, 0) - (1, 2, 2) = (2, 1, -2)$, with length 3"],["Second","$q_2 = \\frac{1}{3}(2, 1, -2)$"],["Shadows of the third","$q_1 \\cdot a_3 = 3$ and $q_2 \\cdot a_3 = 3$"],["Take both away","$(5, 1, 1) - (1, 2, 2) - (2, 1, -2) = (2, -2, 1)$"],["Third","$q_3 = \\frac{1}{3}(2, -2, 1)$"]]} />
+        <ThirdArrow />
         <P>{"Test one pair: $(1, 2, 2) \\cdot (2, -2, 1) = 2 - 4 + 2 = 0$."}</P>
         <h3>The order</h3>
         <p>If you begin with another vector, you get another orthonormal basis. Both are right. The first vector keeps its direction, and the others follow.</p>

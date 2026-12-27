@@ -6,11 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NeuralGrad (neuralgrad.com) teaches AI from the ground up through interactive lessons. `README.md` holds the product vision, curriculum, decisions and open questions: read it before planning a new lesson.
 
+Read `WRITING-BRIEF.md` before planning or writing a lesson: it holds the storytelling, the tone and what the user asked for, separately for each section, track (Math, Code) and subject. When the user asks for something new about content, tone or exercises, add it there. A section without a brief gets one before its first lesson.
+
 Read `LESSON-GUIDE.md` before writing or changing a lesson: it holds the structure, writing style and formatting that all lessons share.
 
 ## Commands
 
 ```bash
+npm install          # once
 npm run dev          # http://localhost:3000
 npm run typecheck
 npm run check-code                         # every Python sample, guess, solution and typical mistake (slow)
@@ -28,7 +31,7 @@ npx wrangler deploy -c www/wrangler.jsonc    # the www redirect, a separate Work
 
 There is no linter or unit test suite. `check-code` tests the lesson code, and it can’t pick a single sample, so use the smallest part. For everything else, check changes with `typecheck`, `build` and a browser, in both themes and at phone and desktop widths. Pushing to GitHub does not update the live site.
 
-`typecheck` also reads the page list that the last build wrote to `.next/types`. After removing or renaming a page, build first, or it reports missing modules.
+`typecheck` also reads the page list that the last build wrote to `.next/types`. After removing or renaming a page, build first, or it reports missing modules. Don’t run it while a build is running: it then reports that `./routes.js` is missing.
 
 ## Architecture
 
@@ -63,7 +66,9 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 
 - Problems use `components/Solve.tsx`: those inside the lessons are in `lib/math-exercises.ts` (key: lesson/topic, shown by `<Sums of={…} />`), the practice set in `lib/math-problems.ts`. `by` proves each answer and each slip in Python: `npm run check-code -- math` takes seconds. Ids are the keys of saved progress, so never rename one.
 - `components/Text.tsx` has the text blocks `P`, `Facts`, `Points`, `Steps` and `Terms` (from `lib/math-terms.ts`). In them, $…$ is a formula (`lib/say.ts`), **…** is bold and `…` is code. Server only. Split a long `<Eq>` into an array of lines, or it is wider than a phone.
+- Diagrams are still pictures in `components/diagrams/` (`math.tsx`, `algebra.tsx`, `calculus.tsx`), drawn on the server with the tools in `draw.tsx`: `Fig` is the frame with a description (`label`) and a caption (`note`), `Pane` one picture of at most 340px, `plane` a coordinate plane, `eye` and `Land` a look at space. `marks.tsx` is shared with the interactives, so keep KaTeX out of it. Panes stand below each other on a phone, so a caption says “the second picture”, not “on the right”. `LESSON-GUIDE.md` says when a diagram is needed.
 - Interactives are in `components/math/<lesson>.tsx`, built from `kit.tsx`: `Play` is the frame (task, live numbers, what it showed), `useWon` keeps a goal reached, `Guess` asks for a prediction before anything moves, `Plane` is a coordinate plane with equal units, `Arrow` a vector. Learners reach a goal by dragging, sliding or typing. No multiple choice.
+- A new math subject is registered in four places: `books` in `lib/course.ts`, `lib/foundations.ts`, the terms in `components/Text.tsx`, and the imports and the loop over problems in `scripts/check-code.mjs`. Without the last one, its problems are never checked, and nothing warns you. Terms of all math books share one object with the key lesson/topic, so a lesson needs a slug that no other math book uses.
 - The error “everything is additive” gets its name in Functions and returns in later lessons.
 - **Linear algebra** (`app/linear-algebra/*`) has the same structure and two books, one for each level: `algebra` (Move on, eight lessons) and `algebraDeep` (Deep dive, four), both in `lib/algebra.ts`. Its data is in `lib/algebra-exercises.ts`, `lib/algebra-problems.ts` and `lib/algebra-terms.ts`, and `check-code -- math` checks it too. The story of Move on: the fourth stand gets a character of its own (spice tins, a sign with the letter F, tastes, a forecast, regulars who change stands, a table of ratings). In Deep dive, Gita finds an old map and a notebook.
 - Its interactives are in `components/algebra/<lesson>.tsx`. `components/algebra/kit.tsx` holds a matrix as its two columns (`M`), the arrow tip that snaps to whole numbers (`Tip`), the moved `Grid` and the letter F (`Sign`). Vectors that a matrix works out, such as Av, can’t be dragged. Don’t call a color dark or white in a text, because ink is light in the dark theme.
@@ -86,7 +91,7 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 
 **Data.** `lib/stats.ts` has the pure math and the seeded random generator. Datasets are seeded, so every visitor sees the same points and the lesson text can make claims about them. If you change a seed or generator, check that the text is still true.
 
-**Home page.** `components/Paint.tsx` is the cover, a small live classifier. `Curriculum` opens one section at a time; `/#<section id>` opens it from a link. `Outline` starts at Math, the first track, with every part closed (the user asked for this). Each part of the outline has its own `Grain` picture, found by the part’s name; the lessons inside it have none (the user asked for this).
+**Home page.** `components/Paint.tsx` is the cover, a small live classifier. `Curriculum` opens one section at a time; `/#<section id>` opens it from a link. `Outline` starts at Math, the first track, with every part closed (the user asked for this). Each part of the outline has its own `Grain` picture, found by the part’s name (an unknown name gets the picture of Classification); the lessons inside it have none (the user asked for this).
 
 **Progress.** `lib/place.ts` stores finished topics and the last place in each lesson in localStorage; accounts, when added, connect there. A place is kept for ten later page openings. Next.js can scroll to the top late, so `Stage` holds the restored position briefly. Do not add `scroll-behavior: smooth` to `html`: it made new pages open near the bottom.
 
@@ -94,7 +99,7 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 
 **Formulas.** `lib/formulas.ts` renders KaTeX to HTML strings. Import it only from server components and pass the strings down as props to `<Tex html={...} />`. Inside a code lesson, use `<Eq />` (`components/Eq.tsx`), a formula with a list of its symbols. Client components may import only its `Formulas` type; importing the module itself ships KaTeX to the browser.
 
-**Styling and themes.** Everything is in `app/globals.css`, with no CSS framework.
+**Styling and themes.** Everything is in `app/globals.css`, with no CSS framework. Some phone rules (`@media`) stand above the base rule of the same class, and then the base rule wins. If a phone rule has no effect, make its selector more specific.
 
 - Colors are variables at the top of the file, one block per theme. Use them instead of fixed values. Dark is the default; light is the visitor’s choice, stored in localStorage and applied by an inline script in `app/layout.tsx` before the first paint.
 - `.dark` applies the dark block to one part of a page in either theme (only the parked `.scene.dark` sections use it).
@@ -108,6 +113,7 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 - Teach, don’t summarize. A topic goes: a situation the learner can picture (“Suppose you own a plot of land”), the idea, the interactive, what it just showed, the proper name for it, then the takeaway. Keep one situation through the whole lesson. Short sentences, but never cut an explanation to save space.
 - Teach everything as a story. Each lesson is one thread, not a list of facts: a person, a place or a problem, something that goes wrong, then the idea that fixes it. Every topic ends with a question (`then` in `lib/course.ts`) that the next topic answers, and every history chapter does the same (`then` in `lib/history.ts`). Keep it true: no invented scenes or quotes.
 - A lesson must not feel like a book: one topic on screen at a time. Use an interactive only when it teaches something no other one does, usually one per topic. Every topic ends with one takeaway (`keep` in `lib/course.ts`), and the last screen collects them.
+- Add a diagram wherever an idea is hard to grasp without seeing it, and only there (the user asked for this permanently). First search the internet thoroughly for the kind of diagram that explains this idea best, and then draw it ourselves with the story and the numbers of the lesson. `LESSON-GUIDE.md`, part 4, has the steps.
 - Learners predict before they see the answer.
 - Every lesson gives both the code and the math to the fullest (the user asked for this permanently). Each function, method, model or score is taught with all its parameters, and with its formula, symbols and a small example by hand where math is involved. `LESSON-GUIDE.md` has the details.
 - The theory level shows the basic formulas and explains each symbol with a real example. Derivations belong in the math level.

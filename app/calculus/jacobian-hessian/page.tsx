@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { Board, Flatten, Leap } from "@/components/calculus/jacobian-hessian";
+import { DialPaths, LeaningBoard, Parabola } from "@/components/diagrams/calculus";
 import { exercises } from "@/lib/calculus-exercises";
 
 export const metadata: Metadata = { title: "Calculus: Jacobian and Hessian", description: "Gita builds a test machine with two meters. Collect all slopes in one matrix, and all bends in another one." };
@@ -44,6 +45,7 @@ export default function Page() {
         <P>{"The complaints are $K = (S - 8)^2 + (B - 6)^2$. At $(3, 2)$, with $S = 6$ and $B = 7$:"}</P>
         <Steps of={[["Slopes of the second function","$J_f = (2(S - 8), \\; 2(B - 6)) = (-4, 2)$. One output means one row."],["First dial","$-4 \\cdot 2 + 2 \\cdot 1 = -6$"],["Second dial","$-4 \\cdot 3 + 2 \\cdot 4 = -4$"],["Together","The gradient for the dials is $(-6, -4)$."]]} />
         <P>{"Look at $-4 \\cdot 2 + 2 \\cdot 1$. These are the two paths from the first dial to the complaints, through the strength and through the bitterness. “Multiply along a path, add between paths” is nothing else than row times column."}</P>
+        <DialPaths />
         <h3>From which side?</h3>
         <P>{"With three functions in a row, you have $J_3 \\cdot J_2 \\cdot J_1$. You may begin on the left or on the right, and the result is the same. But the work isn’t. If the last function gives one number, the loss, then $J_3$ is a single row. Row times matrix gives a row again, and that is cheap. If you begin on the right, you multiply whole matrices."}</P>
         <Note is="In machine learning"><P>{"Backpropagation begins on the left, at the loss. So it never has to build a full product of matrices. For a linear layer $Wx + b$, the Jacobian by the input $x$ is $W$ itself, and for ReLU it is a diagonal matrix with zeros and ones."}</P></Note>
@@ -59,6 +61,7 @@ export default function Page() {
         <P>{"Take the tea machine with the dials for heat and time again, with $C(x, y) = (x - 5)^2 + 2(y - 3)^2 + 4$. For a function with one input, you had the tangent line. With two inputs, it is a flat board that touches the landscape at one point, the **tangent plane**:"}</P>
         <Eq of={["T(x, y) = f(a, b)","+ f_x \\cdot (x - a) + f_y \\cdot (y - b)"]} where={[["$(a, b)$","The point where the board touches."],["$f(a, b)$","The height there."],["$f_x$, $f_y$","The two slopes at $(a, b)$. They are fixed numbers."],["$x - a$","How far you go from there along $x$."],["$y - b$","How far you go along $y$."]]} />
         <P>{"At $(2, 2)$, $C$ is 15 and the slopes are −6 and −4. So $T = 15 - 6(x - 2) - 4(y - 2)$. For $(2.1, 2.2)$ it says $15 - 0.6 - 0.8 = 13.6$. The real number is 13.69."}</P>
+        <LeaningBoard />
         <Board />
         <h3>Linear approximation</h3>
         <P>{"Using the board instead of the function is called a **linear approximation**. It is very good close to the point, and useless far away from it. If you go half as far, the error becomes about a quarter."}</P>
@@ -95,6 +98,7 @@ export default function Page() {
         <P>{"With one input, the slope is $f'$, and it changes by $f''$ for each step. To bring it to 0, you have to go $-\\frac{f'}{f''}$. With several inputs, the Hessian takes the place of $f''$, and its inverse the place of the division:"}</P>
         <Eq of={"d = -H^{-1} \\, \\nabla f"} where={[["$\\nabla f$","The slopes at your place."],["$H^{-1}$","The inverse of the Hessian."],["$d$","The step. There is no learning rate, because the bend already says how far to go."]]} />
         <P>{"In practice, you don’t calculate the inverse. You solve the system $H d = -\\nabla f$."}</P>
+        <Parabola />
         <h3>The tea machine in one step</h3>
         <P>{"At $(2, 2)$: $H = \\begin{pmatrix} 2 & 0 \\\\ 0 & 4 \\end{pmatrix}$ and $\\nabla C = (-6, -4)$. So $d = (\\frac{6}{2}, \\frac{4}{4}) = (3, 1)$, and you land on $(5, 3)$. That is the best setting, after a single step."}</P>
         <p>For other functions, the bend changes on the way, and you need a few steps. Test it on the old hotel machine:</p>

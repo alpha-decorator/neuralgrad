@@ -5,6 +5,7 @@ import { Note } from "@/components/Note";
 import { Sums } from "@/components/Sums";
 import { Facts, P, Steps, Terms } from "@/components/Text";
 import { CircleEllipse, KeepLayers, MainDirection } from "@/components/algebra/svd";
+import { TurnStretchTurn } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
 
 export const metadata: Metadata = { title: "Linear algebra: Singular value decomposition", description: "Take any table apart, from its strongest pattern to its weakest." };
@@ -38,6 +39,7 @@ export default function Page() {
         <h3>Three simple steps</h3>
         <P>{"You found the hidden structure of the matrix. Call the directions of the two results $u_1$ and $u_2$, each of length 1. Then $Av_1 = 3u_1$ and $Av_2 = 2u_2$. So the matrix does three things: it turns the pair onto the axes, stretches along the axes, and turns again:"}</P>
         <Eq of={["A = U \\Sigma V^T","\\Sigma = \\begin{pmatrix} 3 & 0 \\\\ 0 & 2 \\end{pmatrix}"]} where={[["$V^T$","Acts first. It turns the arrows $v_1$, $v_2$ onto the axes. $V$ has them as columns."],["$\\Sigma$","Read “sigma”. It stretches along the axes, by 3 and by 2."],["$U$","Turns the axes to the directions of the results. $V$ and $U$ are orthogonal matrices, so each one is a turn or a reflection."]]} />
+        <TurnStretchTurn />
         <P>{"This is the **singular value decomposition**, or SVD. The stretches are the **singular values**, written $\\sigma_1, \\sigma_2, \\ldots$, from large to small. They are never negative. The arrows in $V$ and $U$ are the singular vectors."}</P>
         <h3>Finding them by calculation</h3>
         <P>{"The matrix $A^T A$ is always symmetric. Its eigenvectors are $v_1$ and $v_2$, and its eigenvalues are the **squares** of the singular values."}</P>

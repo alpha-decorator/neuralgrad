@@ -16,5 +16,7 @@ export const shown = {
   order: { code: "import numpy as np\n\na = np.arange(6)\nprint(a.reshape(2, 3))\nprint(a.reshape(3, 2))", out: "[[0 1 2]\n [3 4 5]]\n[[0 1]\n [2 3]\n [4 5]]" },
   turn: { code: "import numpy as np\n\na = np.arange(6).reshape(2, 3)\nprint(a.T)\nprint(a.reshape(3, 2))", out: "[[0 3]\n [1 4]\n [2 5]]\n[[0 1]\n [2 3]\n [4 5]]" },
   sides: { code: "import numpy as np\n\na = np.array([[1, 2], [3, 4]])\nprint(np.concatenate([a, a], axis=0).shape)\nprint(np.concatenate([a, a], axis=1).shape)\nprint(np.stack([a, a]).shape)", out: "(4, 2)\n(2, 4)\n(2, 2, 2)" },
+  dice: { code: "import numpy as np\n\nrng = np.random.default_rng(1)\nthrows = rng.integers(1, 7, 1000)\nprint(throws.min(), throws.max())\nprint(rng.random((2, 3)).shape)", out: "1 6\n(2, 3)" },
+  cut: { code: "import numpy as np\n\norder = np.random.default_rng(7).permutation(10)\ntrain, test = order[:8], order[8:]\nprint(len(train), len(test))\nprint(np.intersect1d(train, test))", out: "8 2\n[]" },
   one: { code: "import numpy as np\n\npicture = np.zeros((36, 48))\nprint(picture[None].shape)\nprint(picture[None].squeeze().shape)", out: "(1, 36, 48)\n(36, 48)" },
 };

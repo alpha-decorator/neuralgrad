@@ -86,6 +86,36 @@ export default function Page() {
         </Note>
       </Topic>
 
+      <Topic of={2} id="joining">
+        <p>The owner wants to know what is left of the money after the milk, the tea and the sugar are paid. The cost of a drink isn’t in the sales. It is in a second file, <code>menu.csv</code>, with one line for each drink. You could type the cost into 220 rows. Or you let Pandas look it up.</p>
+        <Code {...pd.pdMerge} />
+        <h3>Joining on a key</h3>
+        <p><code>merge</code> goes through the rows of the first table. For each one, it looks for the same <code>item</code> in the second, and brings the other columns along. The column that both tables share is called the <strong>key</strong>. The menu has one row for tea, and it is used again for every row of the sales with tea.</p>
+        <h3>Which rows stay</h3>
+        <p>What happens to a row that has no partner? You decide it with <code>how</code>:</p>
+        <table className="facts">
+          <thead><tr><th><code>how</code></th><th>What stays</th></tr></thead>
+          <tbody>
+            <tr><th><code>&quot;left&quot;</code></th><td>Every row of the first table. The usual choice, because you lose nothing.</td></tr>
+            <tr><th><code>&quot;inner&quot;</code></th><td>Only rows with a partner. This is what you get if you leave <code>how</code> out.</td></tr>
+            <tr><th><code>&quot;right&quot;</code></th><td>Every row of the second table.</td></tr>
+            <tr><th><code>&quot;outer&quot;</code></th><td>Every row of both.</td></tr>
+          </tbody>
+        </table>
+        <p>A row without a partner gets a gap. Juice isn’t on this menu, so nobody knows its cost:</p>
+        <Shown {...shown.partner} />
+        <Note is="Common mistake">
+          <p>If a drink is on the menu twice, each of its sales appears twice after the merge, and the total is too high. Compare <code>len</code> before and after. With <code>how=&quot;left&quot;</code> and a clean menu, it stays the same.</p>
+        </Note>
+        <h3>Tables below each other</h3>
+        <p>Sometimes the columns are the same, and only the rows are in two files, such as June and July. Then nothing has to be matched. <code>pd.concat</code> takes a list of tables and puts them below each other. <code>ignore_index=True</code> numbers the rows again:</p>
+        <Shown {...shown.below} />
+        <h3>Exercise</h3>
+        <p>One exercise for each of the two: first bring columns together, then rows.</p>
+        <Code {...pd.pdCosts} />
+        <Code {...pd.pdMonths} />
+      </Topic>
+
       <Topic of={2} id="check">
         <p>The price of a drink changes, or was typed wrongly. Write the function that corrects it. You may want to keep this one.</p>
         <Code {...pd.pdCorrect} />

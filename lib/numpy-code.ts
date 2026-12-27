@@ -223,6 +223,21 @@ flat = batch.reshape(10, -1)
 print(flat.shape)
 `, guess: { q: "What will the shape be?", answer: "(10, 1728)", ok: ["10, 1728"], why: "The 10 is fixed, so NumPy works out the other size: 36 × 48 = 1728. Each picture is now one row." },
     move: { text: "A layer with 5 outputs has weights of the shape (1728, 5). Make them with np.ones, multiply `flat @ weights`, and print the shape of the result.", hint: "weights = np.ones((1728, 5)). The inner sizes must match, and they disappear.", add: "weights = np.ones((1728, 5))\nprint((flat @ weights).shape)", tests: [last("(10, 5)")] } },
+  npShuffle: { file: "shuffle.py", code: py`
+import numpy as np
+
+pictures = np.array([[10, 11], [20, 21], [30, 31], [40, 41]])
+answers = np.array([1, 2, 3, 4])
+
+rng = np.random.default_rng(7)
+order = rng.permutation(len(pictures))
+print(order)
+print(answers[order])
+
+again = np.random.default_rng(7).permutation(len(pictures))
+print((order == again).all())
+`, guess: { q: "order and again are made by two generators with the same seed, 7. Are they equal? Guess the last line, True or False.", answer: "True", ok: ["yes"], why: "The seed decides everything that follows. With another seed, or with none, the order would most likely be a different one." },
+    move: { text: "Every small picture belongs to one answer: [10, 11] to 1, [20, 21] to 2, and so on. Put `pictures` into the same order as the answers, and print them.", hint: "It works like the answers: print(pictures[order])", add: "print(pictures[order])", tests: [{ call: "output.rstrip().endswith(str(pictures[order]))", say: "The pictures are shown in the same order as their answers." }] } },
 };
 
 const samples: Record<string, Snippet> = Object.fromEntries(Object.entries(raw).map(([id, { move: { add, swap, ...m }, ...s }]) => [id, { id, ...s, move: { ...m, solution: swap ? s.code.replace(swap[0], () => swap[1]) : `${s.code}\n\n${add}` } }]));

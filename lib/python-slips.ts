@@ -80,6 +80,13 @@ export const slips: Record<string, Slip[] | undefined> = {
     ["menu[item] * count", "count", "You added up how many things were ordered. For the money, multiply each count by its price: menu[item]."],
     ["bill = bill + menu[item] * count", "bill = menu[item] * count", "Only the last item is left, because bill is replaced on every turn. Add to what is already there: bill = bill + ..."],
   ],
+  compactTask: [
+    [" if order.strip()", "", "The orders are tidy, but the empty ones are still in the list. Add a condition at the end of the brackets."],
+    ["if order.strip()", "if order", "An order of nothing but spaces isn’t empty yet, so it passed your test. Strip it in the condition too."],
+    ["order.strip().lower() for", "order.lower() for", "The letters are small, but the spaces around them are still there. strip() removes them."],
+    ["order.strip().lower() for", "order.strip() for", "The spaces are gone, but “TEA” and “tea” are still two different texts. lower() makes them equal."],
+    ["order.strip().lower() for", "order for", "You kept the right orders, but as they were typed. What stands before for goes into the new list, so tidy the order there."],
+  ],
   highest: [
     ["        best = amount\n        best_day = day", "        best_day = day", "best is never updated, so every day beats 0 and the last one wins. When you find a better day, remember its amount too."],
     ["        best = amount\n        best_day = day", "        best = amount", "You remembered the amount, but not the day. Both have to change together."],

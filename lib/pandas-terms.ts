@@ -14,6 +14,7 @@ export const terms: Record<string, [term: string, meaning: string][] | undefined
   "changing/text": [[".str", "Leads to the text methods for a whole column, such as .str.strip()."], ["Duplicate", "A row that is in the table more than once."]],
   "changing/gaps": [["Missing value", "A cell without a value. Pandas shows NaN."], ["Impute", "To fill gaps with an estimate, such as the median."], ["dropna", "Removes the rows that have gaps."]],
   "changing/cells": [["Copy", "A second table with values of its own."], ["Chained assignment", "Changing a selection of a selection. It never changes the table itself."]],
+  "changing/joining": [["Join", "To combine the columns of two tables by matching their rows. In Pandas: merge."], ["Key", "The column by which the rows are matched."], ["concat", "Puts tables with the same columns below each other."]],
   "summarizing/counts": [["Frequency", "How often a value occurs."], ["normalize=True", "Shows shares of the whole instead of counts."]],
   "summarizing/groups": [["groupby", "Forms a group of rows for each value of a column."], ["Aggregate", "To turn many values into one, as sum, mean and count do."]],
   "summarizing/grid": [["Pivot table", "A summary with one category in the rows and another in the columns."], ["aggfunc", "How the values that land in one cell are combined."]],

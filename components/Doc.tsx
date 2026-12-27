@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { books, type Book } from "@/lib/course";
 import { Dust } from "./Dust";
+import { Menu } from "./Menu";
 import { Nav } from "./Nav";
 import { Stage } from "./Stage";
 
@@ -11,7 +12,7 @@ export function Doc({ book = "basics", at, lead, children }: { book?: Book; at: 
   const { lessons, home } = books[book];
   return (
     <>
-      <Nav here={lessons[at].href} links={[...lessons.map((l) => ({ href: l.href, name: l.short })), { href: home, name: "Curriculum" }]} />
+      <Nav menu={<Menu book={book} at={at} />} here={lessons[at].href} links={[...lessons.map((l) => ({ href: l.href, name: l.short })), { href: home, name: "Curriculum" }]} />
       <main id="top" className={`scene doc airy air-${at % 3}`}>
         <div className="air" aria-hidden><Dust /></div>
         <Stage book={book} at={at} lead={lead}>{children}</Stage>

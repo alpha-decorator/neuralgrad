@@ -43,6 +43,18 @@ export const problems = {
       s([7], "[5+2]", "Choices one after the other are multiplied, not added."),
       s([120], "[math.factorial(5)]", "That is the number of ways to put all five in a row. You need only two, in no particular order."),
     ] },
+    { id: "either", title: "Tea or coffee", ask: "On one morning, 20 customers buy tea and 15 buy coffee. 8 of them buy both. How many customers buy at least one of the two? In the language of sets: how large is $T \\cup C$?", fields: [{ answer: 27 }], by: "[20+15-8]", hint: "Add the two groups. Who has been counted twice?", steps: ["Together, the two groups have $20 + 15 = 35$ entries.", "The 8 customers with both drinks are in each group, so they were counted twice.", "Take them away once: $35 - 8 = 27$."], slips: [
+      s([35], "[20+15]", "You counted the 8 customers with both drinks twice, once in each group. Take them away once."),
+      s([19], "[20+15-2*8]", "You took the 8 away twice, so they are missing completely. They did buy something, so they count once."),
+      s([43], "[20+15+8]", "You added the 8. They are already in both groups, so there are too many of them, and not too few."),
+      s([8], "[8]", "That is the overlap, $T \\cap C$: customers with both drinks. The question is about at least one."),
+    ] },
+    { id: "arrows", title: "Two steps on a map", ask: "Let $a = (1, 3)$ and $b = (4, -1)$. Work out the vector $2a + b$.", fields: [{ label: "First number", answer: 6 }, { label: "Second number", answer: 5 }], by: "[2*1+4, 2*3-1]", hint: "Multiply both numbers of $a$ by 2. Then add the first to the first, and the second to the second.", steps: ["Scale $a$: $2a = (2, 6)$.", "Add the first numbers: $2 + 4 = 6$.", "Add the second numbers: $6 + (-1) = 5$. The result is $(6, 5)$."], slips: [
+      s([5, 2], "[1+4, 3-1]", "That is $a + b$. The 2 in front of $a$ is missing."),
+      s([10, 4], "[2*(1+4), 2*(3-1)]", "You doubled both vectors. The 2 belongs only to $a$."),
+      s([6, 7], "[2*1+4, 2*3+1]", "The first number is right. In the second, adding $-1$ makes it smaller."),
+      s([6, 2], "[2*1+4, 3-1]", "You doubled only the first number of $a$. A number in front of a vector multiplies all of it."),
+    ] },
   ],
   hard: [
     { id: "slope", title: "How steep is it?", ask: "Let $f(x) = x^3 - 4x$. What is the slope of $f$ at $x = 2$?", fields: [{ answer: 8 }], by: "[3*2**2-4]", hint: "The slope is the derivative. $x^3$ becomes $3x^2$. What does $4x$ become?", steps: ["Take the derivative of each part: $f'(x) = 3x^2 - 4$.", "Put in 2: $f'(2) = 3 \\cdot 4 - 4$.", "That is 8. The curve climbs steeply there."], slips: [
@@ -80,6 +92,18 @@ export const problems = {
       s([1], "[1*1+0*1]", "That is the dot product. Divide it by both lengths, and you have the cosine of the angle."),
       s([90], "[90]", "At 90 degrees, the dot product would be 0. Here it is 1."),
     ] },
+    { id: "inverse", title: "Undo a matrix", ask: "What is the inverse of $\\begin{pmatrix} 4 & 2 \\\\ 1 & 1 \\end{pmatrix}$?", fields: [{ label: "Top left", answer: 0.5 }, { label: "Top right", answer: -1 }, { label: "Bottom left", answer: -0.5 }, { label: "Bottom right", answer: 2 }], by: "[1/2, -2/2, -1/2, 4/2]", hint: "For $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$, swap $a$ and $d$, change the signs of $b$ and $c$, and divide everything by the determinant.", steps: ["The determinant is $4 \\cdot 1 - 2 \\cdot 1 = 2$.", "Swap the main diagonal and change the other two signs: $\\begin{pmatrix} 1 & -2 \\\\ -1 & 4 \\end{pmatrix}$.", "Divide each number by 2: $\\begin{pmatrix} 0.5 & -1 \\\\ -0.5 & 2 \\end{pmatrix}$. Multiplied by the first matrix, it gives the identity matrix."], slips: [
+      s([1, -2, -1, 4], "[1, -2, -1, 4]", "One step is missing: divide every number by the determinant, which is 2."),
+      s([2, -1, -0.5, 0.5], "[4/2, -2/2, -1/2, 1/2]", "The signs and the division are right, but the 4 and the 1 on the main diagonal have to change places."),
+      s([0.5, 1, 0.5, 2], "[1/2, 2/2, 1/2, 4/2]", "Almost. The two numbers that are not on the main diagonal change their signs."),
+      s([0.25, 0.5, 1, 1], "[1/4, 1/2, 1/1, 1/1]", "You took one divided by each number. That undoes a number, but not a matrix. Use the determinant."),
+    ] },
+    { id: "ramp", title: "How high is the ramp?", ask: "A ramp is 10 meters long and rises at an angle of 30 degrees. How many meters higher is its upper end?", fields: [{ answer: 5 }], by: "[10*math.sin(math.radians(30))]", hint: "The ramp is the longest side of a right triangle, and the height is the side opposite the angle. Which of sine, cosine and tangent connects these two?", steps: ["Sine is the opposite side divided by the longest side: $\\sin 30^\\circ = \\frac{h}{10}$.", "So $h = 10 \\cdot \\sin 30^\\circ$.", "$\\sin 30^\\circ = 0.5$, and the height is 5 meters."], slips: [
+      s([8.66], "[10*math.cos(math.radians(30))]", "That is how far the ramp reaches along the ground. The cosine belongs to the side next to the angle, and the height is opposite it."),
+      s([5.774], "[10*math.tan(math.radians(30))]", "The tangent compares the height with the ground. The 10 meters are the ramp itself, so you need the sine."),
+      s([20], "[10/math.sin(math.radians(30))]", "The end can’t be higher than the ramp is long. Multiply by the sine instead of dividing."),
+      s([-9.88], "[10*math.sin(30)]", "Your calculator is set to radians. It took 30 as an angle in radians, and not in degrees."),
+    ] },
   ],
   "really-hard": [
     { id: "descent", title: "Two steps downhill", ask: "A model has one number, $w$, and its loss is $L(w) = (w - 4)^2$. It starts at $w = 0$. On each step, $w$ becomes $w - 0.1 \\cdot L'(w)$. What is $w$ after the first step, and after the second?", fields: [{ label: "After one step", answer: 0.8 }, { label: "After two steps", answer: 1.44 }], by: "[0.8, 0.8-0.1*2*(0.8-4)]", hint: "The derivative is $L'(w) = 2(w - 4)$. Work it out again for the second step, because $w$ has moved.", steps: ["At $w = 0$ the slope is $2(0 - 4) = -8$.", "First step: $0 - 0.1 \\cdot (-8) = 0.8$.", "Now the slope is $2(0.8 - 4) = -6.4$, so the second step gives $0.8 + 0.64 = 1.44$. The steps get smaller as $w$ comes closer to 4."], slips: [
@@ -106,6 +130,30 @@ export const problems = {
       s([0.3], "[3/10]", "That is the probability of tails. $p$ belongs to heads."),
       s([1], "[1]", "With $p = 1$, tails could never happen, but it did three times. Then $(1-p)^3$ is 0, the smallest value possible."),
       s([2.333], "[7/3]", "That is heads compared with tails. A probability compares heads with all the throws, and it can’t be more than 1."),
+    ] },
+    { id: "surprise", title: "The price of doubt", ask: "A model has to name a picture. It gives the right answer a probability of only 0.25. Its loss is $L = -\\ln p$, where $p$ is the probability of the right answer. How large is the loss? Two decimals are enough.", fields: [{ answer: 1.386 }], by: "[-math.log(0.25)]", hint: "Put 0.25 in place of $p$. The logarithm of a number below 1 is negative, and there is a minus in front.", steps: ["Put in the probability: $L = -\\ln 0.25$.", "$0.25 = \\frac{1}{4}$, so $\\ln 0.25 = -\\ln 4 \\approx -1.386$.", "With the minus in front, the loss is about 1.39. A model that is sure, and right, has $p = 1$ and a loss of 0. This is called cross-entropy."], slips: [
+      s([-1.386], "[math.log(0.25)]", "You lost the minus in front. The loss is never negative: it is 0 for a perfect answer, and grows from there."),
+      s([0.602], "[-math.log10(0.25)]", "That is the logarithm to the base 10. $\\ln$ is the natural logarithm, to the base $e$."),
+      s([2], "[-math.log2(0.25)]", "That is the logarithm to the base 2, which measures in bits. $\\ln$ has the base $e$."),
+      s([0.75], "[1-0.25]", "That is how much is missing to 1. The logarithm punishes a small probability much harder than that."),
+    ] },
+    { id: "softmax", title: "From scores to probabilities", ask: "A model gives two classes the scores $z_1 = 0$ and $z_2 = \\ln 3$. Softmax turns them into probabilities: $p_i = \\frac{e^{z_i}}{e^{z_1} + e^{z_2}}$. What are they?", fields: [{ label: "$p_1$", answer: 0.25 }, { label: "$p_2$", answer: 0.75 }], by: "[1/(1+3), 3/(1+3)]", hint: "Work out $e^{0}$ and $e^{\\ln 3}$ first. The exponential and the logarithm undo each other.", steps: ["$e^{0} = 1$ and $e^{\\ln 3} = 3$.", "Their sum is $1 + 3 = 4$.", "So $p_1 = \\frac{1}{4}$ and $p_2 = \\frac{3}{4}$. Together they make 1, as probabilities must."], slips: [
+      s([0, 1], "[0, math.log(3)/math.log(3)]", "You divided the scores themselves by their sum. Softmax takes $e$ to the power of each score first, so no class ever gets exactly 0."),
+      s([0.75, 0.25], "[3/4, 1/4]", "The two are swapped. The higher score gets the higher probability."),
+      s([1, 3], "[1, 3]", "Those are $e^{z_1}$ and $e^{z_2}$. Divide each by their sum, so that they add up to 1."),
+      s([0.333, 3], "[1/3, 3/1]", "You divided each by the other. The bottom of the fraction is the sum of both."),
+    ] },
+    { id: "eigen", title: "A direction that stays", ask: "The matrix $\\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$ stretches some directions without turning them. By how much does it stretch at most? In other words, what is its larger eigenvalue?", fields: [{ answer: 5 }], by: "[(7+math.sqrt(7**2-4*10))/2]", hint: "An eigenvalue $\\lambda$ solves $(4 - \\lambda)(3 - \\lambda) - 1 \\cdot 2 = 0$.", steps: ["Set the determinant of the matrix minus $\\lambda$ on its diagonal to zero: $(4 - \\lambda)(3 - \\lambda) - 2 = 0$.", "Multiply out: $\\lambda^2 - 7\\lambda + 10 = 0$, which is $(\\lambda - 5)(\\lambda - 2) = 0$.", "The solutions are 5 and 2, and the larger one is 5. Test it: the matrix turns $(1, 1)$ into $(5, 5)$."], slips: [
+      s([2], "[(7-math.sqrt(7**2-4*10))/2]", "That is the smaller eigenvalue. The question is about the larger one."),
+      s([7], "[4+3]", "That is the sum of both eigenvalues, which is always the sum of the main diagonal. You need them one by one."),
+      s([10], "[4*3-1*2]", "That is the determinant, the product of both eigenvalues. Now find two numbers with the product 10 and the sum 7."),
+      s([4], "[4]", "The numbers on the diagonal are the eigenvalues only if there is a triangle of zeros above or below them. Here, the 1 and the 2 change the result."),
+    ] },
+    { id: "backward", title: "Back through two layers", ask: "A tiny network has two weights: $\\hat{y} = w_2 \\cdot (w_1 \\cdot x)$. Let $x = 4$, $w_1 = 3$, $w_2 = 0.5$, and the true value $y = 5$. The loss is $L = (\\hat{y} - y)^2$. What is the slope of $L$ with respect to $w_1$?", fields: [{ answer: 4 }], by: "[2*(0.5*3*4-5)*0.5*4]", hint: "Go backward: how does $L$ change with $\\hat{y}$, and how does $\\hat{y}$ change with $w_1$? Multiply the two.", steps: ["First go forward: $\\hat{y} = 0.5 \\cdot 3 \\cdot 4 = 6$.", "The loss changes with $\\hat{y}$ by $2(\\hat{y} - y) = 2(6 - 5) = 2$.", "$\\hat{y}$ changes with $w_1$ by $w_2 \\cdot x = 0.5 \\cdot 4 = 2$. The chain rule multiplies them: $2 \\cdot 2 = 4$. Networks of any size are trained like this, and it is called backpropagation."], slips: [
+      s([2], "[2*(6-5)]", "You are one step short. That is the slope with respect to $\\hat{y}$. Go on to $w_1$: multiply by $w_2 \\cdot x$. If you did, check the 2 that comes from the square."),
+      s([8], "[2*(6-5)*4]", "You left out $w_2$. The signal goes through the second weight as well, so it belongs in the product."),
+      s([1], "[2*(6-5)*0.5]", "You left out $x$. How much $w_1$ matters depends on what it is multiplied by."),
+      s([24], "[2*(6-5)*3*4]", "That is the slope with respect to $w_2$. For $w_1$, multiply by $w_2 \\cdot x$."),
     ] },
   ],
 } satisfies Record<string, Problem[]>;

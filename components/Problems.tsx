@@ -12,7 +12,7 @@ export function Problems({ of }: { of: Snippet[] }) {
   return (
     <div className="problems">
       <p className="problems-count"><strong>{of.length} problems</strong><span>{done.length ? `${done.length} solved` : "Take them in any order"}</span></p>
-      <ol>{of.map((s, i) => <li key={s.id}><button aria-pressed={i === at} onClick={() => setAt(i)}><span>{done.includes(s.id) ? <svg viewBox="0 0 16 16" role="img" aria-label="Solved"><path d="m3 8.500 3.200 3.200L13 5" /></svg> : i + 1}</span>{s.task!.title}</button></li>)}</ol>
+      <ol>{of.map((s, i) => <li key={s.id} data-task={s.id}><button aria-pressed={i === at} onClick={() => setAt(i)}><span>{done.includes(s.id) ? <svg viewBox="0 0 16 16" role="img" aria-label="Solved"><path d="m3 8.500 3.200 3.200L13 5" /></svg> : i + 1}</span>{s.task!.title}</button></li>)}</ol>
       <Code key={of[at].id} {...of[at]} onSolved={() => setDone(look())} />
       <div className="problems-go"><button className="btn quiet" disabled={!at} onClick={() => setAt(at - 1)}>Previous problem</button><button className="btn quiet" disabled={at === of.length - 1} onClick={() => setAt(at + 1)}>Next problem</button></div>
     </div>

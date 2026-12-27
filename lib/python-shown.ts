@@ -13,6 +13,7 @@ export const shown = {
   short: { code: "takings = 0\ndays = 0\nprint(days > 0 and takings / days > 500)", out: "False" },
   truthy: { code: "orders = []\nif orders:\n    print(\"Start with\", orders[0])\nelse:\n    print(\"No orders yet\")", out: "No orders yet" },
   enum: { code: "for i, day in enumerate([\"Mon\", \"Tue\", \"Wed\"], start=1):\n    print(i, day)", out: "1 Mon\n2 Tue\n3 Wed" },
+  compDict: { code: "prices = {\"tea\": 15, \"coffee\": 25}\nafter = {item: price + 5 for item, price in prices.items()}\nprint(after)", out: "{'tea': 20, 'coffee': 30}" },
   comp: { code: "takings = [630, 540, 720, 480, 810]\ngood = [amount for amount in takings if amount > 600]\nhopes = [amount + 100 for amount in takings]\nprint(good)\nprint(hopes)", out: "[630, 720, 810]\n[730, 640, 820, 580, 910]" },
   leave: { code: "for cups in [42, 0, 51, -1, 60]:\n    if cups == 0:\n        continue\n    if cups == -1:\n        break\n    print(cups)", out: "42\n51" },
   terms: { code: "def profit(cups):\n    \"\"\"Takings minus costs for one day, in rupees.\"\"\"\n    return cups * 15 - (200 + cups * 5)\n\nprint(profit(42))\nprint(profit.__doc__)", out: "220\nTakings minus costs for one day, in rupees." },

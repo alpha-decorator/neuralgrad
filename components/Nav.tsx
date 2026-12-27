@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "./Logo";
 import { ThemeButton } from "./Theme";
 
@@ -10,9 +10,11 @@ type Props = {
   /** The current page, when the links are pages. */
   here?: string;
   action?: { href: string; name: string };
+  /** Takes the place of the links where they don’t fit. */
+  menu?: ReactNode;
 };
 
-export function Nav({ links, here: page, action }: Props) {
+export function Nav({ links, here: page, action, menu }: Props) {
   const [here, setHere] = useState(page);
   const [dark, setDark] = useState(false);
   const [away, setAway] = useState(false);
@@ -41,13 +43,14 @@ export function Nav({ links, here: page, action }: Props) {
   return (
     <>
       <i className="progress" aria-hidden />
-      <header className={`nav${dark ? " dark" : ""}${away ? " away" : ""}${glass ? " glass" : ""}`} onFocus={() => setAway(false)}>
+      <header className={`nav${menu ? " with-menu" : ""}${dark ? " dark" : ""}${away ? " away" : ""}${glass ? " glass" : ""}`} onFocus={() => setAway(false)}>
         <Link className="mark" href="/"><Logo /></Link>
         {links.length > 0 && <nav aria-label={page ? "Lessons" : "On this page"}>
           {links.map(({ href, name }) => href.startsWith("#")
             ? <a key={href} href={href} aria-current={here === href ? "true" : undefined}>{name}</a>
             : <Link key={href} href={href} className={href.startsWith("/#") ? "up" : undefined} aria-current={here === href ? "page" : undefined}>{name}</Link>)}
         </nav>}
+        {menu}
         <ThemeButton />
         {action && <Link className="btn" href={action.href}>{action.name}</Link>}
       </header>

@@ -25,7 +25,12 @@ export const matplotlib: Lesson[] = [
     { id: "honest", name: "Honest axes", keep: "Bars begin at 0. If a line doesn’t, say so.", then: "One chart, one message. What if you have four messages?" },
     { id: "several", name: "Several charts", keep: "plt.subplots(rows, columns) makes a grid of charts. Share their axes to compare them.", then: "The charts are ready. How do they leave your program?" },
     { id: "saving", name: "Saving a chart", keep: "fig.savefig(name) writes a file. The ending decides the format.", then: "Is there one more thing that you could make easier for the reader?" },
-    { id: "check", name: "Check yourself", keep: "A good chart can be understood without you standing next to it.", then: "You can tell a story with a chart. Go on to the practice set, or take a look at the charts that judge a model. Which one first?" },
+    { id: "check", name: "Check yourself", keep: "A good chart can be understood without you standing next to it.", then: "You can tell a story with a chart. Can you still do it when nobody tells you which one to draw?" },
+  ] },
+  { name: "Practice set", short: "Practice", href: "/matplotlib/practice", about: "Charts in three levels, up to those used to judge a model.", goals: ["Draw the everyday charts from memory", "Combine data work and drawing", "Read the charts of machine learning"], topics: [
+    { id: "moderate", name: "Moderate", keep: "Most charts are one basic form with one or two additions.", then: "What if the chart needs some work on the data first?" },
+    { id: "hard", name: "Hard", keep: "Work out the numbers first. The drawing is the easy part.", then: "Can you see from a chart whether a model is any good?" },
+    { id: "really-hard", name: "Really hard", keep: "Loss curve, confusion matrix, residuals and ROC curve: four looks at one model.", then: "This was the last lesson that you need. If you are curious what these charts say about a model, go on. If not, come back when you train your first one." },
   ] },
   { name: "Advanced charts (optional)", short: "Advanced", href: "/matplotlib/advanced", about: "Optional. Eight charts that show how well a model works, from the confusion matrix to the attention map.", goals: ["Judge predicted numbers and predicted categories", "Read loss curves, and know when to stop", "Draw the border between two answers", "Look at what a network sees"], topics: [
     { id: "predicted", name: "Predicted against actual", keep: "The closer the dots are to the diagonal, the better the predictions.", then: "What if the model predicts a name, and not a number?" },
@@ -36,11 +41,6 @@ export const matplotlib: Lesson[] = [
     { id: "boundary", name: "Decision boundary", keep: "Ask the model at every place, and color its answers.", then: "This works with two numbers. A picture has thousands. How do you look at those?" },
     { id: "pictures", name: "Picture grid", keep: "Look at the examples themselves, and at the wrong ones first.", then: "You can see what the network got wrong. Can you also see where it looked?" },
     { id: "attention", name: "Attention map", keep: "Each row shows how one word shares its attention over all the others.", then: "Could you build such charts yourself, from the raw numbers?" },
-    { id: "check", name: "Check yourself", keep: "First look at the data, then at the errors, and only then at the score.", then: "Now draw without help. Are you ready?" },
-  ] },
-  { name: "Practice set", short: "Practice", href: "/matplotlib/practice", about: "Charts in three levels, up to those used to judge a model.", goals: ["Draw the everyday charts from memory", "Combine data work and drawing", "Read the charts of machine learning"], topics: [
-    { id: "moderate", name: "Moderate", keep: "Most charts are one basic form with one or two additions.", then: "What if the chart needs some work on the data first?" },
-    { id: "hard", name: "Hard", keep: "Work out the numbers first. The drawing is the easy part.", then: "Can you see from a chart whether a model is any good?" },
-    { id: "really-hard", name: "Really hard", keep: "Loss curve, confusion matrix, residuals and ROC curve: four looks at one model." },
+    { id: "check", name: "Check yourself", keep: "First look at the data, then at the errors, and only then at the score.", then: "You know how to judge a model. How is one made? That is what the math and Section 3 are for." },
   ] },
 ];

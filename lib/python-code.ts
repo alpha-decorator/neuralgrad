@@ -319,6 +319,36 @@ for amount in takings:
 print(total)
 print(good)
 `, guess: { q: "What will be in good?", answer: "[630, 720, 810]", why: "Each day is tested in turn, and only days above 600 are added." } },
+  compact: { file: "compact.py", code: py`
+cups = [42, 36, 51, 30]
+
+takings = [c * 15 for c in cups]
+busy = [c for c in cups if c > 40]
+
+print(takings)
+print(busy)
+`, guess: { q: "What will the last line show?", answer: "[42, 51]", ok: ["42, 51", "[42,51]"], why: "Each c is tested in turn, and only those above 40 go into the new list. takings has no if, so it has a value for every day." } },
+  compactTask: { file: "orders.py", code: py`
+orders = ["tea ", "", " Coffee", "TEA"]
+
+clean = []   # change this line
+print(clean)
+`, task: { title: "Tidy orders", level: "Moderate", text: "Make `clean` a new list with every order in small letters and without spaces around it. Leave out orders that are empty or hold only spaces. Use a list comprehension, without `append`.", hint: "order.strip().lower() tidies one order. An empty text counts as False, so the condition can be: if order.strip()", solution: py`
+orders = ["tea ", "", " Coffee", "TEA"]
+
+clean = [order.strip().lower() for order in orders if order.strip()]
+print(clean)
+`, tests: [
+    { call: "clean", want: "['tea', 'coffee', 'tea']" },
+    { with: { orders: "['Lassi']" }, call: "clean", want: "['lassi']" },
+    { with: { orders: "['  ', 'tea']" }, call: "clean", want: "['tea']" },
+    { with: { orders: "[' MASALA chai ', 'Tea']" }, call: "clean", want: "['masala chai', 'tea']" },
+    { with: { orders: "[]" }, call: "clean", want: "[]" },
+    { with: { orders: "['', ' ', '   ']" }, call: "clean", want: "[]" },
+    { with: { orders: "['a', 'B ', ' c']" }, call: "clean", want: "['a', 'b', 'c']" },
+    { with: { orders: "['Tea', 'tea', ' tea ', '']" }, call: "clean", want: "['tea', 'tea', 'tea']" },
+    { call: "'append' not in source", say: "It works without append." },
+  ] } },
   milk: { file: "milk.py", steps: true, code: py`
 milk = 1000   # ml
 cups = 0

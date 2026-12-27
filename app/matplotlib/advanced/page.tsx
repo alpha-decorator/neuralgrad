@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Matplotlib: Advanced charts", descri
 
 export default function Page() {
   return (
-    <Doc book="matplotlib" at={3} lead="This lesson is optional. If you like, go straight to the practice set, and come back when you train your first model. After the meeting, the owner has a wish: “Every evening we pour tea away. Could a program tell us how much to make tomorrow?” These are the eight charts that show whether such a program is any good.">
-      <Topic of={3} id="predicted">
+    <Doc book="matplotlib" at={4} lead="This lesson is optional. Nothing after it depends on it, so you can also come back when you train your first model. After the meeting, the owner has a wish: “Every evening we pour tea away. Could a program tell us how much to make tomorrow?” These are the eight charts that show whether such a program is any good.">
+      <Topic of={4} id="predicted">
         <p>The program below learns a straight line from the first 20 days of July: this temperature, that many cups. Then it predicts the last 10 days, which it has never seen. Did it do well?</p>
         <Code {...plt.mlAgainst} />
         <h3>The diagonal</h3>
@@ -22,7 +22,7 @@ export default function Page() {
         <Code {...plt.mpAgainst} />
       </Topic>
 
-      <Topic of={3} id="confusion">
+      <Topic of={4} id="confusion">
         <p>The next idea: a camera at the counter counts the drinks by itself. For each picture, a program answers with a name: tea, coffee or lassi. To test it, somebody has labeled 150 pictures by hand. How many are right is one question. Which ones are mixed up is a better one.</p>
         <Code {...plt.mlConfusion} />
         <h3>Rows and columns</h3>
@@ -36,7 +36,7 @@ export default function Page() {
         <Code {...plt.mpMixups} />
       </Topic>
 
-      <Topic of={3} id="roc">
+      <Topic of={4} id="roc">
         <p>The owner wants to send a voucher to customers who will probably come back. For each of 200 customers, a model gives a score: the higher, the more likely. But a score isn’t a decision. From which score on do you send a voucher? If you ask for a high score, you miss many. If you accept a low one, you waste vouchers.</p>
         <p>The program makes up its customers and scores with random numbers, so that you can see the method.</p>
         <Code {...plt.mlRoc} />
@@ -55,7 +55,7 @@ export default function Page() {
         </Note>
       </Topic>
 
-      <Topic of={3} id="importance">
+      <Topic of={4} id="importance">
         <p>The tea model has grown. It now uses the temperature, the weekday, the rain and the stand. The owner asks a fair question: “And what does it go by?” Many models can answer that with a number for each feature. These four are made up.</p>
         <Code {...plt.mlImportance} />
         <h3>What the bars say</h3>
@@ -67,7 +67,7 @@ export default function Page() {
         <Code {...plt.mpImportant} />
       </Topic>
 
-      <Topic of={3} id="loss">
+      <Topic of={4} id="loss">
         <p>Remember the coffee for 2.5 rupees? Somebody typed a number wrongly. So the owner’s second wish is a program that reads the paper notebooks by itself. That is a job for a neural network.</p>
         <p>A network learns in small steps. It looks at some pictures of digits, guesses, and is corrected. This is repeated for hours or days. How do you know whether it is still learning anything? You write down its error, the <strong>loss</strong>, and draw it.</p>
         <p>The numbers in this file are made up, but the shape of the curves is one that you will meet often.</p>
@@ -91,7 +91,7 @@ export default function Page() {
         <Code {...plt.mpCurves} />
       </Topic>
 
-      <Topic of={3} id="boundary">
+      <Topic of={4} id="boundary">
         <p>What does it look like when a model learns by heart? With only two inputs, you can see it. Each point below has an x, a y and one of two kinds. Ask the model for its answer at 10,000 places, and color each place by the answer.</p>
         <Code {...plt.dlBoundary} />
         <h3>Reading the border</h3>
@@ -109,7 +109,7 @@ export default function Page() {
         <Code {...plt.mpBoundary} />
       </Topic>
 
-      <Topic of={3} id="pictures">
+      <Topic of={4} id="pictures">
         <p>Back to the notebooks. The network now reads digits, and its accuracy seems good. Before you trust the number, look at the pictures. Here are twelve digits, drawn for this lesson, very small and a little dirty.</p>
         <Code {...plt.dlPictures} />
         <h3>What you see that no number tells you</h3>
@@ -123,7 +123,7 @@ export default function Page() {
         <Code {...plt.mpPictures} />
       </Topic>
 
-      <Topic of={3} id="attention">
+      <Topic of={4} id="attention">
         <p>Beside the numbers, the notebooks hold remarks, such as “the cup fell because it was wet”. What was wet? You know it at once. A language model has to work it out, and it does so by looking at the other words. How strongly it looks at each one is its <strong>attention</strong>.</p>
         <p>The numbers below were made up for this example. A real model has many such grids at the same time.</p>
         <Code {...plt.dlAttention} />
@@ -135,7 +135,7 @@ export default function Page() {
         </Note>
       </Topic>
 
-      <Topic of={3} id="check">
+      <Topic of={4} id="check">
         <p>Two exercises, both harder than usual. In the first, you build a precision–recall curve step by step. Do the first example on paper before you write.</p>
         <Code {...plt.mpPrecision} />
         <p>In the second, raw scores become an attention map, with the softmax that every language model uses.</p>

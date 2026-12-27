@@ -70,6 +70,34 @@ export default function Page() {
         <Code {...np.npUnroll} />
       </Topic>
 
+      <Topic of={3} id="random">
+        <p>Suppose the first half of your batch was taken in the morning, and the second half in the evening. A model that learns from the pictures in this order sees only mornings for a long time, and then only evenings. So the pile is shuffled first, like a deck of cards.</p>
+        <p>There are two dangers. Every picture must keep its own answer. And tomorrow, you want to be able to repeat what you did today.</p>
+        <Code {...np.npShuffle} />
+        <h3>Random generator</h3>
+        <p><code>np.random.default_rng(7)</code> makes a <strong>random generator</strong>. By custom, it is called <code>rng</code>. You then ask it for what you need:</p>
+        <dl className="points">
+          <div><dt><code>rng.permutation(n)</code></dt><dd>The positions 0 to n − 1 in a random order.</dd></div>
+          <div><dt><code>rng.integers(1, 7, 10)</code></dt><dd>Ten whole numbers from 1 to 6. The end isn’t included.</dd></div>
+          <div><dt><code>rng.random((2, 3))</code></dt><dd>A grid of decimals from 0 up to 1.</dd></div>
+          <div><dt><code>rng.normal(0, 1, 100)</code></dt><dd>A hundred values around 0, most of them close to it.</dd></div>
+        </dl>
+        <Shown {...shown.dice} />
+        <h3>The seed</h3>
+        <p>A computer can’t throw dice. It calculates numbers that look random, from a starting point called the <strong>seed</strong>. The same seed gives the same numbers, on every run. Without a seed, <code>default_rng()</code> gives other numbers each time.</p>
+        <h3>Training data and test data</h3>
+        <p>After shuffling, one cut divides the examples: most are for learning, and the rest are kept aside to test the model. Because the order is random, both parts hold a bit of everything:</p>
+        <Shown {...shown.cut} />
+        <Note is="Common mistake">
+          <p>If you shuffle the pictures and the answers separately, each gets an order of its own, and every picture has the answer of another. There is no error, and the model learns nonsense. Make one <code>order</code>, and use it for both.</p>
+        </Note>
+        <Note is="In machine learning">
+          <p>The first weights of a network are random numbers too. This is why two trainings of the same model give slightly different results, unless the seed is the same.</p>
+        </Note>
+        <h3>Exercise</h3>
+        <Code {...np.npPairs} />
+      </Topic>
+
       <Topic of={3} id="check">
         <p>The picture is complete. But look at the blue plane once more. Every number in it is a shade, and also either odd or even. In empty sky, all of them should be 0. Some of them are 1.</p>
         <p>Nobody can see such a difference on a screen. An array operation can.</p>

@@ -13,13 +13,14 @@ export function Curriculum() {
   const [open, setOpen] = useState<string | null>(null);
   const [done, setDone] = useState<Record<string, string[]>>({});
   useEffect(() => {
-    setDone(Object.fromEntries(sections.flatMap((s) => [...s.lessons, ...written(s.tracks ?? [])].map((l) => [l.href, finished(l.href)]))));
+    setDone(Object.fromEntries(sections.flatMap((s) => lessons(s).map((l) => [l.href, finished(l.href)]))));
     const look = () => { const id = location.hash.slice(1); if (sections.some((s) => s.id === id)) { setOpen(id); document.getElementById(id)?.scrollIntoView({ block: "center" }); } };
     look(); addEventListener("hashchange", look);
     return () => removeEventListener("hashchange", look);
   }, []);
   const count = (l: Lesson) => l.topics.filter((t) => done[l.href]?.includes(t.id)).length;
-  const sum = (s: Section) => ({ at: s.lessons.reduce((n, l) => n + count(l), 0), of: s.lessons.reduce((n, l) => n + l.topics.length, 0) });
+  const lessons = (s: Section) => [...s.lessons, ...written(s.tracks ?? [])];
+  const sum = (s: Section) => ({ at: lessons(s).reduce((n, l) => n + count(l), 0), of: lessons(s).reduce((n, l) => n + l.topics.length, 0) });
   return (
     <div className="shelf">
       {sections.map((s) => {
@@ -28,10 +29,10 @@ export function Curriculum() {
           <button key={s.id} id={s.id} className={of ? "tile" : "tile later"} aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>
             <Grain of={s.id} on={open === s.id} />
             <strong>{s.name}</strong>
-            <span>{of ? (at ? `${at} of ${of} done` : `${s.lessons.length} lessons`) : s.tracks ? `${written(s.tracks).length} lessons, more coming` : "Later"}</span>
+            <span>{!of ? "Later" : at ? `${at} of ${of} done` : `${lessons(s).length} lessons${s.tracks ? ", more coming" : ""}`}</span>
           </button>,
           open === s.id && <div key={`${s.id}-in`} className="tray">
-            {of ?
+            {s.lessons.length ?
               <ol>{s.lessons.map((l) => {
                 const n = count(l), all = n === l.topics.length;
                 return (

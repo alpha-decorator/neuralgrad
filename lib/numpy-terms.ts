@@ -16,5 +16,6 @@ export const terms: Record<string, [term: string, meaning: string][] | undefined
   "reshaping/stream": [["reshape", "The same values in the same order, with another shape."], ["Color plane", "The values of one color for the whole picture."]],
   "reshaping/order": [["Transpose", "Changes the order of the dimensions. For a grid, .T swaps rows and columns."], ["Channel", "One of the values of a pixel, such as its red."]],
   "reshaping/joining": [["np.concatenate", "Joins arrays along a dimension they already have."], ["np.stack", "Joins arrays of equal shape along a new dimension."]],
+  "reshaping/random": [["Random generator", "An object that produces random numbers, usually called rng."], ["Seed", "The starting point of a generator. The same seed gives the same numbers."], ["Permutation", "All the positions, once each, in a mixed order."], ["Test data", "Examples kept aside, to check what a model has learned."]],
   "reshaping/batches": [["Batch", "Several examples that a model processes together."], ["Flatten", "To write all the values of an example in one row."], ["Matrix product", "Every row of the first with every column of the second, as dot products."]],
 };

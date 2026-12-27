@@ -65,7 +65,7 @@ Four sections:
 1. Basics of AI and ML (built): what ML is, regression, classification. No code, no formulas.
 2. Pre-ML foundations: two separate tracks. The Move on level of the code track is written (`/python/*`, `/numpy/*`, `/pandas/*` and `/matplotlib/*`, each with a practice set); the rest is an outline.
    - **Math**: basic math (skippable), linear algebra, calculus and optimization, descriptive statistics, probability, inferential statistics, graphs. Everything is part of the course except topics rarely used in ML, which are marked optional.
-   - **Code**: Python, NumPy, Pandas and Matplotlib, each in three levels. *Move on* is just enough to continue, *Deep dive* is junior developer level, and *Expert* comes later. The *Move on* level of all four is written.
+   - **Code**: Python, NumPy, Pandas and Matplotlib, each in three levels. *Move on* is just enough to continue, *Deep dive* is junior developer level, and *Expert* comes later. The *Move on* level of all four is written. When Section 3 is written, its lessons on judging a model should link to the optional Matplotlib lesson “Advanced charts”.
    - Every lesson ends with easy exercises. Moderate and hard exercises also sit inside the lessons. Every math part and every code level ends with a practice set: moderate, hard and really hard. The set of Basic math is written.
    - A wrong answer is a chance to teach: the exercise finds out which mistake was made and explains that one.
 3. ML algorithms and workflows: content to be added

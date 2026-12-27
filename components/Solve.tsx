@@ -43,7 +43,7 @@ export function Solve({ id, title, level, ask, fields, slips, hint, steps }: Sho
   const again = () => { setText(fields.map(() => "")); setTeach(""); setRight(false); setTries(0); setOpen(0); setHelp(false); };
   const shown = right ? steps.length : open;
   return (
-    <figure className="panel code task solve">
+    <figure className="panel code task solve" data-task={`math-${id}`}>
       <figcaption><strong>{title}<small>{level}</small>{done && <em>Solved</em>}</strong><p dangerouslySetInnerHTML={{ __html: ask }} /></figcaption>
       <form onSubmit={check}>
         <div className={fields.length === 4 ? "solve-in four" : "solve-in"}>{fields.map((f, i) => (

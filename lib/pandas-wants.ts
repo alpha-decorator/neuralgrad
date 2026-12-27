@@ -573,6 +573,90 @@ export const wants: Record<string, Want[] | undefined> = {
    "input": "correct(table, \"Chai\", 21)\n\ntable:\n   item  cups  price\n0  Chai    18     20\n1  Chai    18     22"
   }
  ],
+ "pdCosts": [
+  {
+   "want": "DataFrame({'item': ['Tea', 'Coffee'], 'cups': [40, 30], 'cost': [4, 9]}, index=[0, 1], columns=['item', 'cups', 'cost'])",
+   "show": "     item  cups  cost\n0     Tea    40     4\n1  Coffee    30     9",
+   "input": "with_cost(table, menu)\n\ntable:\n     item  cups\n0     Tea    40\n1  Coffee    30\n\nmenu:\n     item  cost\n0  Coffee     9\n1     Tea     4"
+  },
+  {
+   "want": "DataFrame({'item': ['Tea', 'Juice'], 'cups': [40, 5], 'cost': [4.0, nan]}, index=[0, 1], columns=['item', 'cups', 'cost'])",
+   "show": "    item  cups  cost\n0    Tea    40   4.0\n1  Juice     5   NaN",
+   "input": "with_cost(table, menu)\n\ntable:\n    item  cups\n0    Tea    40\n1  Juice     5\n\nmenu:\n     item  cost\n0     Tea     4\n1  Coffee     9"
+  },
+  {
+   "want": "DataFrame({'item': ['Tea', 'Tea', 'Tea'], 'cups': [10, 20, 30], 'cost': [4, 4, 4]}, index=[0, 1, 2], columns=['item', 'cups', 'cost'])",
+   "show": "  item  cups  cost\n0  Tea    10     4\n1  Tea    20     4\n2  Tea    30     4",
+   "input": "with_cost(table, menu)\n\ntable:\n  item  cups\n0  Tea    10\n1  Tea    20\n2  Tea    30\n\nmenu:\n  item  cost\n0  Tea     4"
+  },
+  {
+   "want": "DataFrame({'item': ['Juice'], 'cups': [7], 'cost': [nan]}, index=[0], columns=['item', 'cups', 'cost'])",
+   "show": "    item  cups  cost\n0  Juice     7   NaN",
+   "input": "with_cost(table, menu)\n\ntable:\n    item  cups\n0  Juice     7\n\nmenu:\n  item  cost\n0  Tea     4"
+  },
+  {
+   "want": "DataFrame({'item': ['Lassi', 'Tea', 'Lassi'], 'cups': [3, 8, 6], 'cost': [12, 4, 12]}, index=[0, 1, 2], columns=['item', 'cups', 'cost'])",
+   "show": "    item  cups  cost\n0  Lassi     3    12\n1    Tea     8     4\n2  Lassi     6    12",
+   "input": "with_cost(table, menu)\n\ntable:\n    item  cups\n0  Lassi     3\n1    Tea     8\n2  Lassi     6\n\nmenu:\n    item  cost\n0    Tea     4\n1  Lassi    12"
+  },
+  {
+   "want": "DataFrame({'item': ['Coffee'], 'cups': [0], 'cost': [9.5]}, index=[0], columns=['item', 'cups', 'cost'])",
+   "show": "     item  cups  cost\n0  Coffee     0   9.5",
+   "input": "with_cost(table, menu)\n\ntable:\n     item  cups\n0  Coffee     0\n\nmenu:\n     item  cost\n0     Tea   4.0\n1  Coffee   9.5"
+  },
+  {
+   "want": "DataFrame({'item': ['Water', 'Tea', 'Juice', 'Tea'], 'cups': [1, 2, 3, 4], 'cost': [nan, 5.0, nan, 5.0]}, index=[0, 1, 2, 3], columns=['item', 'cups', 'cost'])",
+   "show": "    item  cups  cost\n0  Water     1   NaN\n1    Tea     2   5.0\n2  Juice     3   NaN\n3    Tea     4   5.0",
+   "input": "with_cost(table, menu)\n\ntable:\n    item  cups\n0  Water     1\n1    Tea     2\n2  Juice     3\n3    Tea     4\n\nmenu:\n   item  cost\n0   Tea     5\n1  Chai     7"
+  },
+  {
+   "want": "DataFrame({'item': ['Chai', 'Coffee', 'Tea', 'Chai'], 'cups': [11, 12, 13, 14], 'cost': [7, 9, 4, 7]}, index=[0, 1, 2, 3], columns=['item', 'cups', 'cost'])",
+   "show": "     item  cups  cost\n0    Chai    11     7\n1  Coffee    12     9\n2     Tea    13     4\n3    Chai    14     7",
+   "input": "with_cost(table, menu)\n\ntable:\n     item  cups\n0    Chai    11\n1  Coffee    12\n2     Tea    13\n3    Chai    14\n\nmenu:\n     item  cost\n0     Tea     4\n1  Coffee     9\n2    Chai     7\n3   Lassi    12"
+  }
+ ],
+ "pdMonths": [
+  {
+   "want": "DataFrame({'day': [1, 2, 1], 'cups': [40, 36, 28]}, index=[0, 1, 2], columns=['day', 'cups'])",
+   "show": "   day  cups\n0    1    40\n1    2    36\n2    1    28",
+   "input": "join(first, second)\n\nfirst:\n   day  cups\n0    1    40\n1    2    36\n\nsecond:\n   day  cups\n0    1    28"
+  },
+  {
+   "want": "DataFrame({'day': [1, 2], 'cups': [5, 6]}, index=[0, 1], columns=['day', 'cups'])",
+   "show": "   day  cups\n0    1     5\n1    2     6",
+   "input": "join(first, second)\n\nfirst:\n   day  cups\n0    1     5\n\nsecond:\n   day  cups\n0    2     6"
+  },
+  {
+   "want": "DataFrame({'item': ['Tea', 'Coffee', 'Tea', 'Coffee'], 'cups': [40, 30, 28, 31]}, index=[0, 1, 2, 3], columns=['item', 'cups'])",
+   "show": "     item  cups\n0     Tea    40\n1  Coffee    30\n2     Tea    28\n3  Coffee    31",
+   "input": "join(first, second)\n\nfirst:\n     item  cups\n0     Tea    40\n1  Coffee    30\n\nsecond:\n     item  cups\n0     Tea    28\n1  Coffee    31"
+  },
+  {
+   "want": "DataFrame({'day': [1, 2, 3, 1, 2, 3], 'cups': [7, 8, 9, 7, 8, 9]}, index=[0, 1, 2, 3, 4, 5], columns=['day', 'cups'])",
+   "show": "   day  cups\n0    1     7\n1    2     8\n2    3     9\n3    1     7\n4    2     8\n5    3     9",
+   "input": "join(first, second)\n\nfirst:\n   day  cups\n0    1     7\n1    2     8\n2    3     9\n\nsecond:\n   day  cups\n0    1     7\n1    2     8\n2    3     9"
+  },
+  {
+   "want": "DataFrame({'stand': ['Park', 'Market', 'Station'], 'cups': [26, 34, 40]}, index=[0, 1, 2], columns=['stand', 'cups'])",
+   "show": "     stand  cups\n0     Park    26\n1   Market    34\n2  Station    40",
+   "input": "join(first, second)\n\nfirst:\n  stand  cups\n0  Park    26\n\nsecond:\n     stand  cups\n0   Market    34\n1  Station    40"
+  },
+  {
+   "want": "DataFrame({'day': [1, 2, 3], 'cups': [0.0, 0.0, 12.5]}, index=[0, 1, 2], columns=['day', 'cups'])",
+   "show": "   day  cups\n0    1   0.0\n1    2   0.0\n2    3  12.5",
+   "input": "join(first, second)\n\nfirst:\n   day  cups\n0    1     0\n1    2     0\n\nsecond:\n   day  cups\n0    3  12.5"
+  },
+  {
+   "want": "DataFrame({'a': [1, 3, 5, 7], 'b': [2, 4, 6, 8]}, index=[0, 1, 2, 3], columns=['a', 'b'])",
+   "show": "   a  b\n0  1  2\n1  3  4\n2  5  6\n3  7  8",
+   "input": "join(first, second)\n\nfirst:\n   a  b\n0  1  2\n1  3  4\n\nsecond:\n   a  b\n0  5  6\n1  7  8"
+  },
+  {
+   "want": "DataFrame({'item': ['Lassi', 'Lassi'], 'cups': [9, 9]}, index=[0, 1], columns=['item', 'cups'])",
+   "show": "    item  cups\n0  Lassi     9\n1  Lassi     9",
+   "input": "join(first, second)\n\nfirst:\n    item  cups\n0  Lassi     9\n\nsecond:\n    item  cups\n0  Lassi     9"
+  }
+ ],
  "pdHowOften": [
   {
    "want": "Series([2, 1], index=['Asha', 'Ravi'])",

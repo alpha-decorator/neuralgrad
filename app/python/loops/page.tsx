@@ -80,13 +80,36 @@ export default function Page() {
         <h3>Looping over a dictionary</h3>
         <p><code>for item, price in menu.items():</code> gives you the key and the value together.</p>
         <p>Python also has <code>sum()</code>, so you didn’t have to write this one. But no ready-made function knows what a good day is for you. That part is yours.</p>
-        <h3>List comprehensions</h3>
-        <p>Making a new list out of an old one is so common that Python has a form of its own for it, the <strong>list comprehension</strong>. It fits the loop, the condition and the append into one line:</p>
-        <Shown {...shown.comp} />
-        <p>Read it aloud: “amount, for each amount in takings, if it is above 600”. The part before <code>for</code> is what goes into the new list. Use it when it fits on one line. For anything longer, the ordinary loop is easier to read.</p>
         <h3>Exercise</h3>
         <p>Python has max(), but writing it once yourself shows you how every search for “the best so far” works, in training too.</p>
         <Code {...code.highest} />
+      </Topic>
+
+      <Topic of={2} id="comprehensions">
+        <p>Your notebook holds cups, and you need rupees. Or you want only the busy days. Each time, you would write an empty list, a loop and an <code>append</code>. Making a new list out of an old one is so common that Python has a form of its own for it.</p>
+        <Code {...code.compact} />
+        <h3>List comprehension syntax</h3>
+        <p>A <strong>list comprehension</strong> fits the loop, the condition and the append into one line, between square brackets:</p>
+        <dl className="points">
+          <div><dt><code>c * 15</code></dt><dd>What goes into the new list. It comes first.</dd></div>
+          <div><dt><code>for c in cups</code></dt><dd>Where the items come from, as in any for loop.</dd></div>
+          <div><dt><code>if c &gt; 40</code></dt><dd>Which items to keep. Leave it out to keep them all.</dd></div>
+        </dl>
+        <p>The same on a list of takings:</p>
+        <Shown {...shown.comp} />
+        <p>Read it aloud: “amount, for each amount in takings, if it is above 600”. The old list stays as it was.</p>
+        <h3>Dictionary comprehensions</h3>
+        <p>With curly brackets, and a key and a value in front, you get a dictionary. Here, every price goes up by 5:</p>
+        <Shown {...shown.compDict} />
+        <Note is="Good practice">
+          <p>Use a comprehension when it fits on one line and you can read it aloud. For anything longer, the ordinary loop is easier to understand.</p>
+        </Note>
+        <Note is="In machine learning">
+          <p>You will meet this form in almost every project, because data is a long list that has to be changed item by item: <code>[len(text) for text in texts]</code> measures every text in a dataset.</p>
+        </Note>
+        <h3>Exercise</h3>
+        <p>Orders typed on a phone are rarely tidy. Clean the whole list in one line.</p>
+        <Code {...code.compactTask} />
       </Topic>
 
       <Topic of={2} id="while">

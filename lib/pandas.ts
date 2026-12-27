@@ -17,12 +17,13 @@ export const pandas: Lesson[] = [
     { id: "both", name: "Several conditions", keep: "& means and, | means or, ~ means not. Each condition gets its own brackets.", then: "Can you find any rows you want?" },
     { id: "check", name: "Check yourself", keep: "Say the condition in words first. Then write it.", then: "Your filters miss rows, because the stands are spelled in eight ways. How do you repair a table?" },
   ] },
-  { name: "Changing", short: "Changing", href: "/pandas/changing", about: "Work out the money, and clean up what people typed.", goals: ["Make new columns from old ones", "Sort a table", "Clean up text and repeated rows", "Decide what to do with missing values"], topics: [
+  { name: "Changing", short: "Changing", href: "/pandas/changing", about: "Work out the money, and clean up what people typed.", goals: ["Make new columns from old ones", "Sort a table", "Clean up text and repeated rows", "Join two tables", "Decide what to do with missing values"], topics: [
     { id: "new", name: "New columns", keep: "A new name on the left makes a new column, for all the rows at once.", then: "Which of these 220 rows was the best?" },
     { id: "sort", name: "Sorting", keep: "sort_values puts the rows in order. ascending=False starts with the largest.", then: "Why does a business with three stands have eight?" },
     { id: "text", name: "Cleaning text", keep: "To a computer, “Market” and “market” are two different places.", then: "The names are right now. But what about the numbers that were never written down?" },
     { id: "gaps", name: "Missing values", keep: "A gap isn’t a zero. Find out why it is there before you fill it.", then: "And if a value is there, but wrong?" },
-    { id: "cells", name: "Changing some rows", keep: "To change values: table.loc[which rows, which column] = value.", then: "Can you clean a table without any help?" },
+    { id: "cells", name: "Changing some rows", keep: "To change values: table.loc[which rows, which column] = value.", then: "Everything so far was in one file. What if a part of the answer is in another?" },
+    { id: "joining", name: "Joining tables", keep: "merge brings columns from another table, matched by a key. concat puts rows below rows.", then: "Can you clean a table without any help?" },
     { id: "check", name: "Check yourself", keep: "Work on a copy, and change the table with loc.", then: "The table is clean. Will it tell you now where the money went?" },
   ] },
   { name: "Summarizing", short: "Summarizing", href: "/pandas/summarizing", about: "Ask the right questions, and solve the case.", goals: ["Count how often each value occurs", "Summarize each group with groupby", "Compare two categories in one grid", "Follow a number back to its cause"], topics: [

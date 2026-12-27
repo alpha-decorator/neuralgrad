@@ -30,4 +30,5 @@ function edit(f: (w: Work) => void) { const w = work(); f(w); try { localStorage
 export const mine = (id: string): string | null => work().text[id] ?? null;
 export const saveMine = (id: string, text: string | null) => edit((w) => { if (text === null) delete w.text[id]; else w.text[id] = text; });
 export const solved = (id: string) => work().solved.includes(id);
-export const solve = (id: string) => edit((w) => { w.solved = [...new Set([...w.solved, id])]; });
+/** Saves a solved exercise, and tells the page, so that the count in the dock follows. */
+export const solve = (id: string) => { edit((w) => { w.solved = [...new Set([...w.solved, id])]; }); dispatchEvent(new Event("solved")); };

@@ -24,11 +24,12 @@ export const numpy: Lesson[] = [
     { id: "broadcasting", name: "Broadcasting", keep: "A size of 1 is stretched to fit. Otherwise the sizes must be equal.", then: "Are you ready to clean the picture yourself?" },
     { id: "check", name: "Check yourself", keep: "Think about shapes first, and about numbers second.", then: "The gray picture is clean. A second signal has just arrived, three times as long. What is in it?" },
   ] },
-  { name: "Reshaping", short: "Reshaping", href: "/numpy/reshaping", about: "One long row of numbers becomes a picture in color.", goals: ["Turn a stream of values into a grid", "Reorder dimensions without scrambling the data", "Join arrays in two different ways", "Prepare a batch of data for a model"], topics: [
+  { name: "Reshaping", short: "Reshaping", href: "/numpy/reshaping", about: "One long row of numbers becomes a picture in color.", goals: ["Turn a stream of values into a grid", "Reorder dimensions without scrambling the data", "Join arrays in two different ways", "Prepare a batch of data for a model", "Shuffle data, and get the same result again"], topics: [
     { id: "stream", name: "From a stream to a grid", keep: "reshape keeps the order of the numbers, and only changes where the lines break.", then: "You have three gray planes. How do they become one picture in color?" },
     { id: "order", name: "The order of dimensions", keep: "reshape cuts, transpose turns. The right shape doesn’t prove the right data.", then: "What if the parts arrive separately?" },
     { id: "joining", name: "Joining arrays", keep: "concatenate makes a dimension longer. stack adds a new one.", then: "One picture is done. A model wants thousands of them at once." },
-    { id: "batches", name: "Batches", keep: "The first dimension counts the examples. −1 works out the rest.", then: "There is one more thing in the signal. Can you find it?" },
+    { id: "batches", name: "Batches", keep: "The first dimension counts the examples. −1 works out the rest.", then: "The pictures lie in the pile in the order in which they arrived. Is that a problem for a model?" },
+    { id: "random", name: "Random numbers", keep: "Shuffle the examples and their answers with the same order, and write down the seed.", then: "There is one more thing in the signal. Can you find it?" },
     { id: "check", name: "Check yourself", keep: "You turned 5,184 numbers into a picture, and found what was hidden in it.", then: "Everything you did here is also inside a neural network. Do you want to build the pieces?" },
   ] },
   { name: "Practice set", short: "Practice", href: "/numpy/practice", about: "Problems in three levels. The last ones are the parts of a neural network.", goals: ["Solve problems without loops", "Prepare data the way a model needs it", "Build the core of neural networks yourself"], topics: [

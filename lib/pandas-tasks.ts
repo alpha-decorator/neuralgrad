@@ -101,6 +101,19 @@ export const raw: Record<string, Lab> = {
       ["result.loc[result[\"item\"] == item, \"price\"] = price", "result[result[\"item\"] == item][\"price\"] = price", "Nothing changed. result[...] makes a new table, and you changed the price in that one. loc changes the table itself, in one step."],
       ["result.loc[result[\"item\"] == item, \"price\"] = price", "result.loc[result[\"item\"] == item] = price", "Without a column, the whole row was overwritten. Name the column after the comma."],
     ] },
+  pdCosts: { title: "Look up the cost", text: "Write `with_cost(table, menu)`. `menu` has the columns `item` and `cost`. Return the table with the column `cost` added. Keep every row of `table`, even if its item isn’t on the menu.", hint: "table.merge(menu, on=\"item\", how=...) matches the rows by item. Which value of how keeps every row of the first table?",
+    def: "def with_cost(table, menu):", start: "    return table.merge(menu, on=___, how=___)", body: "    return table.merge(menu, on=\"item\", how=\"left\")", cases: [["item,cups|Tea,40|Coffee,30", "item,cost|Coffee,9|Tea,4"], ["item,cups|Tea,40|Juice,5", "item,cost|Tea,4|Coffee,9"], ["item,cups|Tea,10|Tea,20|Tea,30", "item,cost|Tea,4"], ["item,cups|Juice,7", "item,cost|Tea,4"], ["item,cups|Lassi,3|Tea,8|Lassi,6", "item,cost|Tea,4|Lassi,12"], ["item,cups|Coffee,0", "item,cost|Tea,4|Coffee,9.5"], ["item,cups|Water,1|Tea,2|Juice,3|Tea,4", "item,cost|Tea,5|Chai,7"], ["item,cups|Chai,11|Coffee,12|Tea,13|Chai,14", "item,cost|Tea,4|Coffee,9|Chai,7|Lassi,12"]], slips: [
+      ["how=\"left\"", "how=\"inner\"", "Items that aren’t on the menu have disappeared, and their cups with them. how=\"left\" keeps every row of the first table."],
+      ["how=\"left\"", "how=\"right\"", "You kept every row of the menu, so drinks that nobody bought came along. The table on the left is the one to keep."],
+      ["how=\"left\"", "how=\"outer\"", "outer keeps the rows of both, so the drinks that nobody bought are in the table too."],
+      ["table.merge(menu, on=\"item\", how=\"left\")", "menu.merge(table, on=\"item\", how=\"left\")", "The two tables are swapped, so the menu decides which rows stay. Start with table."],
+    ] },
+  pdMonths: { title: "Two months, one table", text: "Write `join(first, second)`. Both tables have the same columns. Return one table with the rows of `first`, and below them those of `second`.", hint: "pd.concat takes a list of tables: pd.concat([first, second], ignore_index=True).",
+    def: "def join(first, second):", start: "    return pd.concat(___)", body: "    return pd.concat([first, second], ignore_index=True)", cases: [["day,cups|1,40|2,36", "day,cups|1,28"], ["day,cups|1,5", "day,cups|2,6"], ["item,cups|Tea,40|Coffee,30", "item,cups|Tea,28|Coffee,31"], ["day,cups|1,7|2,8|3,9", "day,cups|1,7|2,8|3,9"], ["stand,cups|Park,26", "stand,cups|Market,34|Station,40"], ["day,cups|1,0|2,0", "day,cups|3,12.5"], ["a,b|1,2|3,4", "a,b|5,6|7,8"], ["item,cups|Lassi,9", "item,cups|Lassi,9"]], slips: [
+      ["[first, second]", "[second, first]", "The second table came first. The order in the list is the order in the result."],
+      ["ignore_index=True", "axis=1", "axis=1 puts the tables side by side. Without it, they are put below each other."],
+      ["pd.concat([first, second], ignore_index=True)", "first", "That is only the first table."],
+    ] },
 
   /* Summarizing */
   pdHowOften: { title: "How often?", text: "Write `entries(table)`. It returns how many rows each `helper` has, with the names as the row labels, in alphabetical order.", hint: "value_counts() counts each name. .sort_index() then puts the names in alphabetical order.",

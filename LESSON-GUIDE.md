@@ -20,7 +20,7 @@ Rules that the user decided:
 - Math has no levels. Rarely used theory is marked as optional.
 - “Move on” is just enough for the next part. Longer subjects, such as classes for PyTorch, belong to “Deep dive”.
 - Name things by what they are, and use standard terms. Charts are “Basic charts” and “Advanced charts (optional)”, **not** “ML charts” and “DL charts”.
-- An optional lesson says so in its name and in its first sentence, and nothing after it may depend on it.
+- An optional lesson says so in its name and in its first sentence, and nothing after it may depend on it. It comes after the practice set, so that “Next lesson” never leads a beginner into it by default.
 
 ## 2. What exists
 
@@ -30,7 +30,7 @@ Rules that the user decided:
 | Python | Values, Collections, Decisions and loops, Functions, Errors, Files, Practice | A small tea business |
 | NumPy | Arrays, Selecting, Math without loops, Reshaping, Practice | A damaged picture arrives as numbers, and each lesson repairs a part |
 | Pandas | Tables, Selecting, Changing, Summarizing, Practice | Takings fall from 15 June, and a helper is suspected |
-| Matplotlib | First plot, Basic charts, Making it clear, Advanced charts (optional), Practice | Hot tea sells worse every week, and the owner thinks of closing a stand |
+| Matplotlib | First plot, Basic charts, Making it clear, Practice, Advanced charts (optional) | Hot tea sells worse every week, and the owner thinks of closing a stand |
 | Math | Practice only (`app/math/`) | None yet |
 
 Never give a mystery away early: not in the text, not in the outline, and not in a comment that the home page shows. In NumPy it is what the picture shows, and in Pandas the real cause.
@@ -40,7 +40,7 @@ Never give a mystery away early: not in the text, not in the outline, and not in
 1. **Lead** (`lead` of `<Doc>`): two to four sentences that continue the story and say what today’s problem is.
 2. **Goals** (`goals` in the outline): about four, each starting with a verb (“Draw a line from two columns”).
 3. **Topics**, one on screen at a time.
-4. **Check yourself**, the last topic: one or two exercises that combine the lesson.
+4. **Check yourself**, the last topic: one or two exercises that combine the lesson. It has a `keep` and a `then` too, and its `then` leads to the next lesson.
 
 ## 4. The structure of a topic
 

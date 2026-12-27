@@ -93,7 +93,7 @@ const math: Part[] = [
 
 const code: Part[] = [
   { name: "Python", about: "The language everything else is written in.", levels: levels(done(python), [
-    u("Better Python", "Comprehensions", "Unpacking", "Lambda functions"),
+    u("Better Python", "Nested comprehensions", "Unpacking", "Lambda functions"),
     u("Classes and objects", "__init__ and self", "Attributes", "Methods"),
     u("Inheritance", "Parent and child classes", "super()", "Overriding a method"),
     u("Special methods", "__len__ and __getitem__", "__call__", "__repr__"),
@@ -107,10 +107,10 @@ const code: Part[] = [
     u("Broadcasting in depth", "Many dimensions", "Common mistakes"),
     u("Copies and views", "Memory", "Speed"),
     u("Linear algebra", "Matrix product", "Solving", "Eigenvalues"),
-    u("Random numbers", "Seeds", "Distributions", "Simulation"),
+    u("Random numbers in depth", "Distributions", "Sampling", "Simulation"),
   ]) },
   { name: "Pandas", about: "Tables of real data.", levels: levels(done(pandas), [
-    u("Joining", "merge", "concat"),
+    u("Joining in depth", "Several keys", "Repeated keys", "Checking a merge"),
     u("Reshaping", "Pivot", "Melt"),
     u("Messy data", "Types", "Duplicates", "Text"),
     u("Dates", "Parsing", "Resampling", "Rolling windows"),

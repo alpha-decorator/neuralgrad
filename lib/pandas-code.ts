@@ -2,7 +2,7 @@
 import { final, last, py, samples } from "./lab.ts";
 import { tasks } from "./pandas-tasks.ts";
 import type { Snippet } from "./python-code.ts";
-import { clean, sales } from "./stall-data.ts";
+import { clean, menu, sales } from "./stall-data.ts";
 
 const raw = { "sales.csv": sales }, tidy = { "clean.csv": clean };
 export const pd: Record<string, Snippet> = { ...samples({
@@ -155,6 +155,19 @@ print(page)
 print(page["price"].isna().sum())
 `, guess: { q: "Only the rows with tea get a price. How many prices are missing at the end?", answer: "1", why: "The column price didn’t exist, so loc created it. Tea got 15, and the coffee row has a gap." },
     move: { text: "Give the coffee a price of 25. Then print the total revenue of the page: cups times price, added up.", hint: "Use loc with the condition page[\"item\"] == \"Coffee\". Then (page[\"cups\"] * page[\"price\"]).sum()", add: "page.loc[page[\"item\"] == \"Coffee\", \"price\"] = 25\nprint((page[\"cups\"] * page[\"price\"]).sum())", tests: [last("1950.0")] } },
+  pdMerge: { file: "profit.py", files: { ...raw, "menu.csv": menu }, code: py`
+import pandas as pd
+
+sales = pd.read_csv("sales.csv")
+menu = pd.read_csv("menu.csv")
+print(menu)
+
+both = sales.merge(menu, on="item", how="left")
+both["profit"] = both["cups"] * (both["price"] - both["cost"])
+print(both[["item", "cups", "price", "cost", "profit"]].head(3))
+print(len(both))
+`, guess: { q: "sales has 220 rows, and the menu has 4. How many rows will both have?", answer: "220", why: "Each row of the sales finds its one partner on the menu. The table becomes wider, and not longer." },
+    move: { text: "The menu has a drink that nobody bought. Join again with `how=\"right\"`, which keeps every row of the menu, and print the number of rows.", hint: "print(len(sales.merge(menu, on=\"item\", how=\"right\")))", add: "print(len(sales.merge(menu, on=\"item\", how=\"right\")))", tests: [last("221")] } },
 
   /* Summarizing */
   pdCounts: { file: "counts.py", files: tidy, code: py`

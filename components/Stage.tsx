@@ -6,7 +6,7 @@ import { terms as matplotlib } from "@/lib/matplotlib-terms";
 import { terms as numpy } from "@/lib/numpy-terms";
 import { terms as pandas } from "@/lib/pandas-terms";
 import { terms as python } from "@/lib/python-terms";
-import { finish, finished, forget, keep, resume } from "@/lib/place";
+import { finish, finished, forget, keep, resume, solved } from "@/lib/place";
 import { Arrow } from "./Arrow";
 import { Toc } from "./Toc";
 import { Trail } from "./Trail";
@@ -22,7 +22,8 @@ export function Stage({ book, at, lead, children }: { book: Book; at: number; le
   const [done, setDone] = useState<string[]>([]);
   const [back, setBack] = useState(false);
   const [ready, setReady] = useState(false);
-  const settled = useRef(false), y = useRef(0), now = useRef(cur), box = useRef<HTMLElement>(null);
+  const settled = useRef(false), y = useRef(0), now = useRef(cur), box = useRef<HTMLElement>(null), dock = useRef<HTMLDivElement>(null);
+  const [tasks, setTasks] = useState({ right: 0, all: 0 }), [away, setAway] = useState(false);
   const i = steps.indexOf(cur), key = steps.join();
 
   const show = useCallback((id: string, top = 0) => {
@@ -66,6 +67,26 @@ export function Stage({ book, at, lead, children }: { book: Book; at: number; le
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); clearTimeout(hold); acts.forEach((a) => removeEventListener(a, free)); removeEventListener("scroll", moved); removeEventListener("pagehide", save); save(); };
   }, [cur, ready, path]);
 
+  // How many exercises of this topic are solved. Each one names itself with data-task.
+  useEffect(() => {
+    const look = () => { const ids = [...new Set([...document.getElementById(cur)?.querySelectorAll<HTMLElement>("[data-task]") ?? []].map((e) => e.dataset.task!))]; setTasks({ right: ids.filter(solved).length, all: ids.length }); };
+    look(); addEventListener("solved", look);
+    return () => removeEventListener("solved", look);
+  }, [cur]);
+
+  // The dock steps aside while the learner works in a panel that reaches below it. The panel counts until they press or focus something else,
+  // because a button that disappears, such as Run, takes the focus with it.
+  useEffect(() => {
+    let frame = 0, panel: Element | null = null;
+    const look = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
+      const r = panel?.getBoundingClientRect(), edge = innerHeight - (dock.current?.offsetHeight ?? 0) - 24;
+      setAway(!!r && r.top < edge && r.bottom > edge);
+    }); };
+    const grows = new ResizeObserver(look), use = (e: Event) => { panel = e.target instanceof Element ? e.target.closest(".doc .panel") : null; grows.disconnect(); if (panel) grows.observe(panel); look(); }, uses = ["focusin", "pointerdown"], moves = ["scroll", "resize"];
+    uses.forEach((e) => addEventListener(e, use, { passive: true })); moves.forEach((e) => addEventListener(e, look, { passive: true }));
+    return () => { cancelAnimationFrame(frame); grows.disconnect(); uses.forEach((e) => removeEventListener(e, use)); moves.forEach((e) => removeEventListener(e, look)); };
+  }, []);
+
   // A finished lesson counts every topic the learner continued from.
   useEffect(() => { if (cur === END) { finish(path, END); setDone(finished(path)); } }, [cur, path]);
   const onward = () => { finish(path, cur); setDone(finished(path)); go(i + 1); };
@@ -87,11 +108,12 @@ export function Stage({ book, at, lead, children }: { book: Book; at: number; le
           </section>}
         </article>
       </div>
-      <div className="dock" role="group" aria-label="Lesson progress">
+      <div ref={dock} className={away ? "dock away" : "dock"} role="group" aria-label="Lesson progress">
         <button className="dock-back" disabled={!i} onClick={() => go(i - 1)} aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden><path d="M10 3 5 8l5 5" /></svg></button>
         <Trail names={names} at={i} done={steps.map((s) => done.includes(s))} go={go} />
+        {tasks.all > 0 && <span className="dock-count" role="status"><b>{tasks.right} of {tasks.all}</b> <span>solved</span></span>}
         {cur === END ? <Link className="btn" href={next ? next.href : home}>{next ? "Next lesson" : "Curriculum"}<Arrow /></Link>
-          : <button className="btn" onClick={onward}>{i === steps.length - 2 ? "Finish" : "Continue"}<Arrow /></button>}
+          : <button className={tasks.right < tasks.all ? "btn quiet" : "btn"} onClick={onward}>{i === steps.length - 2 ? "Finish" : "Continue"}<Arrow /></button>}
       </div>
     </Now.Provider>
   );

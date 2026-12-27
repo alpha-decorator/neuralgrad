@@ -37,7 +37,7 @@ There is no linter or unit test suite. `check-code` tests the lesson code, and i
 
 1. *Stepped lessons* (`app/basics/*`, Section 1). The page is a server component: `<Doc at={n}>` holding one `<Topic of={n} id="...">` per step.
    - `lib/course.ts` is the source of truth. It holds the sections, lessons and topics, and feeds the home page, footer, contents list, step headings, takeaways (`keep`) and leading questions (`then`). Each `<Topic id>` must match an id there. To add a step, edit both files.
-   - `components/Stage.tsx` shows one topic at a time, keeps it in the address (`#topic`), restores the reader’s place, and draws the dock and finish screen. `Trail` is the progress curve.
+   - `components/Stage.tsx` shows one topic at a time, keeps it in the address (`#topic`), restores the reader’s place, and draws the dock and finish screen. `Trail` is the progress curve. The dock counts the exercises of the open topic (elements with `data-task`), keeps its button quiet until they are solved, and steps aside while the learner works in a panel that reaches below it.
    - Interactives are client components: `Land`, `FitLine`, `Cases`, `Groups` and `Vote` use data from `lib/play.ts`; `Algos` compares the small models in `lib/algos.ts`; `Ask` is one question, `Sorter` a set of quick ones.
    - History appears only in the first lesson, as a story: `components/Story.tsx` with chapters from `lib/history.ts`. `Develop` forms each picture out of dots; chapters without a free photo use a dot drawing. Use only freely licensed photos (saved in `public/history/`, cropped 4:5) and always keep the credit, source link and licence.
 2. *Long scrolling pages* (`app/linear-regression`, `app/start/*`), parked for Section 3 and not linked. They are full-width `.scene` sections (plain, `.tint` or `.dark`), each holding one client component.
@@ -89,6 +89,7 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 - Colors are variables at the top of the file, one block per theme. Use them instead of fixed values. Dark is the default; light is the visitor’s choice, stored in localStorage and applied by an inline script in `app/layout.tsx` before the first paint.
 - `.dark` applies the dark block to one part of a page in either theme (only the parked `.scene.dark` sections use it).
 - Canvases read colors with `colors()` from `lib/theme.ts` and must redraw on the `themechange` event.
+- Below 1000px, `components/Menu.tsx` replaces the links of the header with one “Contents” button: the lessons of the book, the topics of the open lesson, and the way back to the curriculum.
 - `flip()` in the same file runs the theme change: a View Transition with a canvas of dust on top. It switches at once where that is unsupported or motion is reduced.
 - `Nav` takes section links (`#draw`) or page links, and picks its tone from the `.scene` behind it, so sections of the home page and the long pages need the `scene` class. Stepped lessons do not.
 

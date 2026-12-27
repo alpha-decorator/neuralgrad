@@ -136,7 +136,7 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
   </>;
 
   return (
-    <figure ref={frame} className={`panel code${task ? " task" : ""}${task && !asked && !shownEg && !(task.goal && aim) ? " slim" : ""}`}><div className="code-in">
+    <figure ref={frame} data-task={task && id} className={`panel code${task ? " task" : ""}${task && !asked && !shownEg && !(task.goal && aim) ? " slim" : ""}`}><div className="code-in">
       {task && <div className="code-brief">
         <figcaption><strong>{task.title}</strong><span className={`code-level ${(task.level ?? "Easy").replace(" ", "-").toLowerCase()}`}>{task.level ?? "Easy"}</span>{done && <em>Solved</em>}</figcaption>
         <Fold name="Question" on={asked} flip={() => setAsked(!asked)}><p><Say>{task.text}</Say></p></Fold>

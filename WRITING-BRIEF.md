@@ -107,13 +107,15 @@ Situation → idea → the learner tries it → what it showed → the proper na
 - If math is involved (F1, ROC, softmax, a loss), show the formula, say what each symbol means, and work it out once with small numbers.
 - The learner should get the code **and** the math to the fullest. Each has its own place, and each points to the other.
 
+*Asked:* show where an idea helps in AI, machine learning or deep learning, so that the learner sees why it is worth the effort. Not too much: only where the link is important and real, in one to three sentences, with a concrete example (what a model does with it, or what goes wrong without it). Usually this is a `Note` “In machine learning”. Explain any new ML word in the same sentence, and leave it out where the link is forced.
+
 ### 1.6 Interaction
 
 - *Asked:* few interactives, only relevant ones. Use one when it shows something that text can’t, usually one per topic at most.
 - Each has a task in words, a goal that can be reached, live numbers, and one sentence about what it showed.
 - Learners drag, slide, type or write code. *Asked:* they shouldn’t only click on an option.
 - Show the special cases too: what if the data is skewed, has two peaks, or can’t be separated? A line through clean points isn’t enough. *Asked on the first day.*
-- *Asked:* a diagram wherever a concept is hard to grasp without seeing it, and only there. First search thoroughly for the kind of diagram that explains this concept best, then draw it. `LESSON-GUIDE.md`, part 4, has the steps.
+- *Asked:* a diagram wherever a concept is hard to grasp without seeing it, and only there. Decide it yourself whenever a concept will be hard for a beginner. First search thoroughly for the kind of diagram that explains this concept best, then draw it, or take the best one from the internet if its license is free. `LESSON-GUIDE.md`, part 4, has the steps.
 
 ### 1.7 Exercises
 
@@ -339,10 +341,15 @@ Then add the brief here in this form, and copy the headings:
 2. **Plan** the story, the outline with `keep` and `then`, the interactives and the exercises. Read the `then` questions alone.
 3. **Write** the text, then the exercises, then build the interactives.
 4. **Check** as in `LESSON-GUIDE.md`, part 9: every number, every interactive, phone, tablet and laptop, both themes.
-5. **Review.** One reviewer who hasn’t written it reads everything as a beginner, recalculates every number, and reports. The writer applies the changes and checks again.
+5. **Review.** A second agent who hasn’t written it reads everything as a beginner, recalculates every number, looks at every page, and improves what it finds.
 6. **Report** to the owner in plain words. Commit, push and publish only after a clear yes.
 
-*Asked:* keep the token use low. The first math parts used two or three agents. Since Calculus, one session does everything itself and uses **one reviewer at the end**. Keep it that way unless the owner asks for more.
+*Asked, since Descriptive statistics:* **two agents, one after the other**, for every new section.
+
+1. **The writer** researches the subject, curates and structures it, reads the rules in `WRITING-BRIEF.md`, `LESSON-GUIDE.md` and `CLAUDE.md`, and then writes everything: text, exercises, interactives and diagrams, in the look of the site.
+2. **The reviewer** starts when the writer has finished, and hasn’t written any of it. It looks for what is wrong, missing or too much: facts and numbers, the structure, the words, the interactives, diagrams that are missing or not needed, and the UI on phone and laptop in both themes. It **fixes** what it finds, checks again and reports.
+
+The session that starts them gives each a clear task, checks the result itself and reports to the owner. No more agents than these two, to keep the token use low.
 
 **Checklist of the writer, before the review**
 
@@ -364,6 +371,9 @@ New requests go to the top, with the date and the section. Then change the rule 
 
 | Date | Where | Request |
 |---|---|---|
+| 28 Dec 2026 | All | Show where an idea helps in AI, ML and DL, whenever it is important, but not too much, so that learners stay engaged |
+| 28 Dec 2026 | All, from Descriptive statistics on | Two agents for each new section: the first researches and writes, the second investigates and improves |
+| 28 Dec 2026 | All | Whenever a concept will be hard for a beginner, add the best diagram: from the internet or our own. Not everywhere |
 | 28 Dec 2026 | All, from the next section on | A diagram in a question of “Check yourself” or at the end of a section, only when the question itself demands one |
 | 28 Dec 2026 | All | Diagrams where a concept is hard to grasp, not everywhere. Search first for the kind that explains it best |
 | 28 Dec 2026 | All | Keep this file: the tone and the requests for each section and subject, so that later sessions find the tone. Deep learning may need other rules |

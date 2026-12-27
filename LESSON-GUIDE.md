@@ -75,16 +75,18 @@ If a topic uses a score or a method (correlation, precision, ROC, cross-entropy,
 
 ### A diagram where the idea is hard to grasp
 
-The user asked for this: add a diagram whenever a concept needs one, and only then. Many topics need none.
+The user asked for this: add a diagram whenever a concept needs one, and only then. Many topics need none. Decide this yourself while writing: if you find that a concept will be hard for a beginner, add the best diagram possible, without waiting to be asked.
 
 **When it is needed.** The learner has to see something that words, a formula or a program can’t show well: a shape, a movement, steps that depend on each other, parts inside a whole, or how data flows. Test: read the text without the diagram. If a beginner would have to draw the idea on paper to follow it, add the diagram. If the text, a table or the topic’s interactive already makes it clear, leave it out. Never add one as decoration.
 
-**Search first, then draw.** The best kind of diagram differs from concept to concept, so don’t take the first one that comes to mind.
+**Search first, then draw or take one.** The best kind of diagram differs from concept to concept, so don’t take the first one that comes to mind.
 
 1. Write down in one sentence what the learner should understand from the diagram.
 2. Search the internet thoroughly for how this concept is usually explained: textbooks, university courses, documentation, well-known visual explainers. Compare several kinds of diagram, not several versions of one.
 3. Choose the kind that shows that one sentence most directly to a beginner. If the concept has a standard diagram, prefer it, because learners will meet it again elsewhere.
-4. Draw it ourselves, with the story and the numbers of the lesson. Never copy an image from the internet.
+4. Then choose what teaches better:
+   - **Our own drawing**, with the story and the numbers of the lesson. This is the usual choice, because it fits the text, both themes and a phone.
+   - **A diagram from the internet**, if it explains the concept better than we could draw it, such as a detailed or well-known figure. Use only one with a free license (public domain, CC0, CC BY, CC BY-SA) and check the license on the page of the source. Save the file in `public/`, don’t link to it on another site, and show the credit, the source link and the license below it, as for the photos in `lib/history.ts`. If the license is missing or not free, draw the idea ourselves.
 
 Starting points for the search, not a fixed list:
 
@@ -122,7 +124,7 @@ The user asked for this, for all sections written from now on: a question in “
 
 - **Only when the question itself demands one**: the learner has to read something from the picture (a graph, an angle, a network, a region), or the situation can’t be described clearly in one or two sentences. If the question is clear in words, leave it out.
 - **It explains the question, never the answer.** Show what is given and mark what is asked with a question mark. Don’t draw or label the result, and don’t give it away in the caption or in the description for screen readers. The description must still hold everything that is needed to solve the question.
-- The rules of part 4 hold here too: search for the best kind, draw it ourselves, use the numbers of the question, and check it in both themes and at 390 pixels.
+- The rules of part 4 hold here too: search for the best kind, draw it or take a free one, use the numbers of the question, and check it in both themes and at 390 pixels.
 - Exercises have no place for a diagram yet. The first one that needs it adds an optional field. `Solve` runs in the browser and the diagrams are drawn on the server, so pass the finished picture to it, and don’t import the tools of `components/diagrams/draw.tsx` there.
 
 ## 6. Writing style

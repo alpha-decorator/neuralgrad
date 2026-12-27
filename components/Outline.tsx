@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { written, type Part, type Track, type Unit } from "@/lib/foundations";
+import { type Part, type Track, type Unit } from "@/lib/foundations";
 import { Arrow } from "./Arrow";
+import { Grain } from "./Grain";
 import { Pick } from "./Pick";
 
 type Done = Record<string, string[]>;
@@ -17,10 +18,9 @@ function List({ of, done }: { of: Unit[]; done: Done }) {
   })}</ul>;
 }
 
-/** What a section teaches: its tracks, the parts of each, and the lessons inside. It opens where there is something to learn. */
+/** What a section teaches: its tracks, the parts of each, and the lessons inside. It starts at the first track with every part closed, and the learner opens what they want. */
 export function Outline({ tracks, done }: { tracks: Track[]; done: Done }) {
-  const ready = tracks.map((t) => written([t]).length), first = ready.indexOf(Math.max(...ready));
-  const [at, setAt] = useState(first), [open, setOpen] = useState<string | null>(tracks[first].parts.find((p) => written([{ ...tracks[first], parts: [p] }]).length)?.name ?? null);
+  const [at, setAt] = useState(0), [open, setOpen] = useState<string | null>(null);
   const count = (p: Part) => p.levels ? `${p.levels.length} levels` : `${p.lessons!.length} lessons`;
   return (
     <div className="outline">
@@ -33,15 +33,14 @@ export function Outline({ tracks, done }: { tracks: Track[]; done: Done }) {
         return (
           <li key={p.name}>
             <button className="part" aria-expanded={on} aria-controls={id} onClick={() => setOpen(on ? null : p.name)}>
-              <span className="part-at">{i + 1}</span>
+              <Grain of={p.name} on={on} />
               <span className="lesson-name"><strong>{p.name}</strong><span>{p.about}</span></span>
               <span className="lesson-go">{count(p)}</span>
               <svg viewBox="0 0 16 16" aria-hidden><path d="M4 6.5l4 4 4-4" /></svg>
             </button>
             <div id={id} hidden={!on} className="part-in swap-in">
               {p.lessons && <List of={p.lessons} done={done} />}
-              {p.optional && <><h4>Optional <span>Rarely used in ML</span></h4><List of={p.optional} done={done} /></>}
-              {p.levels && <div className="levels">{p.levels.map((l) => (
+              {p.levels && <div className={p.levels.length === 2 ? "levels halves" : "levels"}>{p.levels.map((l) => (
                 <div key={l.name}><h4>{l.name} <span>{l.about}</span></h4>{l.lessons.length ? <List of={l.lessons} done={done} /> : <p>Coming later</p>}</div>
               ))}</div>}
               <p className="part-end">Every lesson ends with easy exercises. {p.levels ? "Each level" : "This part"} ends with a practice set: moderate, hard and really hard.</p>

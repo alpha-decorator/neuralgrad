@@ -1,7 +1,7 @@
 /** The problems of the math practice sets. Text between $ signs is a formula.
     `by` works out the same numbers in Python, so that `npm run check-code` can prove every answer and every typical mistake. */
 export type Slip = { got: number[]; by: string; teach: string };
-export type Problem = { id: string; title: string; ask: string; fields: { label?: string; answer: number }[]; by: string; slips: Slip[]; hint: string; steps: string[] };
+export type Problem = { id: string; title: string; level?: string; ask: string; fields: { label?: string; answer: number }[]; by: string; slips: Slip[]; hint: string; steps: string[] };
 
 const s = (got: number[], by: string, teach: string): Slip => ({ got, by, teach });
 

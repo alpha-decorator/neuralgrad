@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Code } from "@/components/Code";
 import { Doc, Topic } from "@/components/Doc";
+import { Eq } from "@/components/Eq";
 import { Note } from "@/components/Note";
 import { Shown } from "@/components/Shown";
 import { plt } from "@/lib/matplotlib-code";
@@ -24,6 +25,10 @@ export default function Page() {
         <h3>The cloud as one number</h3>
         <p>The <strong>correlation</strong> measures the same thing. It is close to 1 for a narrow cloud that rises, close to −1 for one that falls, and near 0 without a direction. After Anscombe, you know that you should look at the dots as well.</p>
         <Shown {...shown.corr} />
+        <h3>The formula of the correlation</h3>
+        <Eq of={"r = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum (x_i - \\bar{x})^2 \\cdot \\sum (y_i - \\bar{y})^2}}"} where={[["$x_i, y_i$", "The two values of one row, such as the heat and the cups of one day."], ["$\\bar{x}, \\bar{y}$", "The means of the two columns."]]} />
+        <p>Look at the top first. If a day is above the mean in both, or below it in both, the product is positive. If it is above in one and below in the other, the product is negative. The sum shows which kind wins. The part below the line only brings the result into the range from −1 to 1.</p>
+        <p>An example with x = 1, 2, 3 and y = 1, 3, 2. Both means are 2. The products are (−1)·(−1) = 1, 0·1 = 0 and 1·0 = 0, so the top is 1. The squares add up to 2 for x and 2 for y, so the bottom is √(2·2) = 2. The correlation is 1/2 = 0.5.</p>
         <Note is="In machine learning">
           <p>If you see a direction in the cloud, a model can use it to predict. A line through these dots is exactly what linear regression looks for: tell it tomorrow’s temperature, and it estimates the cups.</p>
         </Note>
@@ -71,6 +76,10 @@ export default function Page() {
           <div><dt>The whiskers</dt><dd>The lines reach to the lowest and highest usual values.</dd></div>
           <div><dt>Single dots</dt><dd>Outliers: values unusually far from the box.</dd></div>
         </dl>
+        <h3>Where the whiskers end</h3>
+        <Eq of={["\\text{IQR} = Q_3 - Q_1", "\\text{lowest usual value} = Q_1 - 1.5 \\cdot \\text{IQR}", "\\text{highest usual value} = Q_3 + 1.5 \\cdot \\text{IQR}"]} where={[["$Q_1$", "The first quartile, the lower edge of the box. A quarter of the values lie below it."], ["$Q_3$", "The third quartile, the upper edge. A quarter of the values lie above it."], ["$\\text{IQR}$", "The height of the box."]]} />
+        <p>If the box goes from 40 to 60, its height is 20, and 1.5 times this is 30. So everything from 10 to 90 is usual, and a day with 95 cups becomes a single dot. The 1.5 is a custom, and not a law of nature. An outlier is a value to look at, not a value to delete.</p>
+        <h3>What the boxes say</h3>
         <p>The Station sells the most tea, and the Park the least. The boxes don’t overlap, so the stand says a lot about the number of cups. For a model, it is a useful feature. With coffee, the order is another one: there, the Market is ahead.</p>
         <Note is="Good practice">
           <p>A box hides the shape inside it. The waiting times from the last topic, with their two groups, would look like one ordinary box. With few values, draw the points themselves. For the shape, use a histogram.</p>

@@ -2,7 +2,7 @@
 
 How the lessons of NeuralGrad are structured, written and formatted. Read this before writing or changing a lesson, so that new ones match the finished ones. `CLAUDE.md` explains how the code works, and `README.md` holds the vision and the curriculum.
 
-Best models to copy from: `app/matplotlib/basic/page.tsx` (code lesson), `app/matplotlib/practice/page.tsx` (practice set), `app/basics/*` (lesson without code).
+Best models to copy from: `app/matplotlib/basic/page.tsx` (code lesson), `app/matplotlib/practice/page.tsx` (practice set), `app/basics/*` (lesson without code), `app/math/functions/page.tsx` (math lesson).
 
 ## 1. How the content is divided
 
@@ -11,13 +11,14 @@ Best models to copy from: `app/matplotlib/basic/page.tsx` (code lesson), `app/ma
 | Section | A large step of the course | Section 1 Basics, Section 2 Pre-ML foundations, Section 3 machine learning |
 | Track | Only in Section 2: Math and Code are kept apart | Code |
 | Module | One subject, with its own story | Matplotlib |
-| Level | Only for Code: Move on, Deep dive, Expert | Move on |
+| Level | Code: Move on, Deep dive, Expert. Math: Move on, Deep dive | Move on |
 | Lesson | One page, about 4 to 9 topics | Basic charts |
 | Topic | One screen with one idea | Histograms |
 
 Rules that the user decided:
 
-- Math has no levels. Rarely used theory is marked as optional.
+- Math has two levels, by how much machine learning needs a topic, **not** by how hard it is. Ask: would a later ML lesson stop making sense without it? If yes, it is “Move on”. If no, it is “Deep dive”: very mathematical, or rarely used. Nothing in “Move on” may depend on “Deep dive”. Basic math has no levels; it is a refresher.
+- Sections 3 and 4 use the same two levels. Only code tools also have “Expert”.
 - “Move on” is just enough for the next part. Longer subjects, such as classes for PyTorch, belong to “Deep dive”.
 - Name things by what they are, and use standard terms. Charts are “Basic charts” and “Advanced charts (optional)”, **not** “ML charts” and “DL charts”.
 - An optional lesson says so in its name and in its first sentence, and nothing after it may depend on it. It comes after the practice set, so that “Next lesson” never leads a beginner into it by default.
@@ -31,7 +32,9 @@ Rules that the user decided:
 | NumPy | Arrays, Selecting, Math without loops, Reshaping, Practice | A damaged picture arrives as numbers, and each lesson repairs a part |
 | Pandas | Tables, Selecting, Changing, Summarizing, Practice | Takings fall from 15 June, and a helper is suspected |
 | Matplotlib | First plot, Basic charts, Making it clear, Practice, Advanced charts (optional) | Hot tea sells worse every week, and the owner thinks of closing a stand |
-| Math | Practice only (`app/math/`) | None yet |
+| Basic math | Functions, Sets and sums, Coordinates, Counting, Derivatives, Integrals, Vectors, Matrices, Practice (`app/math/`) | The tea business plans a fourth stand, and each lesson solves one part of the plan |
+| Linear algebra | Move on: Systems, Spaces, Movements, Products, Orthogonality, Eigenvectors, SVD, Practice. Deep dive: Null space, Gram-Schmidt, Similarity, Practice (`app/linear-algebra/`) | Move on: the fourth stand gets a character of its own. Deep dive: an old map and a notebook from the storeroom |
+| Calculus | Move on: Many inputs, Gradient, Chain rule, Critical points, Gradient descent, Practice. Deep dive: Jacobian and Hessian, Divergence and curl, Practice (`app/calculus/`) | Move on: a tea machine with two dials, a repaired heater, an old hotel machine, and a walk in the fog. Deep dive: a test machine with two meters, and tea leaves in a pot |
 
 Never give a mystery away early: not in the text, not in the outline, and not in a comment that the home page shows. In NumPy it is what the picture shows, and in Pandas the real cause.
 
@@ -40,7 +43,7 @@ Never give a mystery away early: not in the text, not in the outline, and not in
 1. **Lead** (`lead` of `<Doc>`): two to four sentences that continue the story and say what today’s problem is.
 2. **Goals** (`goals` in the outline): about four, each starting with a verb (“Draw a line from two columns”).
 3. **Topics**, one on screen at a time.
-4. **Check yourself**, the last topic: one or two exercises that combine the lesson. It has a `keep` and a `then` too, and its `then` leads to the next lesson.
+4. **Check yourself**, the last topic: exercises that combine the lesson. In a math lesson there are 9 (the user asked for 8 to 10), from easy to hard, which cover every topic of the lesson and mix them. In a code lesson, one or two are enough. It has a `keep` and a `then` too, and its `then` leads to the next lesson.
 
 ## 4. The structure of a topic
 
@@ -54,8 +57,21 @@ Always in this order. Leave out what isn’t needed, but don’t change the orde
 4. **A short example with its output** (`<Shown {...shown.x} />`) for a detail.
 5. **Remarks** (`<Note>`): at most two in a topic.
 6. **Exercise** (`h3` “Exercise”, then `<Code />` with a `task`).
-7. **Key terms**: added automatically from the terms file.
-8. **Remember** (`keep`) and **Up next** (`then`): from the outline. `then` is a question that the next topic answers.
+7. **Functions and parameters**: added automatically from `lib/<book>-args.ts`. See below.
+8. **Key terms**: added automatically from the terms file.
+9. **Remember** (`keep`) and **Up next** (`then`): from the outline. `then` is a question that the next topic answers.
+
+### Every function and every parameter is explained
+
+An overview isn’t enough. The first topic that uses a function lists it with **every keyword that the lessons use**, and the others that people often need. For each one, say what it means, which values it takes, and what happens without it. This holds for later libraries too: the lesson on random forests explains `n_estimators`, `max_depth`, `max_features` and the others.
+
+- One or two short sentences for each. Parameters that hardly anybody uses stay out.
+- Write the call with its real defaults, as in `ax.bar(x, height, width=0.8)`. `check-code` compares them with the library, and fails if a program uses a function or a keyword that no topic has explained so far.
+- Code stands between \` signs. Calls that share their parameters go into one entry, with “ · ” in between.
+
+### Every score and method shows its math
+
+If a topic uses a score or a method (correlation, precision, ROC, cross-entropy, softmax), show the basic formula with `<Eq of="…" where={[…]} />`, say what each symbol means, and work it out once with numbers small enough to follow by hand. Derivations belong in the math lessons.
 
 A practice set is a lesson of its own with three topics: Moderate, Hard, Really hard. Each has 8 problems in `<Problems of={…} />`. Well-known interview problems are fine, in our own words.
 
@@ -94,6 +110,7 @@ A practice set is a lesson of its own with three topics: Moderate, Hard, Really 
 | `<Note is="Good practice">` | A habit of professionals |
 | `<Note is="In machine learning">` | Where this is used later |
 | `<Shown />` | A few lines of code with their output |
+| `<Eq />` | A formula and its symbols. `where` may hold formulas between $ signs |
 
 These three kinds of remarks are the only ones. Keep a topic as a flat list of elements, because the layout with headings on the left comes from the CSS. Never put a frame inside a frame. The rules for colors, borders, tabs and motion are in `CLAUDE.md` under “Design conventions”.
 
@@ -125,6 +142,7 @@ With `<book>` as `pandas` or `matplotlib`, the newest pattern:
 | `lib/<book>-wants.ts` | Made by `npm run wants`. Never edit it |
 | `lib/<book>-shown.ts` | Short examples with their output |
 | `lib/<book>-terms.ts` | Key terms. The key is `lesson/topic`, as in `basic/scatter` |
+| `lib/<book>-args.ts` | Functions and their parameters, with the same keys |
 | `app/<book>/<lesson>/page.tsx` | The text |
 | `lib/course.ts`, `lib/foundations.ts` | `books` and the outline of Section 2, for a new module |
 
@@ -138,7 +156,7 @@ The id of a sample or exercise is also the key of the learner’s saved code, so
 2. Write the outline. Read only the `then` questions in order: they should tell the story by themselves.
 3. Write the samples and exercises, then run `npm run wants -- <book> --show` and read the results. Look at every goal picture in `public/charts/`.
 4. Write the page, with numbers from the real output.
-5. Add the key terms.
+5. Add the functions with their parameters, and the key terms.
 6. Check:
    - `npm run typecheck` and `npm run build` (after removing a page, build first),
    - `npm run check-code -- <book>`, for Matplotlib in four parts (`-- matplotlib 1/4` and so on),

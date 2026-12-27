@@ -1,13 +1,19 @@
 // Runs every code sample of the lessons in the same Python that learners use.
 import { readFileSync } from "node:fs";
 import { loadPyodide, version } from "pyodide";
+import { exercises as algebraExercises } from "../lib/algebra-exercises.ts";
+import { problems as algebraProblems } from "../lib/algebra-problems.ts";
+import { exercises as calculusExercises } from "../lib/calculus-exercises.ts";
+import { problems as calculusProblems } from "../lib/calculus-problems.ts";
+import { exercises } from "../lib/math-exercises.ts";
 import { problems } from "../lib/math-problems.ts";
 import { AIM_COLUMNS, AIM_ROWS, aims } from "../lib/numpy-aims.ts";
 import { code as python } from "../lib/python-code.ts";
 import { examples, hide } from "../lib/show-examples.ts";
+import { checkArgs } from "./check-args.mjs";
 
-// `npm run check-code -- numpy` checks one book, and `-- numpy 1/3` the first third of it, so that several can run at the same time.
-const names = ["python", "numpy", "pandas", "matplotlib"], some = names.filter((x) => process.argv.includes(x)), books = some.length ? some : names;
+// `npm run check-code -- math` checks only the math problems, `-- numpy` one book, and `-- numpy 1/3` the first third of it, so that several can run at the same time.
+const names = ["python", "numpy", "pandas", "matplotlib"], some = names.filter((x) => process.argv.includes(x)), books = some.length || process.argv.includes("math") ? some : names;
 const exported = { python: "code", numpy: "np", pandas: "pd", matplotlib: "plt" }, code = {}, inText = {};
 for (const b of books) {
   Object.assign(code, (await import(`../lib/${b}-code.ts`))[exported[b]]);
@@ -71,7 +77,10 @@ for (const a of Object.values(aims).flat()) {
 }
 const work = (by) => JSON.parse(py.runPython(`import json, math\njson.dumps([float(v) for v in ${by}])`)), alike = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 0.006);
 let sums = 0;
-for (const p of Object.values(problems).flat()) {
+const seen = new Set();
+for (const p of [...Object.values(problems), ...Object.values(exercises), ...Object.values(algebraProblems), ...Object.values(algebraExercises), ...Object.values(calculusProblems), ...Object.values(calculusExercises)].flat()) {
+  if (seen.has(p.id)) no(p.id, "is the id of two problems");
+  seen.add(p.id);
   const right = p.fields.map((x) => x.answer), all = [right];
   if (!alike(work(p.by), right)) no(p.id, `the answer is ${work(p.by)}, not ${right}`);
   for (const m of p.slips) {
@@ -81,5 +90,8 @@ for (const p of Object.values(problems).flat()) {
   }
   sums++;
 }
-console.log(bad ? `${bad} problems` : `${books} ${part}/${of}: all ${mine.length} samples, ${changes} changes, ${shown} examples and ${sums} math problems are right, and all ${slips} mistakes get their own explanation.`);
+const told = { calls: 0, params: 0 };
+if (part === 1) for (const b of books) { const t = await checkArgs(py, b, no); told.calls += t.calls; told.params += t.params; }
+if (told.calls) console.log(`${told.calls} functions and ${told.params} parameters are explained.`);
+console.log(bad ? `${bad} problems` : `${books.join() || "math"} ${part}/${of}: all ${mine.length} samples, ${changes} changes, ${shown} examples and ${sums} math problems are right, and all ${slips} mistakes get their own explanation.`);
 process.exit(bad ? 1 : 0);

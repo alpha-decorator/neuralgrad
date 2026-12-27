@@ -1,4 +1,6 @@
 export type Lesson = { name: string; short: string; about: string; href: string; /** What the learner can do after the lesson. */ goals?: string[]; topics: { id: string; name: string; /** What to remember from it. */ keep?: string; /** The question that leads to the next topic. */ then?: string }[] };
+import { algebra, algebraDeep } from "./algebra";
+import { calculus, calculusDeep } from "./calculus";
 import { foundations, type Track } from "./foundations";
 import { math } from "./math";
 import { matplotlib } from "./matplotlib";
@@ -38,7 +40,7 @@ export const basics: Lesson[] = [
 ];
 
 /** A book is a run of lessons that lead into each other, and the place to return to after the last one. */
-export const books = { basics: { lessons: basics, home: "/#curriculum" }, python: { lessons: python, home: "/#foundations" }, numpy: { lessons: numpy, home: "/#foundations" }, pandas: { lessons: pandas, home: "/#foundations" }, matplotlib: { lessons: matplotlib, home: "/#foundations" }, math: { lessons: math, home: "/#foundations" } };
+export const books = { basics: { lessons: basics, home: "/#curriculum" }, python: { lessons: python, home: "/#foundations" }, numpy: { lessons: numpy, home: "/#foundations" }, pandas: { lessons: pandas, home: "/#foundations" }, matplotlib: { lessons: matplotlib, home: "/#foundations" }, math: { lessons: math, home: "/#foundations" }, algebra: { lessons: algebra, home: "/#foundations" }, algebraDeep: { lessons: algebraDeep, home: "/#foundations" }, calculus: { lessons: calculus, home: "/#foundations" }, calculusDeep: { lessons: calculusDeep, home: "/#foundations" } };
 export type Book = keyof typeof books;
 
 export const sections: Section[] = [

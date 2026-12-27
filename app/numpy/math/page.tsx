@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Code } from "@/components/Code";
 import { Doc, Topic } from "@/components/Doc";
+import { Eq } from "@/components/Eq";
 import { Note } from "@/components/Note";
 import { Shown } from "@/components/Shown";
 import { np } from "@/lib/numpy-code";
@@ -36,6 +37,9 @@ export default function Page() {
           <div><dt><code>std()</code></dt><dd>The standard deviation: how far values typically lie from the mean.</dd></div>
           <div><dt><code>argmax()</code>, <code>argmin()</code></dt><dd>The position of the largest or smallest value.</dd></div>
         </dl>
+        <h3>The formulas</h3>
+        <Eq of={["\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i", "\\sigma = \\sqrt{\\frac{1}{n} \\sum_{i=1}^{n} (x_i - \\bar{x})^2}"]} where={[["$x_i$", "One value. The small i counts through them."], ["$n$", "How many values there are."], ["$\\Sigma$", "“Add up for every i.”"], ["$\\bar{x}$", "The mean."], ["$\\sigma$", "The standard deviation."]]} />
+        <p>Take the values 2, 4 and 6. Their mean is 4. The distances from it are −2, 0 and 2, and their squares are 4, 0 and 4. The average of the squares is 2.67, and its square root is 1.63. The squares have two effects: a minus sign can’t cancel a plus, and large distances count more.</p>
         <h3>Gaps in decimal data</h3>
         <p>In decimal data, a gap is usually marked with <code>nan</code>, “not a number”. It spreads: a sum with one nan in it is nan. The functions that start with <code>nan</code> leave the gaps out:</p>
         <Shown {...shown.gap} />

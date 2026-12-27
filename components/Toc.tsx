@@ -16,7 +16,14 @@ export function Toc({ book, at, cur, done, go }: { book: Book; at: number; cur: 
     look(); addEventListener("scroll", look, { passive: true });
     return () => removeEventListener("scroll", look);
   }, [cur]);
-  const jump = (i: number) => document.querySelectorAll(`#${CSS.escape(cur)} > h3`)[i]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  // The header must not take this movement for the reader’s own scrolling, so it is marked until it ends or the reader takes over.
+  const jump = (i: number) => {
+    const root = document.documentElement, ends = ["scrollend", "wheel", "touchstart", "keydown"];
+    const end = () => { clearTimeout(timer); delete root.dataset.jump; ends.forEach((e) => removeEventListener(e, end)); };
+    const timer = window.setTimeout(end, 2000);
+    root.dataset.jump = ""; ends.forEach((e) => addEventListener(e, end, { passive: true }));
+    document.querySelectorAll(`#${CSS.escape(cur)} > h3`)[i]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
   const flip = () => { setShut(!shut); try { localStorage.setItem(KEY, shut ? "0" : "1"); } catch {} };
   const pick = (id: string) => (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(id); };
   return (

@@ -18,6 +18,7 @@ export function Nav({ links, here: page, action, menu }: Props) {
   const [here, setHere] = useState(page);
   const [dark, setDark] = useState(false);
   const [away, setAway] = useState(false);
+  const [snap, setSnap] = useState(false);
   const [glass, setGlass] = useState(false);
   const key = links.map((l) => l.href).join();
   useEffect(() => {
@@ -25,13 +26,21 @@ export function Nav({ links, here: page, action, menu }: Props) {
     key.split(",").forEach((h) => { const el = h.startsWith("#") && document.getElementById(h.slice(1)); if (el) spy.observe(el); });
     // The bar takes on the tone of whichever scene is behind it.
     const scenes = [...document.querySelectorAll<HTMLElement>(".scene")];
-    let last = scrollY;
+    const root = document.documentElement;
+    let last = scrollY, from = last, down = false, tall = root.scrollHeight;
     const tone = () => {
-      // Out of the way while reading down, back as soon as you scroll up.
-      const y = scrollY;
+      // Out of the way while reading down, back when the reader scrolls up. Only their own scrolling counts:
+      // not a jump from the contents list (data-jump), and not a page that grew or shrank above them.
+      const h = root.scrollHeight, y = Math.max(0, Math.min(scrollY, h - innerHeight));
       setGlass(y > 24);
-      if (y < 90) setAway(false); else if (Math.abs(y - last) > 6) setAway(y > last);
-      if (Math.abs(y - last) > 6) last = y;
+      // A new topic opens at the top. The bar is simply there again, without sliding in.
+      if (y < 90) { if (last - y > 150) setSnap(true); setAway(false); from = y; }
+      else if ("jump" in root.dataset || h !== tall) from = y;
+      else if (y !== last) {
+        if (y > last !== down) { down = y > last; from = last; }
+        if (Math.abs(y - from) > (down ? 12 : 40)) { setAway(down); setSnap(false); }
+      }
+      last = y; tall = h;
       const s = scenes.find((el) => { const q = el.getBoundingClientRect(); return q.top <= 38 && q.bottom > 38; });
       if (s) setDark(s.classList.contains("dark"));
     };
@@ -43,7 +52,7 @@ export function Nav({ links, here: page, action, menu }: Props) {
   return (
     <>
       <i className="progress" aria-hidden />
-      <header className={`nav${menu ? " with-menu" : ""}${dark ? " dark" : ""}${away ? " away" : ""}${glass ? " glass" : ""}`} onFocus={() => setAway(false)}>
+      <header className={`nav${menu ? " with-menu" : ""}${links.length > 8 ? " many" : ""}${dark ? " dark" : ""}${away ? " away" : ""}${snap ? " snap" : ""}${glass ? " glass" : ""}`} onFocus={() => setAway(false)}>
         <Link className="mark" href="/"><Logo /></Link>
         {links.length > 0 && <nav aria-label={page ? "Lessons" : "On this page"}>
           {links.map(({ href, name }) => href.startsWith("#")

@@ -2,6 +2,11 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { books, type Book } from "@/lib/course";
+import type { Args } from "@/lib/args";
+import { args as matplotlibArgs } from "@/lib/matplotlib-args";
+import { args as numpyArgs } from "@/lib/numpy-args";
+import { args as pandasArgs } from "@/lib/pandas-args";
+import { args as pythonArgs } from "@/lib/python-args";
 import { terms as matplotlib } from "@/lib/matplotlib-terms";
 import { terms as numpy } from "@/lib/numpy-terms";
 import { terms as pandas } from "@/lib/pandas-terms";
@@ -11,6 +16,9 @@ import { Arrow } from "./Arrow";
 import { Toc } from "./Toc";
 import { Trail } from "./Trail";
 
+const functions: Partial<Record<Book, Args>> = { python: pythonArgs, numpy: numpyArgs, pandas: pandasArgs, matplotlib: matplotlibArgs };
+/** Text in which code stands between ` signs. */
+const Said = ({ text }: { text: string }) => text.split("`").map((t, i) => (i % 2 ? <code key={i}>{t}</code> : t));
 const END = "finish", Now = createContext<{ cur: string; book: Book }>({ cur: "", book: "basics" });
 
 /** One lesson, one topic on screen at a time. The address keeps the topic, so links and the Back button work. */
@@ -122,10 +130,15 @@ export function Stage({ book, at, lead, children }: { book: Book; at: number; le
 /** One topic. Its heading comes from lib/course.ts, so the contents list always matches. */
 export function Topic({ of, id, children }: { of: number; id: string; children: ReactNode }) {
   const { cur, book } = useContext(Now), all = books[book].lessons[of].topics, n = all.findIndex((t) => t.id === id), topic = all[n];
-  const words = ({ python, numpy, pandas, matplotlib } as Partial<Record<Book, typeof python>>)[book]?.[`${books[book].lessons[of].href.split("/").pop()}/${id}`];
+  const key = `${books[book].lessons[of].href.split("/").pop()}/${id}`, calls = functions[book]?.[key];
+  const words = ({ python, numpy, pandas, matplotlib } as Partial<Record<Book, typeof python>>)[book]?.[key];
   return <section id={id} hidden={cur !== id} style={{ counterReset: `topic ${n + 1} part` }}>
     <p className="step-at">Step {n + 1} of {all.length}</p><h2>{topic.name}</h2>
     {children}
+    {calls && <><h3 className="plain">Functions and parameters</h3><div className="args">{calls.map(([call, does, ...params]) => <div key={call}>
+      <p className="call">{call.split(" · ").map((c) => <code key={c}>{c}</code>)}</p><p><Said text={does} /></p>
+      {params.length > 0 && <dl>{params.map(([name, meaning]) => <div key={name}><dt><code>{name}</code></dt><dd><Said text={meaning} /></dd></div>)}</dl>}
+    </div>)}</div></>}
     {words && <><h3 className="plain">Key terms</h3><dl className="terms">{words.map(([w, m]) => <div key={w}><dt>{w}</dt><dd>{m}</dd></div>)}</dl></>}
     {topic.keep && <aside className="keep"><p><strong>Remember</strong>{topic.keep}</p>{topic.then && <p><strong>Up next</strong>{topic.then}</p>}</aside>}
   </section>;

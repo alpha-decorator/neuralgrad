@@ -1,0 +1,110 @@
+import type { Lesson } from "./course";
+
+/** Section 2, Math: Linear algebra. Move on is what later lessons need. */
+export const algebra: Lesson[] = [
+  { name: "Systems of equations", short: "Systems", href: "/linear-algebra/systems", about: "Two tins of spices and one wish for the pot. Find out how much to take from each.",
+    goals: ["Write several conditions as one system, Ax = b", "Read a system by rows and by columns", "Solve it by elimination", "Tell whether there is one solution, none, or infinitely many"],
+    topics: [
+      { id: "rows", name: "Rows", keep: "Each row is a condition, and each condition is a line. The solution is where all lines cross.", then: "You went through the pot spice by spice. What do you see if you go through it tin by tin?" },
+      { id: "columns", name: "Columns", keep: "The columns are arrows. Solving means finding how much of each one leads to the target.", then: "Two tins can be drawn. What do you do with three tins, or with ten?" },
+      { id: "elimination", name: "Elimination", keep: "Row operations change the equations, but never the solution. Clear below each pivot, then go back up.", then: "This always ended with one answer. Does it have to?" },
+      { id: "solutions", name: "Number of solutions", keep: "One, none or infinitely many. The last row tells you: 0 = 5 is impossible, and 0 = 0 asks for nothing.", then: "Can you find the recipe on your own?" },
+      { id: "check", name: "Check yourself", keep: "Put your answer back into every equation.", then: "The green tin added nothing new. Which tins does a stand need, so that every taste can be mixed?" },
+    ] },
+  { name: "Vector spaces", short: "Spaces", href: "/linear-algebra/spaces", about: "A small shelf and too many tins. Find out which ones add something new.",
+    goals: ["Say which places some vectors can reach", "Find out whether a vector adds something new", "Give a place an address in another basis", "Find the rank of a matrix"],
+    topics: [
+      { id: "span", name: "Span", keep: "The span is every place that you can reach by scaling and adding.", then: "Two arrows can reach the whole plane. What would a third one add?" },
+      { id: "independence", name: "Linear independence", keep: "Vectors are independent if none of them can be made from the others.", then: "You can tell which tin is too many. How many are exactly enough?" },
+      { id: "basis", name: "Basis", keep: "A basis is enough, and none too many. It gives each place exactly one address.", then: "You can count the directions among a few arrows. How many are hidden in a whole table?" },
+      { id: "rank", name: "Rank", keep: "The rank is the number of independent columns. Count the pivots after elimination.", then: "Can you find what is new, and what only looks new?" },
+      { id: "check", name: "Check yourself", keep: "Ask of each vector: can the others already make it?", then: "The columns of a matrix are arrows that you add. What happens if the same matrix moves every point of a picture?" },
+    ] },
+  { name: "Linear transformations", short: "Movements", href: "/linear-algebra/transformations", about: "One letter becomes every sign. Four numbers say where each point goes.",
+    goals: ["Read a matrix as a movement of the plane", "Write down the matrix of a turn, a shear or a reflection", "Combine two movements in the right order", "Tell a linear map from an affine one"],
+    topics: [
+      { id: "movement", name: "A matrix as a movement of the plane", keep: "The columns say where (1, 0) and (0, 1) land. Everything else follows.", then: "You can read a matrix as a movement. Can you write one down for a movement that you want?" },
+      { id: "kinds", name: "Common transformations", keep: "Ask where (1, 0) and (0, 1) go, and write the two places down as columns.", then: "The painter wants two movements in one sign. Does it matter which one comes first?" },
+      { id: "combining", name: "Combining transformations", keep: "A product is one movement after the other. The matrix next to the vector acts first.", then: "Is there anything that a matrix can’t do to the sign?" },
+      { id: "affine", name: "Linear and affine maps", keep: "A matrix never moves the origin. A layer adds a shift, and then it needs a bend.", then: "Can you build a movement by yourself?" },
+      { id: "check", name: "Check yourself", keep: "Write the landing places as columns, and read a product from right to left.", then: "The sign is up, and people come. How can numbers tell you whose taste is like whose?" },
+    ] },
+  { name: "Inner products and norms", short: "Products", href: "/linear-algebra/products", about: "Which customers have the same taste? One number for each pair can tell you.",
+    goals: ["Work out a dot product, and say what its sign means", "Measure lengths and distances", "Compare directions with the cosine similarity", "Tell the L1 norm from the L2 norm"],
+    topics: [
+      { id: "dot", name: "Dot product", keep: "Multiply in pairs, then add. The sign says whether two arrows agree, and 0 means a right angle.", then: "You know whether two tastes agree. How far apart are they?" },
+      { id: "length", name: "Length and distance", keep: "The length is the root of the vector times itself. The distance is the length of the difference.", then: "A long arrow gives large numbers. How do you compare only the directions?" },
+      { id: "angle", name: "Angle and cosine similarity", keep: "Divide the dot product by both lengths. What is left depends only on the angle.", then: "You have always measured in a straight line. Is that the only way?" },
+      { id: "norms", name: "L1 and L2 norm", keep: "L2 is the straight way, and L1 the way along the streets. L1 likes exact zeros.", then: "Which tool fits which question?" },
+      { id: "check", name: "Check yourself", keep: "Dot product, distance or cosine: choose first, then calculate.", then: "At a right angle, the dot product is 0. Why is this the most useful angle of all?" },
+    ] },
+  { name: "Orthogonality", short: "Orthogonality", href: "/linear-algebra/orthogonality", about: "The shortest cable meets the line at a right angle. The best forecast does the same.",
+    goals: ["Project a point onto a line", "Find coordinates with dot products alone", "Fit a line to data with least squares", "Recognize a matrix that keeps lengths and angles"],
+    topics: [
+      { id: "projection", name: "Projections", keep: "The nearest point is where the error is perpendicular: c = a·b divided by a·a.", then: "The formula needs a division. Can you choose directions that make it disappear?" },
+      { id: "orthonormal", name: "Orthonormal vectors", keep: "Perpendicular directions of length 1: each coordinate is a single dot product.", then: "The nearest point on a line is easy now. What is the nearest line to some points?" },
+      { id: "least-squares", name: "Least squares", keep: "If no solution exists, take the nearest one. Its error is perpendicular to every column.", then: "What happens if you use orthonormal vectors as the columns of a matrix?" },
+      { id: "rotations", name: "Orthogonal matrices", keep: "An orthogonal matrix keeps lengths and angles, and its transpose is its inverse.", then: "Can you find the right angle in a new problem?" },
+      { id: "check", name: "Check yourself", keep: "Nearest means perpendicular. Write it as a dot product that is 0.", then: "Rotations turn every arrow. Are there matrices that leave some arrows on their line?" },
+    ] },
+  { name: "Eigenvalues and eigenvectors", short: "Eigenvectors", href: "/linear-algebra/eigenvectors", about: "Customers move between two stands every week. Find out where it ends, and why.",
+    goals: ["Recognize an arrow that a matrix only stretches", "Find the eigenvalues and eigenvectors of a small matrix", "Use them to see what happens after many steps", "Say what is special about symmetric matrices"],
+    topics: [
+      { id: "weeks", name: "Repeated multiplication", keep: "Use the same matrix again and again, and the arrow turns toward one special direction.", then: "In that direction, the matrix turns nothing. Are there more directions like this?" },
+      { id: "directions", name: "Directions that do not turn", keep: "An eigenvector stays on its line. The eigenvalue says how much it is stretched.", then: "You found them by turning an arrow. How do you find them by calculation?" },
+      { id: "finding", name: "Finding eigenvalues", keep: "Solve det(A − λI) = 0. The eigenvalues add up to the trace and multiply to the determinant.", then: "You know two special directions. What do they tell you about all the others?" },
+      { id: "diagonalization", name: "Diagonalization", keep: "In its eigenvectors, a matrix only stretches. After many steps, the largest eigenvalue wins.", then: "Some eigenvectors are crooked. When do they stand at right angles?" },
+      { id: "symmetric", name: "Symmetric matrices", keep: "A symmetric matrix has real eigenvalues and perpendicular eigenvectors.", then: "Can you find what stays when everything else turns?" },
+      { id: "check", name: "Check yourself", keep: "Sum of the eigenvalues: the trace. Product: the determinant.", then: "A sales table isn’t square, so it has no eigenvectors. Is there something similar for every matrix?" },
+    ] },
+  { name: "Singular value decomposition", short: "SVD", href: "/linear-algebra/svd", about: "Take any table apart, from its strongest pattern to its weakest.",
+    goals: ["Write a table as a sum of simple layers", "Read a matrix as rotate, stretch, rotate", "Decide how many layers are worth keeping", "Find the main direction of a cloud of data"],
+    topics: [
+      { id: "layers", name: "A table as layers", keep: "One column times one row makes a whole table of rank 1. Other tables are sums of these.", then: "Some layers fit better than others. How do you find the best ones?" },
+      { id: "circle", name: "Rotate, stretch, rotate", keep: "Every matrix turns, stretches and turns again. The stretches are the singular values.", then: "The stretches are sorted from strong to weak. What happens if you leave out the weak ones?" },
+      { id: "keeping", name: "Keeping the important part", keep: "Keep the first layers. Their share is counted with the squares of the singular values.", then: "The owner’s table is full of customers. What does its strongest layer say about them?" },
+      { id: "data", name: "Principal directions of data", keep: "Center the data. The direction with the most spread tells the main story.", then: "Can you take a table apart by yourself?" },
+      { id: "check", name: "Check yourself", keep: "Singular values are lengths: never negative, sorted, and squared for the shares.", then: "The season is over. Can you use all of it without a story to lead you?" },
+    ] },
+  { name: "Practice set", short: "Practice", href: "/linear-algebra/practice", about: "Twenty-four problems, from single steps to calculations out of machine learning.",
+    topics: [
+      { id: "moderate", name: "Moderate", keep: "Draw the arrows first. Many answers can be seen before you calculate.", then: "One idea was enough here. What if you have to choose the tool yourself?" },
+      { id: "hard", name: "Hard", keep: "Name the situation: a system, a table or a movement. Then the tool follows.", then: "Where does a machine use all this?" },
+      { id: "really-hard", name: "Really hard", keep: "Large models are built from small steps like these, repeated very often." },
+    ] },
+];
+
+/** Deep dive is a run of its own, so that nobody lands in it by accident. Nothing in Move on depends on it. */
+export const algebraDeep: Lesson[] = [
+  { name: "Null space and nullity", short: "Null space", href: "/linear-algebra/null-space", about: "An old notebook lists heights, but not places. Find out what got lost.",
+    goals: ["Find the null space of a matrix", "Use rank and nullity to check your work", "Describe all solutions of a system"],
+    topics: [
+      { id: "vanish", name: "What a matrix sends to zero", keep: "The null space holds all inputs that become 0. They are the changes that the output doesn’t show.", then: "One direction was kept and one was lost. Does this always add up?" },
+      { id: "rank-nullity", name: "Rank-nullity theorem", keep: "Rank plus nullity is the number of columns: what is kept plus what is lost.", then: "You know what gets lost. How do you find every place that fits one line of the notebook?" },
+      { id: "all-solutions", name: "All solutions of Ax = b", keep: "One solution plus the null space gives all of them.", then: "Can you find what a matrix hides?" },
+      { id: "check", name: "Check yourself", keep: "Count pivots and free variables. Together, they are the columns.", then: "The notebook is read. But the streets on the old map are crooked. Can you straighten them?" },
+    ] },
+  { name: "Gram-Schmidt process", short: "Gram-Schmidt", href: "/linear-algebra/gram-schmidt", about: "The streets on an old map are crooked. Straighten them without losing a single place.",
+    goals: ["Turn any basis into an orthonormal one", "Notice when a vector adds nothing new", "Write a matrix as QR, and solve a system with it"],
+    topics: [
+      { id: "two", name: "Making vectors orthogonal", keep: "Take the shadow on the first vector away. What is left is perpendicular.", then: "Two streets are straight now. What do you do with a third direction?" },
+      { id: "three", name: "Three and more vectors", keep: "Each new vector loses its shadows on all the finished ones.", then: "You worked out many numbers on the way. Are they good for anything?" },
+      { id: "qr", name: "QR decomposition", keep: "Q holds the new directions, and R holds the lengths and shadows. Together they give A back.", then: "Can you straighten a basis by yourself?" },
+      { id: "check", name: "Check yourself", keep: "Shadow away, then scale. A rest of 0 means that nothing was new.", then: "You have the old map and new streets. One place now has two addresses. How do you translate between them?" },
+    ] },
+  { name: "Equivalent and similar matrices", short: "Similarity", href: "/linear-algebra/similar-matrices", about: "Two maps of one town. Find out what belongs to the town and what only to the map.",
+    goals: ["Translate coordinates between two bases", "Write a movement in another basis", "Name what similar matrices share", "Tell similar from equivalent"],
+    topics: [
+      { id: "basis", name: "Change of basis", keep: "P turns new addresses into usual ones. Its inverse goes the other way.", then: "A place has two addresses. Does a movement have two matrices?" },
+      { id: "movement", name: "The same movement in another basis", keep: "B = P⁻¹AP: translate, move, translate back.", then: "The numbers in the matrix change with every map. Is there anything that doesn’t?" },
+      { id: "stays", name: "What stays the same", keep: "Similar matrices share determinant, trace, eigenvalues and rank, but not their eigenvectors.", then: "What if the inputs and the outputs each get a map of their own?" },
+      { id: "equivalent", name: "Equivalent matrices", keep: "With two free maps, only the shape and the rank stay.", then: "Can you tell the town from its map?" },
+      { id: "check", name: "Check yourself", keep: "Ask what belongs to the thing, and what only to its description.", then: "You have seen the whole of linear algebra from two sides. How far can you go without help?" },
+    ] },
+  { name: "Deep dive practice", short: "Deep practice", href: "/linear-algebra/deep-practice", about: "Twenty-four more problems for the optional lessons. Nothing later needs them.",
+    topics: [
+      { id: "moderate", name: "Moderate", keep: "Test a null vector by multiplying, and a right angle by a dot product.", then: "What if two of these ideas meet in one problem?" },
+      { id: "hard", name: "Hard", keep: "Expect something before you calculate: a shape, a rank, a sign.", then: "Where do these hidden directions matter in practice?" },
+      { id: "really-hard", name: "Really hard", keep: "If different weights give the same predictions, a single weight tells you little." },
+    ] },
+];

@@ -1,4 +1,6 @@
 /** The outline of Section 2. Math and Code are separate tracks. */
+import { algebra, algebraDeep } from "./algebra";
+import { calculus, calculusDeep } from "./calculus";
 import type { Lesson } from "./course";
 import { math as mathLessons } from "./math";
 import { matplotlib } from "./matplotlib";
@@ -9,8 +11,8 @@ import { python } from "./python";
 /** `lesson` is set once it is written. */
 export type Unit = { name: string; topics: string[]; lesson?: Lesson };
 export type Level = { name: string; about: string; lessons: Unit[] };
-/** A math part has `lessons`, with rarely used theory in `optional`. A code part has `levels`; one without lessons comes later. */
-export type Part = { name: string; about: string; lessons?: Unit[]; optional?: Unit[]; levels?: Level[] };
+/** Basic math has only `lessons`. The other parts have `levels`; one without lessons comes later. */
+export type Part = { name: string; about: string; lessons?: Unit[]; levels?: Level[] };
 export type Track = { name: string; about: string; parts: Part[] };
 
 const u = (name: string, ...topics: string[]): Unit => ({ name, topics });
@@ -20,75 +22,59 @@ const levels = (move: Unit[], deep: Unit[]): Level[] => [
   { name: "Expert", about: "For those who want to know it all.", lessons: [] },
 ];
 
+/** Math has two levels, by how much machine learning needs a topic, and not by how hard it is. Nothing in Move on may depend on Deep dive. */
+const mathLevels = (move: Unit[], deep: Unit[]): Level[] => [
+  { name: "Move on", about: "What later lessons need.", lessons: move },
+  { name: "Deep dive", about: "Very mathematical, or rarely used in ML.", lessons: deep },
+];
+
 /** Written lessons as units of the outline. Their exercises pages aren’t topics of their own. */
 const done = (lessons: Lesson[]) => lessons.map((l): Unit => ({ name: l.name, topics: l.topics.filter((t) => t.id !== "check").map((t) => t.name), lesson: l }));
 
 const math: Part[] = [
-  { name: "Basic math", about: "Skip it if you know your high school math.", lessons: [
-    u("Functions", "What a function is", "Types of functions", "Exponentials and logs"),
-    u("Sets and sums", "Set theory", "Reading Σ notation"),
-    u("Coordinates and angles", "Coordinate systems", "Sine, cosine and tangent"),
-    u("Counting", "Permutations", "Combinations"),
-    u("Derivatives", "Rate of change", "Rules", "Applications"),
-    u("Integrals", "Adding up small pieces", "Area under a curve"),
-    u("Vectors", "Size and direction", "Adding and scaling"),
-    u("Matrices and determinants", "Matrix operations", "Determinant", "Inverse"),
-    ...mathLessons.map((l): Unit => ({ name: l.name, topics: l.topics.map((t) => t.name), lesson: l })),
-  ] },
-  { name: "Linear algebra", about: "What vectors and matrices do to space.", lessons: [
-    u("Systems of equations", "Rows and columns", "Elimination"),
-    u("Vector spaces", "Span", "Linear independence", "Basis"),
-    u("Linear transformations", "A matrix as a movement of the plane", "Combining transformations"),
-    u("Rank and nullity", "What they mean in the picture", "Ways to find them"),
-    u("Inner products and norms", "Dot product", "Length and distance", "Angle"),
-    u("Orthogonality", "Orthonormal vectors", "Projections", "Gram-Schmidt process", "Rotations"),
-    u("Equivalent and similar matrices", "Change of basis", "What stays the same"),
-    u("Eigenvalues and eigenvectors", "Directions that do not turn", "Diagonalization"),
-    u("Singular value decomposition", "Rotate, stretch, rotate", "Keeping the important part"),
-  ] },
-  { name: "Calculus and optimization", about: "How a model finds the way down.", lessons: [
-    u("Functions of many variables", "Surfaces and contours", "Partial derivatives"),
-    u("Gradient", "Directional derivatives", "Tangent planes", "Steepest ascent and descent"),
-    u("Chain rule", "One variable", "Many variables", "Jacobian"),
-    u("Critical points", "Minimum, maximum and saddle", "Hessian matrix", "Convexity"),
-    u("Gradient descent", "The idea in pictures", "The math", "Learning rate", "Drawbacks"),
-    u("Better optimizers", "Momentum", "NAG", "Adagrad"),
-  ], optional: [u("Divergence and curl", "What they mean", "The math in pictures")] },
-  { name: "Descriptive statistics", about: "Describing the data you have.", lessons: [
+  { name: "Basic math", about: "Skip it if you know your high school math.", lessons: done(mathLessons) },
+  { name: "Linear algebra", about: "What vectors and matrices do to space.", levels: mathLevels(done(algebra), done(algebraDeep)) },
+  { name: "Calculus and optimization", about: "How a model finds the way down.", levels: mathLevels(done(calculus), done(calculusDeep)) },
+  { name: "Descriptive statistics", about: "Describing the data you have.", levels: mathLevels([
     u("Data and its types", "Descriptive and inferential", "Numeric, ordinal and categorical", "Frequency"),
     u("Center", "Mean", "Median", "Mode"),
     u("Position", "Quartiles", "Percentiles"),
     u("Spread", "Range", "Variance", "Standard deviation", "IQR", "Outliers"),
     u("Two categories", "Contingency tables", "Relative frequency"),
     u("Two numbers", "Scatterplot", "Covariance", "Correlation", "Correlation is not causation"),
+  ], [
     u("A number and a category", "Point-biserial correlation"),
-  ] },
-  { name: "Probability", about: "Reasoning when you can’t be sure.", lessons: [
+  ]) },
+  { name: "Probability", about: "Reasoning when you can’t be sure.", levels: mathLevels([
     u("Events", "Sample space", "Basic rules"),
     u("Conditional probability", "Multiplication rule", "Independence", "Law of total probability", "Bayes’ theorem"),
     u("Random variables", "Discrete and continuous", "PMF and PDF", "CDF"),
     u("Expectation and variance", "Long-run average", "Spread around it"),
-    u("Discrete distributions", "Bernoulli", "Binomial", "Poisson"),
-    u("Continuous distributions", "Uniform", "Normal", "Exponential"),
+    u("Common distributions", "Bernoulli", "Binomial", "Uniform", "Normal"),
     u("Several random variables", "Joint", "Marginal", "Conditional", "Covariance"),
-    u("Estimation", "Maximum likelihood", "Bayesian estimation"),
+    u("Estimation", "Maximum likelihood"),
     u("Information", "Entropy", "Cross-entropy", "KL divergence"),
-  ] },
-  { name: "Inferential statistics", about: "From a sample to everyone.", lessons: [
+  ], [
+    u("More distributions", "Poisson", "Exponential"),
+    u("Bayesian estimation", "Prior and posterior", "MAP estimation"),
+    u("Random processes", "Markov chains", "Transition matrix", "Stationary distribution", "Random walks"),
+  ]) },
+  { name: "Inferential statistics", about: "From a sample to everyone.", levels: mathLevels([
     u("Sampling", "Population and sample", "Bias", "Law of large numbers"),
     u("Central limit theorem", "Why averages look normal", "Standard error"),
     u("Confidence intervals", "How sure are we?", "Reading them correctly"),
     u("Hypothesis testing", "Null and alternative", "p-value", "Two kinds of error"),
+  ], [
     u("Common tests", "z-test", "t-test", "Chi-square test"),
-  ] },
-  { name: "Graphs", about: "Points, links and the paths between them.", lessons: [
+  ]) },
+  { name: "Graphs", about: "Points, links and the paths between them.", levels: mathLevels([
     u("What a graph is", "Nodes and edges", "Directed and weighted", "Storing a graph"),
+    u("DAGs", "No way back", "Topological sorting"),
+  ], [
     u("Walking a graph", "Breadth-first search", "Depth-first search"),
-    u("DAGs", "No way back", "Topological sorting", "Longest path"),
-  ], optional: [
-    u("Shortest paths", "Dijkstra", "Bellman-Ford", "A*"),
+    u("Paths", "Dijkstra", "Bellman-Ford", "A*", "Longest path in a DAG"),
     u("Spanning trees", "Minimum cost", "Kruskal", "Prim"),
-  ] },
+  ]) },
 ];
 
 const code: Part[] = [

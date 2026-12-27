@@ -1,8 +1,78 @@
 import type { Lesson } from "./course";
 
-/** Section 2, Math. Only the practice set of Basic math is written so far. */
+/** Section 2, Math: the eight lessons of Basic math and their practice set. One story runs through them: does a fourth tea stand pay? */
 export const math: Lesson[] = [
-  { name: "Practice set", short: "Practice set", href: "/math/basic-practice", about: "Twenty-four problems that show whether you can skip Basic math.", topics: [
+  { name: "Functions", short: "Functions", href: "/math/functions", about: "A fourth tea stand would cost 300 rupees a day. Find out when it pays.",
+    goals: ["Read and use the notation f(x)", "Find the slope and the start of a line", "Tell growth by adding from growth by multiplying", "Use a logarithm to find an exponent"],
+    topics: [
+      { id: "what", name: "What a function is", keep: "A function gives exactly one output for each input.", then: "You know the rule for the new stand. Could you find a rule that nobody wrote down?" },
+      { id: "types", name: "Types of functions", keep: "A line adds the same amount for each step. That amount is the slope.", then: "The costs grow by adding. What if the customers grow by multiplying?" },
+      { id: "powers", name: "Exponentials", keep: "An exponential multiplies by the same factor each step, and in the end it overtakes any line.", then: "You can work out the cups in week 10. But in which week do you reach a certain number?" },
+      { id: "logs", name: "Logarithms", keep: "A logarithm finds the exponent, and it turns a product into a sum.", then: "So, does the fourth stand pay?" },
+      { id: "check", name: "Check yourself", keep: "Write the situation as a function first. Then ask it your question.", then: "From 30 cups a day, the new stand pays. But will these be new customers, or the ones you already have?" },
+    ] },
+  { name: "Sets and sums", short: "Sets", href: "/math/sets-and-sums", about: "Are the customers of a new stand really new? And how do you write a year of sales in one line?",
+    goals: ["Read the signs of set notation", "Count two groups that overlap", "Read and write a sum with Σ", "Work out a mean and a mean squared error"],
+    topics: [
+      { id: "sets", name: "Sets", keep: "A set holds different things. Repeats and order don’t count.", then: "Two stands have two sets of customers. How many people are they together?" },
+      { id: "overlap", name: "Union and intersection", keep: "Add the two sizes, and take the overlap away once.", then: "You know who the customers are. How do you add up what they drink, day after day?" },
+      { id: "sigma", name: "Reading Σ notation", keep: "Σ is a loop: start at the bottom number, stop after the top number, and add each result.", then: "A total says how much there is. What does it say about a normal day?" },
+      { id: "mean", name: "The mean and rules for sums", keep: "You may split a sum and take out a factor, but the square of a sum is not the sum of the squares.", then: "Can you read a formula with Σ on your own?" },
+      { id: "check", name: "Check yourself", keep: "Ask who is counted, and how often. Then add.", then: "Most customers stay with one stand. So the new one shouldn’t be too close to any of the others. How do you measure that on a map?" },
+    ] },
+  { name: "Coordinates and angles", short: "Coordinates", href: "/math/coordinates", about: "Find the best place on the map, and see why the day goes in waves.",
+    goals: ["Describe a place with coordinates", "Work out the distance between two points", "Say what sine, cosine and tangent measure", "Change degrees into radians and back"],
+    topics: [
+      { id: "points", name: "Coordinate systems", keep: "Coordinates are a way to walk: first across, then up.", then: "Three stands have coordinates now. How far is a new one from each of them?" },
+      { id: "distance", name: "Distance", keep: "Square the differences, add them, and take the root.", then: "The place is found. How high does its roof reach when you tilt it?" },
+      { id: "circle", name: "Sine, cosine and tangent", keep: "On a circle with radius 1, the cosine is the way across and the sine is the way up.", then: "What do you see if the point goes round and round, and you write down its height?" },
+      { id: "waves", name: "Radians and waves", keep: "A sine wave is the height of a point on a circle. Code measures its angle in radians.", then: "Can you use angles and distances together?" },
+      { id: "check", name: "Check yourself", keep: "Draw the right triangle, and the formula follows.", then: "The stand has a place and a roof. Five people want to work there. How many teams are possible?" },
+    ] },
+  { name: "Counting", short: "Counting", href: "/math/counting", about: "Five people want to work at the new stand. Count the teams without listing them all.",
+    goals: ["List possibilities with a system", "Multiply choices that follow each other", "Tell when the order matters", "Count groups without counting any twice"],
+    topics: [
+      { id: "rule", name: "The multiplication rule", keep: "Choices one after another are multiplied.", then: "On the menu, any choice can come again. What if each person can be chosen only once?" },
+      { id: "order", name: "Permutations", keep: "If nobody can be chosen twice, the options go down by one each time: 5 · 4 · 3.", then: "And if all three do the same work, so that their order doesn’t matter?" },
+      { id: "groups", name: "Combinations", keep: "Count with the order, then divide by the number of orders of one group.", then: "Can you tell which kind of counting a question needs?" },
+      { id: "check", name: "Check yourself", keep: "Swap two of them. If nothing changes, divide.", then: "The team is ready, and a cart brings the milk to the new stand. How fast is it at one exact moment?" },
+    ] },
+  { name: "Derivatives", short: "Derivatives", href: "/math/derivatives", about: "How fast is the milk cart right now, and which price earns the most?",
+    goals: ["Find the speed at one moment", "Read the slope of a curve", "Take the derivative of simple functions", "Find the highest or lowest point of a curve"],
+    topics: [
+      { id: "rate", name: "Rate of change", keep: "The derivative is the slope that you approach when two points move together.", then: "That was one moment. What does the slope look like over a whole trip?" },
+      { id: "function", name: "The derivative as a function", keep: "The height says where you are. The slope says where you are going.", then: "The formula for the slope fell from the sky. How do you find it yourself?" },
+      { id: "rules", name: "Rules", keep: "Take the derivative part by part: the power comes down as a factor, and constants disappear.", then: "What can you do with a slope, apart from measuring speed?" },
+      { id: "lowest", name: "Applications", keep: "At the top and at the bottom, the slope is 0. To go down, walk against the slope.", then: "Can you use all of this on your own?" },
+      { id: "check", name: "Check yourself", keep: "The sign of the slope tells the direction, and its size tells how fast.", then: "From the distance, you found the speed. If you know only the speed, can you get the distance back?" },
+    ] },
+  { name: "Integrals", short: "Integrals", href: "/math/integrals", about: "The cart shows only its speed. Find out how far it went.",
+    goals: ["Add up a quantity that changes all the time", "Read the integral sign", "Work with areas above and below the axis", "Undo a derivative"],
+    topics: [
+      { id: "pieces", name: "Adding up small pieces", keep: "An integral is a sum of height times width, with very thin pieces.", then: "Each piece is a rectangle. What do they all look like together?" },
+      { id: "area", name: "Area under a curve", keep: "The integral is the area under the curve, and below the axis it counts as negative.", then: "The sum is only nearly exact. Is there a way to the exact number?" },
+      { id: "undo", name: "The antiderivative", keep: "Integrating undoes the derivative. Take the value at the end minus the value at the start.", then: "Can you tell which height and which width belong together?" },
+      { id: "check", name: "Check yourself", keep: "Ask what the height is, what the width is, and what their product means.", then: "The cart knows how far it went. But it can go in any direction. How do you calculate with a direction?" },
+    ] },
+  { name: "Vectors", short: "Vectors", href: "/math/vectors", about: "A trip across the map is a vector, and so is a whole day of sales.",
+    goals: ["Find the vector between two points, and its length", "Add and subtract vectors", "Scale a vector, and find a unit vector", "Treat a row of data as a vector"],
+    topics: [
+      { id: "arrow", name: "Size and direction", keep: "A vector is a way to go: an arrow, or a list of numbers. End minus start.", then: "The cart has two errands, one after the other. Which vector describes the whole trip?" },
+      { id: "add", name: "Adding vectors", keep: "Add component by component. The lengths don’t add up.", then: "What if the cart drives the same way twice, half of it, or backward?" },
+      { id: "scale", name: "Scaling", keep: "A number changes the length of a vector, and a minus turns it around.", then: "A list can have more than two numbers. What does an arrow mean that nobody can draw?" },
+      { id: "rows", name: "Vectors with many numbers", keep: "A row of data is a vector. You can add rows, take their mean, and measure how far apart they are.", then: "Can you think in arrows and in lists at the same time?" },
+      { id: "check", name: "Check yourself", keep: "Draw it to understand it. Write it as a list to calculate it.", then: "One day of one stand is a vector. Where do you put all the stands at once?" },
+    ] },
+  { name: "Matrices and determinants", short: "Matrices", href: "/math/matrices", about: "All stands in one table, and one calculation that answers whether the fourth one pays.",
+    goals: ["Read the shape of a matrix, and transpose it", "Multiply two matrices, row times column", "Say what a determinant tells you", "Undo a small matrix with its inverse"],
+    topics: [
+      { id: "table", name: "Matrix operations", keep: "A matrix is a table of numbers. Its shape is rows by columns.", then: "One table has the cups, another has the prices. How do they become money?" },
+      { id: "product", name: "Matrix product", keep: "Each entry is a row times a column: multiply in pairs, then add. The inner numbers must match.", then: "From prices and cups you get the bill. Can you get the prices back from the bills?" },
+      { id: "determinant", name: "Determinant", keep: "The determinant is an area. If it is 0, the matrix presses everything flat.", then: "The area isn’t 0, so there is a way back. What does it look like?" },
+      { id: "inverse", name: "Inverse", keep: "The inverse undoes a matrix. It exists only if the determinant isn’t 0.", then: "The table is ready. Should the owner sign?" },
+      { id: "check", name: "Check yourself", keep: "Write down the shapes first. They tell you what can be multiplied, and what comes out.", then: "The fourth stand opens. Are you ready for problems without a story to help you?" },
+    ] },
+  { name: "Practice set", short: "Practice", href: "/math/basic-practice", about: "Twenty-four problems that show whether you can skip Basic math.", topics: [
     { id: "moderate", name: "Moderate", keep: "Do what the notation says, in order: inside first, then the sum, the root or the power.", then: "These took one idea each. What if you need two at once?" },
     { id: "hard", name: "Hard", keep: "A derivative of zero marks the lowest point. A matrix product goes row times column.", then: "Where does a machine use all this?" },
     { id: "really-hard", name: "Really hard", keep: "Training is only this: measure the slope, and take a small step down." },

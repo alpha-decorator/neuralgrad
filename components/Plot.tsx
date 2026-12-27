@@ -82,7 +82,7 @@ export function Plot({
     setTip(best);
   };
 
-  const ticksX = w < 460 ? xt.filter((_, i) => i % 2 === 0) : xt;
+  const ticksX = w < 460 && xt.length > 3 ? xt.filter((_, i) => i % 2 === 0) : xt;
   return (
     <div className="plot" ref={box} style={{ height }}>
       <svg

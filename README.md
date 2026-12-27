@@ -63,10 +63,10 @@ We study each topic properly ourselves before building its lesson.
 Four sections:
 
 1. Basics of AI and ML (built): what ML is, regression, classification. No code, no formulas.
-2. Pre-ML foundations: two separate tracks. The Move on level of the code track is written (`/python/*`, `/numpy/*`, `/pandas/*` and `/matplotlib/*`, each with a practice set); the rest is an outline.
-   - **Math**: basic math (skippable), linear algebra, calculus and optimization, descriptive statistics, probability, inferential statistics, graphs. Everything is part of the course except topics rarely used in ML, which are marked optional.
+2. Pre-ML foundations: two separate tracks. The Move on level of the code track is written (`/python/*`, `/numpy/*`, `/pandas/*` and `/matplotlib/*`, each with a practice set), and so are Basic math and both levels of Linear algebra and of Calculus; the rest is an outline.
+   - **Math**: basic math (skippable), linear algebra, calculus and optimization, descriptive statistics, probability, inferential statistics, graphs. Each part except basic math has two levels: *Move on* holds what later lessons need, and *Deep dive* what is very mathematical or rarely used in ML. The split goes by need, not by difficulty, and nothing in *Move on* depends on *Deep dive*. Sections 3 and 4 will use the same two levels.
    - **Code**: Python, NumPy, Pandas and Matplotlib, each in three levels. *Move on* is just enough to continue, *Deep dive* is junior developer level, and *Expert* comes later. The *Move on* level of all four is written. When Section 3 is written, its lessons on judging a model should link to the optional Matplotlib lesson “Advanced charts”.
-   - Every lesson ends with easy exercises. Moderate and hard exercises also sit inside the lessons. Every math part and every code level ends with a practice set: moderate, hard and really hard. The set of Basic math is written.
+   - Every lesson ends with easy exercises. Moderate and hard exercises also sit inside the lessons. Every level, in math and in code, ends with a practice set: moderate, hard and really hard. Basic math is written completely: eight lessons (`/math/*`) and its practice set. Linear algebra has seven lessons and a practice set in *Move on*, and three lessons and a practice set in *Deep dive* (`/linear-algebra/*`). Calculus has five lessons and a practice set in *Move on*, and two lessons and a practice set in *Deep dive* (`/calculus/*`); its optimizers beyond gradient descent are taught in Section 4. The other parts of Math are an outline.
    - A wrong answer is a chance to teach: the exercise finds out which mistake was made and explains that one.
 3. ML algorithms and workflows: content to be added
 4. Deep learning: content to be added

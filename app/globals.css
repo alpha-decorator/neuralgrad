@@ -52,7 +52,7 @@ button, input { font: inherit; letter-spacing: inherit; color: inherit; }
 .logo-ink { fill: var(--brand-ink); }
 .logo-blue { fill: var(--brand-blue); }
 .logo * { transition: fill 0.3s, stroke 0.3s; }
-.nav nav { display: flex; gap: 4px; margin-right: 8px; }
+.nav nav { display: flex; gap: 10px; margin-right: 8px; }
 .nav nav a { padding: 13px 11px; }
 .nav .btn { min-height: 44px; padding: 0 20px; font-size: 15px; }
 .progress { position: fixed; inset: 0 0 auto; z-index: 6; height: 2px; background: var(--blue); transform: scaleX(0); transform-origin: 0 0; }
@@ -588,8 +588,8 @@ body:has(.airy) .progress { display: none; }
 .steps li { counter-increment: s; position: relative; padding-top: 42px; }
 .steps li::before { content: counter(s); position: absolute; top: 0; left: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 600; background: var(--pane); box-shadow: inset 0 0 0 1px var(--edge); }
 .steps li:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: 40px; right: -14px; height: 1px; background: linear-gradient(90deg, var(--edge), transparent); }
-.steps strong { display: block; }
-.steps span { color: var(--soft); font-size: 15px; }
+.steps strong:not(span strong) { display: block; }
+.steps span:not(.katex, .katex *) { color: var(--soft); font-size: 15px; }
 /* Many steps, or steps with tall formulas, run down the page. Side by side they would become narrow columns. */
 .steps:has(> :nth-child(5), .mtable, .mfrac) { grid-auto-flow: row; gap: 16px; }
 .steps:has(> :nth-child(5), .mtable, .mfrac) li { padding: 3px 0 0 44px; }
@@ -729,8 +729,8 @@ body:has(.home) .progress { display: none; }
 .part svg { width: 32px; padding: 8px; border-radius: 50%; background: var(--quiet); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--glide); }
 .part[aria-expanded="true"] svg { transform: rotate(180deg); }
 /* Depth comes from layers of translucency, not lines: the sheet, the open part, then a tile for each lesson */
-.outline { --open: rgb(255 255 255 / 0.05); --tile: rgb(255 255 255 / 0.065); --level: rgb(255 255 255 / 0.04); }
-:root[data-theme="light"] .outline { --open: rgb(30 65 130 / 0.07); --tile: rgb(255 255 255 / 0.82); --level: rgb(30 65 130 / 0.07); }
+.outline { --open: rgb(255 255 255 / 0.05); --tile: rgb(255 255 255 / 0.065); }
+:root[data-theme="light"] .outline { --open: rgb(30 65 130 / 0.07); --tile: rgb(255 255 255 / 0.82); }
 .outline ol > li { border-radius: 24px; transition: background 0.4s; }
 .outline ol > li:has(> [aria-expanded="true"]) { background: var(--open); margin: 10px 0; }
 .part[aria-expanded="true"] { padding-block: 20px 16px; }
@@ -738,28 +738,27 @@ body:has(.home) .progress { display: none; }
 .part .lesson-name strong { transition: font-size 0.4s var(--glide); }
 .part[aria-expanded="true"] .lesson-name strong { font-size: 23px; letter-spacing: -0.03em; }
 .part-in { padding: 4px 14px 20px; }
-.part-in h4 { font-size: 16px; font-weight: 600; }
-.part-in h4 span { font-weight: 400; font-size: 14px; color: var(--soft); margin-left: 6px; }
-.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px; }
-.units li { padding: 14px 18px 15px; border-radius: 16px; background: var(--tile); }
-.units strong { display: block; font-weight: 600; }
-.units span, .levels p, .part-end { color: var(--soft); font-size: 14px; }
-.units span { display: block; margin-top: 2px; line-height: 1.5; }
-.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.levels.halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.levels > div { border-radius: 20px; overflow: hidden; background: var(--level); }
-.levels h4 { padding: 15px 20px 16px; font-size: 18px; letter-spacing: -0.02em; background: color-mix(in srgb, var(--blue) var(--deep, 13%), transparent); }
-.levels > div:nth-child(2) { --deep: 25%; } .levels > div:nth-child(3) { --deep: 38%; }
-.levels h4 span { display: block; margin: 2px 0 0; letter-spacing: -0.011em; color: color-mix(in srgb, var(--ink) 74%, transparent); }
-.levels .units { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; }
-.levels p { padding: 28px 20px; text-align: center; }
-.part-end { margin: 18px 6px 0; }
+.part-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 4px 12px; }
+.part-bar p { flex: 1; min-width: 180px; color: var(--soft); font-size: 14px; }
+.outline .part-bar .pick button { min-height: 44px; padding: 0 17px; font-size: 15px; }
+.part-more { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 10px auto 0; padding: 0 14px 0 18px; border: 0; border-radius: 99px; background: var(--pane); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.3s, opacity 0.3s; }
+.part-more:active { opacity: 0.55; }
+@media (hover: hover) { .part-more:hover { background: var(--pane-on); } }
+.part-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.5s var(--glide); }
+.part-more[aria-expanded="true"] svg { rotate: 180deg; }
+.part-later { padding: 14px 18px; color: var(--soft); font-size: 14px; }
+.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; }
+.units li { padding: 12px 16px; border-radius: 14px; background: var(--tile); }
+.unit-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.units strong { font-size: 15px; font-weight: 550; line-height: 1.35; }
+.unit-topics { display: block; margin-top: 4px; color: var(--soft); font-size: 14px; line-height: 1.5; }
 
 /* A written lesson in the outline is a link */
 .units .open { padding: 0; transition: background 0.3s; }
 .units .open:hover { background: color-mix(in srgb, var(--blue) 16%, var(--tile)); }
-.tray .units .open a { display: block; height: 100%; padding: 14px 18px 13px; border-radius: 16px; background: none; }
-.units em { display: flex; align-items: center; font-style: normal; font-size: 14px; font-weight: 500; margin-top: 8px; color: var(--blue); }
+.tray .units .open a { display: block; height: 100%; padding: 12px 16px; border-radius: 14px; background: none; }
+.units em { display: flex; flex: none; align-items: center; font-style: normal; font-size: 14px; font-weight: 500; color: var(--soft); }
+.units .open em { color: var(--blue); }
 .units em .arrow { width: 15px; margin-left: 6px; }
 .units a:hover .arrow { transform: translateX(4px); }
 
@@ -773,7 +772,7 @@ code, .code pre, .code dd, .code-guess input, .code-file, .code-status, .cm-edit
 /* The problem */
 .code-brief { min-width: 0; padding: 22px 24px 24px; }
 .code figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 0; text-align: left; margin: 0; max-width: none; color: var(--ink); font-size: 16px; }
-.code figcaption strong { font-size: 20px; font-weight: 600; letter-spacing: -0.024em; }
+.code figcaption > strong { font-size: 20px; font-weight: 600; letter-spacing: -0.024em; }
 .code figcaption em, .code-move em { font-style: normal; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--good); }
 .code figcaption small { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
 .code-level { font-size: 14px; color: var(--good); }
@@ -896,7 +895,7 @@ code, .code pre, .code dd, .code-guess input, .code-file, .code-status, .cm-edit
 .code-walk dt { font-size: 13px; color: var(--soft); }
 .code-walk dd { font-size: 14px; font-weight: 500; line-height: 1.45; }
 .code-teach { margin: 14px 24px 0; padding: 14px 18px 15px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 15%, transparent); animation: swap-in 0.45s var(--glide); }
-.code-teach strong { display: block; font-size: 14px; font-weight: 600; color: var(--blue); }
+.code-teach > strong { display: block; font-size: 14px; font-weight: 600; color: var(--blue); }
 .code-teach p { margin-top: 3px; max-width: 76ch; text-wrap: pretty; }
 .code-status { display: flex; align-items: center; gap: 4px 18px; min-height: 32px; padding: 4px 24px; margin-top: auto; background: var(--desk-bar); font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .code-status span { white-space: nowrap; }
@@ -1005,7 +1004,7 @@ code, .code pre, .code dd, .code-guess input, .code-file, .code-status, .cm-edit
 
 /* Math problems: components/Solve.tsx. They keep the simple form. */
 .solve figcaption { display: block; padding: 24px 28px 4px; }
-.solve figcaption strong { display: flex; align-items: center; gap: 12px; }
+.solve figcaption > strong { display: flex; align-items: center; gap: 12px; }
 .solve figcaption p { margin-top: 6px; max-width: 74ch; text-wrap: pretty; }
 .solve .code-do { padding: 20px 28px 24px; }
 .solve .code-help { padding-inline: 28px; }
@@ -1121,7 +1120,6 @@ button.stop:hover i { scale: 1.7; }
   .shelf { grid-template-columns: 1fr 1fr; }
   .tray li a { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 12px 18px; }
   .tray .trail-curve { grid-row: 2; grid-column: 1 / -1; margin: 0 10px; }
-  .levels, .levels.halves { grid-template-columns: minmax(0, 1fr); }
   .doc.scene { padding: 88px 0 16px; }
   .doc > .wrap, .doc > .wrap:has(.toc.shut) { grid-template-columns: minmax(0, 1fr); }
   .toc { display: none; }
@@ -1293,20 +1291,20 @@ button.stop:hover i { scale: 1.7; }
 .aim-steps button:active { opacity: 0.55; }
 @media (max-width: 640px) { .code-pictures { padding-inline: 18px; } .aim { padding: 18px 16px; } .aim-grid { gap: 4px; } }
 
-/* The contents on phones and tablets: components/Menu.tsx. The header has no room for a whole book below 1000px. */
+/* The contents on phones and tablets: components/Menu.tsx. The header has no room for the lessons below 900px, where the list beside the lesson goes too. */
 .menu-open { display: none; }
 .menu-open svg { stroke-width: 1.9; }
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
   .nav.with-menu > nav { display: none; }
   .menu-open { display: flex; padding: 0 17px 0 13px !important; width: auto !important; }
   .nav.with-menu { gap: 10px; }
 }
-/* A book with many lessons needs more room, so its menu comes sooner. */
-.nav.many nav a { white-space: nowrap; padding-inline: 10px; }
-@media (max-width: 1240px) {
-  .nav.many > nav { display: none; }
-  .nav.many .menu-open { display: flex; padding: 0 17px 0 13px !important; width: auto !important; }
-}
+/* A long book shows three lessons and “More”, which opens the same contents. */
+.nav.with-menu nav a { white-space: nowrap; }
+.nav-more { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 9px 0 12px; border: 0; border-radius: 99px; background: none; color: var(--soft); font: inherit; font-size: 15px; cursor: pointer; transition: color 0.3s, background 0.3s, opacity 0.3s; }
+.nav-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nav-more:active { opacity: 0.55; }
+@media (hover: hover) { .nav-more:hover { color: var(--ink); background: var(--pane); } }
 @media (max-width: 340px) { .menu-open { width: 44px !important; padding: 0 !important; font-size: 0; gap: 0; justify-content: center; } }
 .menu { position: fixed; inset: 74px max(18px, 50% - 580px) auto auto; width: min(380px, 100% - 36px); max-height: calc(100dvh - 92px); margin: 0; padding: 12px; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 24px; color: var(--ink); background: var(--shine), var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 30px 70px -24px rgb(0 0 0 / 0.55); }
 .menu:popover-open { animation: swap-in 0.35s var(--glide); }
@@ -1323,6 +1321,37 @@ button.stop:hover i { scale: 1.7; }
 .menu a[aria-current] i { background: var(--brand-orange); box-shadow: 0 0 0 4px rgb(255 138 32 / 0.18); }
 .menu .menu-home { justify-content: space-between; margin-top: 8px; padding-top: 10px; border-radius: 0; background: linear-gradient(90deg, transparent, var(--rule) 5% 95%, transparent) top / 100% 1px no-repeat; color: var(--ink) !important; }
 @media (hover: hover) { .menu a:hover { color: var(--ink) !important; } }
+
+/* The subject beside the logo, and the list of all subjects: components/Subjects.tsx. On phones the list is inside the contents. */
+.nav .mark:has(+ .subject-open) { margin-right: 0; }
+.subject-open { display: flex; align-items: center; gap: 5px; min-height: 44px; margin: 0 auto 0 -8px; padding: 0 9px 0 13px; border: 0; border-radius: 99px; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background 0.3s, opacity 0.3s; }
+.subject-open:active, .menu-subject:active { opacity: 0.55; }
+:is(.subject-open, .menu-subject) svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.5s var(--glide); }
+.subject-open:has(+ :popover-open) { background: var(--pane); }
+:is(.subject-open:has(+ :popover-open), .menu-subject[aria-expanded="true"]) svg { rotate: 180deg; }
+@media (hover: hover) { .subject-open:hover { background: var(--pane); } }
+.menu-subjects { inset: 74px auto auto max(18px, 50% - 580px); width: min(720px, 100% - 36px); }
+.subjects { display: grid; gap: 4px 8px; }
+.menu-subjects .subjects { grid-template-columns: 1fr 1fr; }
+.menu-subjects .subjects section:first-child { grid-column: 1 / -1; }
+.subjects h2 { margin: 10px 14px 4px; font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--soft); }
+.menu .subjects ul { margin: 0; padding: 0; background: none; }
+.subjects li { display: flex; align-items: center; border-radius: 14px; transition: background 0.3s; }
+.subjects li.here { background: var(--quiet); }
+.subjects li a:first-child { flex: 1; min-width: 0; min-height: 56px; }
+.subjects li a > span { min-width: 0; }
+.subjects b { display: block; font-size: 16px; font-weight: 500; color: var(--ink); }
+.subjects small { display: block; overflow: hidden; font-size: 14px; color: var(--soft); text-overflow: ellipsis; white-space: nowrap; }
+.menu .subjects .deep { flex: none; font-size: 14px; }
+@media (hover: hover) { .subjects li:hover { background: var(--quiet); } }
+.menu-subject { display: none; }
+@media (max-width: 640px) {
+  .subject-open.subject-open { display: none; }
+  .nav .mark.mark:has(+ .subject-open) { margin-right: auto; }
+  .menu-subject { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin-bottom: 8px; padding: 6px 14px; border: 0; border-radius: 14px; background: var(--quiet); color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; transition: opacity 0.3s; }
+  .menu-subject b { margin-right: auto; font-weight: 600; }
+  .menu-subject span { font-size: 14px; color: var(--soft); }
+}
 
 /* Whole words of code in tables, and enough room for a finger */
 .doc .facts code { overflow-wrap: break-word; }
@@ -1459,3 +1488,28 @@ button.stop:hover i { scale: 1.7; }
 .fig .ring-line.top { stroke: var(--ink); }
 @media (max-width: 640px) { .fig.small > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } .fig.small .fig-pane { margin-inline: auto; } .fig.small .fig-pane:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 7px); } .fig.small .fig-text { font-size: 17px; } }
 @media (min-width: 1100px) { .doc article > section > h3 ~ .fig { grid-column: 2; justify-self: stretch; } }
+/* Descriptive statistics */
+.bar.over { fill: color-mix(in srgb, var(--orange) 70%, transparent); } .bar.calm { fill: color-mix(in srgb, var(--blue) 42%, transparent); }
+.lab-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin: 14px 0 0; font-size: 15px; color: var(--soft); } .lab-key i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 4px; } .lab-key .on { background: var(--blue); } .lab-key .calm { background: color-mix(in srgb, var(--blue) 42%, transparent); }
+.lab-next { display: flex; justify-content: center; margin-top: 18px; } .lab-next .lab-guess { margin: 0; }
+.fig-bar { fill: color-mix(in srgb, var(--blue) 62%, var(--paper)); } .fig-bar.rain { fill: var(--ink); } .fig-bar.soft { fill: color-mix(in srgb, var(--blue) 26%, var(--paper)); } .fig-band { fill: color-mix(in srgb, var(--green) 16%, transparent); } .fig-band.wide { fill: color-mix(in srgb, var(--green) 9%, transparent); }
+.lab-tangent.mean { stroke: var(--blue); }
+.fig-ask { padding: 18px 18px 0; } .fig-ask .fig-pane { margin-inline: auto; } .fig-ask .fig-text { stroke: var(--surface); }
+
+/* Tablets and phones: fewer words, no hole beside three lessons, and targets for a finger. */
+@media (max-width: 1100px) {
+  button.theme:not(.menu-open) { width: 44px; padding: 0; justify-content: center; }
+  .nav .theme span { display: none; }
+  .nav .subject-open { margin-left: 2px; }
+}
+@media (max-width: 900px) {
+  .units:not(:has(.unit-topics)) { grid-template-columns: minmax(0, 1fr); }
+  .palette p { text-wrap: balance; }
+}
+@media (max-width: 640px) {
+  .outline .outline-top p, .outline .part[aria-expanded="true"] .lesson-name > span { display: none; }
+  .outline .part .lesson-name > span { display: block; font-size: 14px; line-height: 1.4; text-wrap: balance; }
+  .menu .subjects li a:first-child { min-height: 48px; }
+  .menu .subjects li:not(.here) small.count { display: none; }
+}
+@media (pointer: coarse) { .toc a { min-height: 44px; } }

@@ -7,6 +7,7 @@ import { Facts, P, Points, Terms } from "@/components/Text";
 import { Hinge, MapSpot, RushHours } from "@/components/math/coordinates";
 import { DayCircle, Sides, TownMap } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
+import { RoadStand } from "@/components/diagrams/questions";
 
 export const metadata: Metadata = { title: "Basic math: Coordinates and angles", description: "Find the best place on the map, and see why the day goes in waves." };
 
@@ -90,7 +91,7 @@ export default function Page() {
 
       <Topic of={2} id="check">
         <p>The new stand has a place on the map and a roof. The last questions mix points, distances, angles and waves. Make a small drawing first, wherever you can.</p>
-        <Sums of={exercises["coordinates/check"]} />
+        <Sums of={exercises["coordinates/check"]} figs={{ "co-fair": <RoadStand /> }} />
       </Topic>
     </Doc>
   );

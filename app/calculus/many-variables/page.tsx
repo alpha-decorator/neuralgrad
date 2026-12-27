@@ -7,6 +7,7 @@ import { Facts, P, Points, Steps, Terms } from "@/components/Text";
 import { SameHeights, TwoSlices } from "@/components/calculus/many-variables";
 import { CutOpen, Landscape } from "@/components/diagrams/calculus";
 import { exercises } from "@/lib/calculus-exercises";
+import { MapWithNumbers } from "@/components/diagrams/questions";
 
 export const metadata: Metadata = { title: "Calculus: Functions of many variables", description: "A tea machine with two dials. Draw a map of all its settings, and measure the slope of each dial." };
 
@@ -92,7 +93,7 @@ export default function Page() {
 
       <Topic of={0} id="check">
         <p>Several inputs, one output, and one slope for each dial. Before you calculate, ask which input is turned and which ones are held still.</p>
-        <Sums of={exercises["many-variables/check"]} />
+        <Sums of={exercises["many-variables/check"]} figs={{ "ca-c1-read": <MapWithNumbers /> }} />
       </Topic>
     </Doc>
   );

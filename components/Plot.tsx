@@ -137,7 +137,13 @@ type HandleProps = {
 };
 
 export function Handle({ cx, cy, label, value, min, max, text, tone = "line", small, onDrag, onKey, onRemove, onActive }: HandleProps) {
-  const grab = useRef<{ x: number; y: number } | null>(null);
+  const grab = useRef<{ x: number; y: number } | null>(null), knob = useRef<SVGGElement>(null);
+  // Browsers ignore touch-action inside an SVG. Without this, the page scrolls and takes the finger away from the handle.
+  useEffect(() => {
+    const g = knob.current!, hold = (e: TouchEvent) => { if (e.cancelable) e.preventDefault(); };
+    g.addEventListener("touchmove", hold, { passive: false });
+    return () => g.removeEventListener("touchmove", hold);
+  }, []);
   const local = (e: PointerEvent<SVGGElement>) => {
     const q = e.currentTarget.ownerSVGElement!.getBoundingClientRect();
     return { x: e.clientX - q.left, y: e.clientY - q.top };
@@ -150,7 +156,7 @@ export function Handle({ cx, cy, label, value, min, max, text, tone = "line", sm
     else if (onRemove && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); onRemove(); }
   };
   return (
-    <g
+    <g ref={knob}
       className={`handle on-${tone}${small ? " small" : ""}`} transform={`translate(${cx} ${cy})`}
       role="slider" tabIndex={0} aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={min} aria-valuemax={max} aria-valuetext={text}
       onPointerDown={(e) => {

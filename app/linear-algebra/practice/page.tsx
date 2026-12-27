@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Doc, Topic } from "@/components/Doc";
 import { Sums } from "@/components/Sums";
 import { problems } from "@/lib/algebra-problems";
+import { ThreePages } from "@/components/diagrams/questions";
 
 export const metadata: Metadata = { title: "Linear algebra: Practice set", description: "Twenty-four problems, from single steps to calculations out of machine learning." };
 
@@ -22,7 +23,7 @@ export default function Page() {
 
       <Topic of={7} id="really-hard">
         <p>Eight problems straight out of machine learning. The question explains every new word, and the calculation uses only what you have learned.</p>
-        <Sums of={problems["practice/really-hard"]} level="Really hard" />
+        <Sums of={problems["practice/really-hard"]} level="Really hard" figs={{ "la-pr-pages": <ThreePages /> }} />
         <p>You have done by hand what programs do millions of times: attention, ridge regression, page ranking, PCA, and the steps of gradient descent. Underneath, each of them was a system, a projection, or a direction that stays. The deep dive that follows is optional, and nothing later depends on it.</p>
       </Topic>
     </Doc>

@@ -10,6 +10,8 @@ import { problems } from "../lib/math-problems.ts";
 import { AIM_COLUMNS, AIM_ROWS, aims } from "../lib/numpy-aims.ts";
 import { code as python } from "../lib/python-code.ts";
 import { examples, hide } from "../lib/show-examples.ts";
+import { exercises as statisticsExercises } from "../lib/statistics-exercises.ts";
+import { problems as statisticsProblems } from "../lib/statistics-problems.ts";
 import { checkArgs } from "./check-args.mjs";
 
 // `npm run check-code -- math` checks only the math problems, `-- numpy` one book, and `-- numpy 1/3` the first third of it, so that several can run at the same time.
@@ -75,10 +77,10 @@ for (const a of Object.values(aims).flat()) {
   const want = Array.from({ length: AIM_ROWS * AIM_COLUMNS }, (_, i) => i).filter((i) => a.on(Math.floor(i / AIM_COLUMNS), i % AIM_COLUMNS));
   if (`${got}` !== `${want}`) no(a.say, `a[${a.answer}] selects ${got}`);
 }
-const work = (by) => JSON.parse(py.runPython(`import json, math\njson.dumps([float(v) for v in ${by}])`)), alike = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 0.006);
+const work = (by) => JSON.parse(py.runPython(`import json, math, statistics as st\njson.dumps([float(v) for v in ${by}])`)), alike = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 0.006);
 let sums = 0;
 const seen = new Set();
-for (const p of [...Object.values(problems), ...Object.values(exercises), ...Object.values(algebraProblems), ...Object.values(algebraExercises), ...Object.values(calculusProblems), ...Object.values(calculusExercises)].flat()) {
+for (const p of [...Object.values(problems), ...Object.values(exercises), ...Object.values(algebraProblems), ...Object.values(algebraExercises), ...Object.values(calculusProblems), ...Object.values(calculusExercises), ...Object.values(statisticsProblems), ...Object.values(statisticsExercises)].flat()) {
   if (seen.has(p.id)) no(p.id, "is the id of two problems");
   seen.add(p.id);
   const right = p.fields.map((x) => x.answer), all = [right];

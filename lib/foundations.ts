@@ -7,6 +7,7 @@ import { matplotlib } from "./matplotlib";
 import { numpy } from "./numpy";
 import { pandas } from "./pandas";
 import { python } from "./python";
+import { statistics, statisticsDeep } from "./statistics";
 
 /** `lesson` is set once it is written. */
 export type Unit = { name: string; topics: string[]; lesson?: Lesson };
@@ -35,16 +36,7 @@ const math: Part[] = [
   { name: "Basic math", about: "Skip it if you know your high school math.", lessons: done(mathLessons) },
   { name: "Linear algebra", about: "What vectors and matrices do to space.", levels: mathLevels(done(algebra), done(algebraDeep)) },
   { name: "Calculus and optimization", about: "How a model finds the way down.", levels: mathLevels(done(calculus), done(calculusDeep)) },
-  { name: "Descriptive statistics", about: "Describing the data you have.", levels: mathLevels([
-    u("Data and its types", "Descriptive and inferential", "Numeric, ordinal and categorical", "Frequency"),
-    u("Center", "Mean", "Median", "Mode"),
-    u("Position", "Quartiles", "Percentiles"),
-    u("Spread", "Range", "Variance", "Standard deviation", "IQR", "Outliers"),
-    u("Two categories", "Contingency tables", "Relative frequency"),
-    u("Two numbers", "Scatterplot", "Covariance", "Correlation", "Correlation is not causation"),
-  ], [
-    u("A number and a category", "Point-biserial correlation"),
-  ]) },
+  { name: "Descriptive statistics", about: "Describing the data you have.", levels: mathLevels(done(statistics), done(statisticsDeep)) },
   { name: "Probability", about: "Reasoning when you can’t be sure.", levels: mathLevels([
     u("Events", "Sample space", "Basic rules"),
     u("Conditional probability", "Multiplication rule", "Independence", "Law of total probability", "Bayes’ theorem"),

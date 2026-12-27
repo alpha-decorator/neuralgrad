@@ -209,6 +209,8 @@ Situation → idea → the learner tries it → what it showed → the proper na
 | **Linear algebra, Deep dive** (3 lessons and practice) | Gita finds an old map and a notebook in the storeroom | Quiet curiosity, for people who want to know what lies behind it |
 | **Calculus, Move on** (5 lessons and practice) | A tea machine with two dials and many complaints. Find the best setting | A search, step by step. The reader feels the slope before calculating it |
 | **Calculus, Deep dive** (2 lessons and practice) | Gita builds a test machine with two meters, then watches tea leaves in the pot | “Why does it work?”, still with small numbers |
+| **Descriptive statistics, Move on** (6 lessons and practice) | The first season of the fourth stand is over. The owner wants one page about it, short and true. Each lesson adds a line, and rain turns out to be behind most of the surprises. The umbrella shop next door is suspected without reason | Honest and a little suspicious: every number is right, and the question is what it hides. Show how it misleads before you name the better measure |
+| **Descriptive statistics, Deep dive** (1 lesson and practice) | The landlord wants one number for how much the weather matters | Calm, one idea in four steps: how much of the spread lies between the groups? |
 
 *Asked for Calculus:* momentum, RMSprop, Adam and the others get **no lesson here**. Gradient descent only names them at its end and says that the deep learning lessons will teach them.
 
@@ -218,7 +220,6 @@ The outline of each one is in `lib/foundations.ts`. All of 3.1 applies. The stor
 
 | Subject | Suggested story | What to take care of |
 |---|---|---|
-| **Descriptive statistics** | The fourth stand has been open for a season. The owner has pages of numbers and one question: “How was it?” | Show how one number can mislead (mean and median, one outlier). Every measure with its formula and by hand. Skewed data and two peaks belong here |
 | **Probability** | Rain, a delivery that may be late, guests who may come: the owner must decide without being sure | Intuition fails here, so let people guess first and then simulate it. Count before you use formulas. Bayes with natural numbers (“of 1,000 guests …”) before the formula. Markov chains stay in Deep dive |
 | **Inferential statistics** | Esha asks 40 guests and wants to speak for all of them | From a sample to everyone. Say exactly what a p-value and a confidence interval do **not** mean |
 | **Graphs** | The milk cart needs its best route through the town | Draw first, store second. Walking through a graph step by step suits an interactive |
@@ -344,14 +345,14 @@ Then add the brief here in this form, and copy the headings:
 5. **Review.** A second agent who hasn’t written it reads everything as a beginner, recalculates every number, looks at every page, and improves what it finds.
 6. **Report** to the owner in plain words. Commit, push and publish only after a clear yes.
 
-*Asked, since Descriptive statistics:* **two agents, one after the other**, for every new section.
+*Asked, for every section after Descriptive statistics:* **the main session writes, and one agent reviews.**
 
-1. **The writer** researches the subject, curates and structures it, reads the rules in `WRITING-BRIEF.md`, `LESSON-GUIDE.md` and `CLAUDE.md`, and then writes everything: text, exercises, interactives and diagrams, in the look of the site.
-2. **The reviewer** starts when the writer has finished, and hasn’t written any of it. It looks for what is wrong, missing or too much: facts and numbers, the structure, the words, the interactives, diagrams that are missing or not needed, and the UI on phone and laptop in both themes. It **fixes** what it finds, checks again and reports.
+1. **The main session does the writing part itself**, in this order: read `WRITING-BRIEF.md`, `LESSON-GUIDE.md` and `CLAUDE.md`; research the subject well, before anything is written; choose and structure; then write the text, the questions and the interactives, and add diagrams wherever they are needed, also in questions. It doesn’t hand any of this to an agent.
+2. **One reviewer agent** starts when everything is written. It looks for what is wrong, missing or could be better: facts and numbers, the structure, the words, the interactives, diagrams that are missing or not needed, and the UI on phone, tablet and laptop in both themes. It **fixes and improves** what it finds, checks again and reports.
 
-The session that starts them gives each a clear task, checks the result itself and reports to the owner. No more agents than these two, to keep the token use low.
+The main session then checks the result itself and reports to the owner. No more agents than this one, to keep the token use low.
 
-**Checklist of the writer, before the review**
+**Checklist before the review**
 
 - [ ] Does each topic begin with a situation, and does the reader need the idea before it comes?
 - [ ] Do the `then` questions tell the story without the text?
@@ -372,6 +373,7 @@ New requests go to the top, with the date and the section. Then change the rule 
 | Date | Where | Request |
 |---|---|---|
 | 28 Dec 2026 | All | Show where an idea helps in AI, ML and DL, whenever it is important, but not too much, so that learners stay engaged |
+| 28 Dec 2026 | All, after Descriptive statistics | The main session researches and writes everything itself, and one agent reviews and improves it. Replaces the two agents |
 | 28 Dec 2026 | All, from Descriptive statistics on | Two agents for each new section: the first researches and writes, the second investigates and improves |
 | 28 Dec 2026 | All | Whenever a concept will be hard for a beginner, add the best diagram: from the internet or our own. Not everywhere |
 | 28 Dec 2026 | All, from the next section on | A diagram in a question of “Check yourself” or at the end of a section, only when the question itself demands one |

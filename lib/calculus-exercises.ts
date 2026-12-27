@@ -56,6 +56,13 @@ export const exercises: Record<string, Problem[]> = {
       s([0.8, 0.4], "[0.8, 0.4]", "The sizes are right. Both slopes are negative, so the complaints fall."),
       s([-0.4, -0.8], "[-0.4, -0.8]", "The two are swapped. The heat is far from 5, so its slope is the larger one."),
     ] },
+    { id: "ca-c1-read", title: "Read the map", level: "Moderate", ask: "The map shows the contour lines of a function $f(x, y)$ with their numbers. The ground is a flat slope, so the lines are straight. How high is it at the point $P$? And what are the two partial derivatives there?", fields: [{ label: "Height at $P$", answer: 30 }, { label: "By $x$", answer: 5 }, { label: "By $y$", answer: 10 }], by: "[30, (40-30)/(4-2), (40-30)/(3-2)]", hint: "Go from $P$ straight to the right until you meet the next line. How much higher is it there, and how far did you go? Then do the same straight up.", steps: ["$P$ lies on the line with the number 30.", "To the right, the next line is met at $(4, 2)$. That is 10 higher after 2 steps: $\\frac{10}{2} = 5$.", "Upward, the next line is met at $(2, 3)$. That is 10 higher after 1 step: $\\frac{10}{1} = 10$."], slips: [
+      s([30, 10, 5], "[30, (40-30)/(3-2), (40-30)/(4-2)]", "The height is right, but the two slopes are swapped. For the slope by $x$, go to the right, and leave $y$ as it is."),
+      s([30, 10, 10], "[30, 40-30, 40-30]", "The height is right. From one line to the next, it is always 10 higher. Divide that by the distance you walk to get there."),
+      s([30, 2, 1], "[30, 4-2, 3-2]", "The height is right. 2 and 1 are the distances to the next line. The slope is the 10 in height divided by them."),
+      s([30, 0.2, 0.1], "[30, 2/10, 1/10]", "The height is right. You divided the distance by the height. A slope is the height divided by the distance."),
+      s([30, -5, -10], "[30, (30-40)/2, (30-40)/1]", "The height is right. To the right and upward, the numbers on the lines grow. So both slopes are positive."),
+    ] },
     { id: "ca-c1-hold", title: "Find the slice", level: "Moderate", ask: "Let $f(x, y) = x^2 + xy + y^2$. Hold $y$ at 4. For which $x$ is the slope of this slice 0? And what is the height of the slice there?", fields: [{ label: "$x$", answer: -2 }, { label: "Height", answer: 12 }], by: "[-2, 4-8+16]", hint: "Put $y = 4$ in first. Then you have a function with one input.", steps: ["With $y = 4$: $x^2 + 4x + 16$, and the slope is $2x + 4$.", "It is 0 for $x = -2$.", "The height: $4 - 8 + 16 = 12$."], slips: [
       s([2, 28], "[2, 28]", "From $2x + 4 = 0$ follows $2x = -4$. Watch the sign."),
       s([0, 16], "[0, 16]", "You left out the mixed part. $xy$ becomes $4x$ and brings the slope 4."),

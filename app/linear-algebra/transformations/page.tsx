@@ -7,6 +7,7 @@ import { Facts, P, Terms } from "@/components/Text";
 import { MoveSign, TwoCards } from "@/components/algebra/transformations";
 import { FiveSigns, TurnColumns } from "@/components/diagrams/algebra";
 import { exercises } from "@/lib/algebra-exercises";
+import { MovedSquare } from "@/components/diagrams/questions";
 
 export const metadata: Metadata = { title: "Linear algebra: Linear transformations", description: "One letter becomes every sign. Four numbers say where each point goes." };
 
@@ -99,7 +100,7 @@ export default function Page() {
 
       <Topic of={2} id="check">
         <P>{"The painter is happy: every wish is a small matrix now. If you ever forget which number goes where, ask the two questions again. Where does $(1, 0)$ land? Where does $(0, 1)$ land?"}</P>
-        <Sums of={exercises["transformations/check"]} />
+        <Sums of={exercises["transformations/check"]} figs={{ "la-read": <MovedSquare /> }} />
       </Topic>
     </Doc>
   );

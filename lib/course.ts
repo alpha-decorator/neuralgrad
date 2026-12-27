@@ -7,6 +7,7 @@ import { matplotlib } from "./matplotlib";
 import { numpy } from "./numpy";
 import { pandas } from "./pandas";
 import { python } from "./python";
+import { statistics, statisticsDeep } from "./statistics";
 
 /** `tracks` is the outline of a section whose lessons are not written yet. */
 export type Section = { id: string; name: string; intro: string; lessons: Lesson[]; tracks?: Track[] };
@@ -40,7 +41,7 @@ export const basics: Lesson[] = [
 ];
 
 /** A book is a run of lessons that lead into each other, and the place to return to after the last one. */
-export const books = { basics: { lessons: basics, home: "/#curriculum" }, python: { lessons: python, home: "/#foundations" }, numpy: { lessons: numpy, home: "/#foundations" }, pandas: { lessons: pandas, home: "/#foundations" }, matplotlib: { lessons: matplotlib, home: "/#foundations" }, math: { lessons: math, home: "/#foundations" }, algebra: { lessons: algebra, home: "/#foundations" }, algebraDeep: { lessons: algebraDeep, home: "/#foundations" }, calculus: { lessons: calculus, home: "/#foundations" }, calculusDeep: { lessons: calculusDeep, home: "/#foundations" } };
+export const books = { basics: { lessons: basics, home: "/#curriculum" }, python: { lessons: python, home: "/#foundations" }, numpy: { lessons: numpy, home: "/#foundations" }, pandas: { lessons: pandas, home: "/#foundations" }, matplotlib: { lessons: matplotlib, home: "/#foundations" }, math: { lessons: math, home: "/#foundations" }, algebra: { lessons: algebra, home: "/#foundations" }, algebraDeep: { lessons: algebraDeep, home: "/#foundations" }, calculus: { lessons: calculus, home: "/#foundations" }, calculusDeep: { lessons: calculusDeep, home: "/#foundations" }, statistics: { lessons: statistics, home: "/#foundations" }, statisticsDeep: { lessons: statisticsDeep, home: "/#foundations" } };
 export type Book = keyof typeof books;
 
 export const sections: Section[] = [

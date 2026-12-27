@@ -7,6 +7,7 @@ import { Facts, P, Steps, Terms } from "@/components/Text";
 import { SlopeDiary, TwoMoments, Valley } from "@/components/math/derivatives";
 import { FlatThree, ProductArea } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
+import { CartCurve, WallYard } from "@/components/diagrams/questions";
 
 export const metadata: Metadata = { title: "Basic math: Derivatives", description: "How fast is the milk cart right now, and which price earns the most?" };
 
@@ -94,7 +95,7 @@ export default function Page() {
 
       <Topic of={4} id="check">
         <p>A derivative is the answer to one question: if I change this a little, what happens to that? Keep this question in mind, and the exercises become easier to read.</p>
-        <Sums of={exercises["derivatives/check"]} />
+        <Sums of={exercises["derivatives/check"]} figs={{ "dr-read": <CartCurve />, "dr-rope": <WallYard /> }} />
       </Topic>
     </Doc>
   );

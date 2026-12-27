@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Doc, Topic } from "@/components/Doc";
 import { Sums } from "@/components/Sums";
 import { problems } from "@/lib/calculus-problems";
+import { OpenBox } from "@/components/diagrams/questions";
 
 export const metadata: Metadata = { title: "Calculus: Practice set", description: "Twenty-four problems, from single slopes to the training step of a small network." };
 
@@ -16,7 +17,7 @@ export default function Page() {
 
       <Topic of={5} id="hard">
         <p>These need two or three steps, and nobody tells you which tool to use. Write down the chain first: what depends on what?</p>
-        <Sums of={problems["practice/hard"]} level="Hard" />
+        <Sums of={problems["practice/hard"]} level="Hard" figs={{ "ca-pr-box": <OpenBox /> }} />
         <p>Did you check your results? Move one input by 0.01 and look at the change. It should fit the slope that you worked out.</p>
       </Topic>
 

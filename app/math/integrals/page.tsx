@@ -7,6 +7,7 @@ import { Facts, P, Terms } from "@/components/Text";
 import { FillArea, Pieces } from "@/components/math/integrals";
 import { AreaMinus, BusArea, Slanted } from "@/components/diagrams/math";
 import { exercises } from "@/lib/math-exercises";
+import { SpeedLines } from "@/components/diagrams/questions";
 
 export const metadata: Metadata = { title: "Basic math: Integrals", description: "The cart shows only its speed. Find out how far it went." };
 
@@ -77,7 +78,7 @@ export default function Page() {
 
       <Topic of={5} id="check">
         <p>An integral is a sum of heights times widths. Look for these two in every exercise, whether it is about a waiting time, a curve that judges a model, or a cart that must stop in time.</p>
-        <Sums of={exercises["integrals/check"]} />
+        <Sums of={exercises["integrals/check"]} figs={{ "in-read": <SpeedLines /> }} />
       </Topic>
     </Doc>
   );

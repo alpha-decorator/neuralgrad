@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { solve, solved } from "@/lib/place";
 
 /** A math problem, with every text already turned into HTML by lib/say.ts. */
-export type Shown = { id: string; title: string; level: string; ask: string; fields: { label?: string; answer: number }[]; slips: { got: number[]; teach: string }[]; hint: string; steps: string[] };
+export type Shown = { id: string; title: string; level: string; ask: string; fields: { label?: string; answer: number }[]; slips: { got: number[]; teach: string }[]; hint: string; steps: string[]; /** A diagram that belongs to the question. */ fig?: ReactNode };
 
 const near = (a: number, b: number) => Math.abs(a - b) <= 0.006;
 /** Reads 4, -2.5, 2,5, 1/3 and 45°. */
@@ -24,7 +24,7 @@ function guess(got: number[], want: number[], names: string[]): string {
   return "That isn’t it. Compare your first step with the one below.";
 }
 
-export function Solve({ id, title, level, ask, fields, slips, hint, steps }: Shown) {
+export function Solve({ id, title, level, ask, fields, slips, hint, steps, fig }: Shown) {
   const [text, setText] = useState(fields.map(() => "")), [teach, setTeach] = useState(""), [right, setRight] = useState(false), [done, setDone] = useState(false);
   const [tries, setTries] = useState(0), [open, setOpen] = useState(0), [help, setHelp] = useState(false);
   useEffect(() => setDone(solved(`math-${id}`)), [id]);
@@ -45,6 +45,7 @@ export function Solve({ id, title, level, ask, fields, slips, hint, steps }: Sho
   return (
     <figure className="panel code task solve" data-task={`math-${id}`}>
       <figcaption><strong>{title}<small>{level}</small>{done && <em>Solved</em>}</strong><p dangerouslySetInnerHTML={{ __html: ask }} /></figcaption>
+      {fig}
       <form onSubmit={check}>
         <div className={fields.length === 4 ? "solve-in four" : "solve-in"}>{fields.map((f, i) => (
           <label key={i}><span dangerouslySetInnerHTML={{ __html: f.label ?? "Your answer" }} />

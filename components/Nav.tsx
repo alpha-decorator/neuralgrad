@@ -9,12 +9,16 @@ type Props = {
   links: { href: string; name: string }[];
   /** The current page, when the links are pages. */
   here?: string;
+  /** The other lessons, when a book has too many for the header: a button that opens the contents. */
+  more?: boolean;
   action?: { href: string; name: string };
+  /** Stands beside the logo: the open subject, and the way to the others. */
+  subject?: ReactNode;
   /** Takes the place of the links where they don’t fit. */
   menu?: ReactNode;
 };
 
-export function Nav({ links, here: page, action, menu }: Props) {
+export function Nav({ links, here: page, action, subject, more, menu }: Props) {
   const [here, setHere] = useState(page);
   const [dark, setDark] = useState(false);
   const [away, setAway] = useState(false);
@@ -52,12 +56,14 @@ export function Nav({ links, here: page, action, menu }: Props) {
   return (
     <>
       <i className="progress" aria-hidden />
-      <header className={`nav${menu ? " with-menu" : ""}${links.length > 8 ? " many" : ""}${dark ? " dark" : ""}${away ? " away" : ""}${snap ? " snap" : ""}${glass ? " glass" : ""}`} onFocus={() => setAway(false)}>
+      <header className={`nav${menu ? " with-menu" : ""}${dark ? " dark" : ""}${away ? " away" : ""}${snap ? " snap" : ""}${glass ? " glass" : ""}`} onFocus={() => setAway(false)}>
         <Link className="mark" href="/"><Logo /></Link>
+        {subject}
         {links.length > 0 && <nav aria-label={page ? "Lessons" : "On this page"}>
           {links.map(({ href, name }) => href.startsWith("#")
             ? <a key={href} href={href} aria-current={here === href ? "true" : undefined}>{name}</a>
             : <Link key={href} href={href} className={href.startsWith("/#") ? "up" : undefined} aria-current={here === href ? "page" : undefined}>{name}</Link>)}
+          {more && <button className="nav-more" popoverTarget="menu">More<svg viewBox="0 0 16 16" aria-hidden><path d="M4 6.5l4 4 4-4" /></svg></button>}
         </nav>}
         {menu}
         <ThemeButton />

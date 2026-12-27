@@ -35,6 +35,7 @@ Rules that the user decided:
 | Basic math | Functions, Sets and sums, Coordinates, Counting, Derivatives, Integrals, Vectors, Matrices, Practice (`app/math/`) | The tea business plans a fourth stand, and each lesson solves one part of the plan |
 | Linear algebra | Move on: Systems, Spaces, Movements, Products, Orthogonality, Eigenvectors, SVD, Practice. Deep dive: Null space, Gram-Schmidt, Similarity, Practice (`app/linear-algebra/`) | Move on: the fourth stand gets a character of its own. Deep dive: an old map and a notebook from the storeroom |
 | Calculus | Move on: Many inputs, Gradient, Chain rule, Critical points, Gradient descent, Practice. Deep dive: Jacobian and Hessian, Divergence and curl, Practice (`app/calculus/`) | Move on: a tea machine with two dials, a repaired heater, an old hotel machine, and a walk in the fog. Deep dive: a test machine with two meters, and tea leaves in a pot |
+| Descriptive statistics | Move on: Data and its types, Center, Position, Spread, Two categories, Two numbers, Practice. Deep dive: A number and a category, Practice (`app/statistics/`) | Move on: one honest page about the first season of the fourth stand. Deep dive: one number for how much the weather matters |
 
 Never give a mystery away early: not in the text, not in the outline, and not in a comment that the home page shows. In NumPy it is what the picture shows, and in Pandas the real cause.
 
@@ -125,7 +126,7 @@ The user asked for this, for all sections written from now on: a question in “
 - **Only when the question itself demands one**: the learner has to read something from the picture (a graph, an angle, a network, a region), or the situation can’t be described clearly in one or two sentences. If the question is clear in words, leave it out.
 - **It explains the question, never the answer.** Show what is given and mark what is asked with a question mark. Don’t draw or label the result, and don’t give it away in the caption or in the description for screen readers. The description must still hold everything that is needed to solve the question.
 - The rules of part 4 hold here too: search for the best kind, draw it or take a free one, use the numbers of the question, and check it in both themes and at 390 pixels.
-- Exercises have no place for a diagram yet. The first one that needs it adds an optional field. `Solve` runs in the browser and the diagrams are drawn on the server, so pass the finished picture to it, and don’t import the tools of `components/diagrams/draw.tsx` there.
+- In math lessons, `<Sums of={…} figs={{ "exercise-id": <Picture /> }} />` shows it between the question and the answer boxes. Those of Basic math, Linear algebra and Calculus are in `components/diagrams/questions.tsx`. Those of Descriptive statistics are at the end of `components/diagrams/statistics.tsx`. Read the hint first: if it tells the learner to draw the situation, the drawing is the exercise, so leave the diagram out.
 
 ## 6. Writing style
 
@@ -202,4 +203,6 @@ The id of a sample or exercise is also the key of the learner’s saved code, so
 7. Check:
    - `npm run typecheck` and `npm run build` (after removing a page, build first),
    - `npm run check-code -- <book>`, for Matplotlib in four parts (`-- matplotlib 1/4` and so on),
-   - in the browser: each new sample and one exercise, at 1280 and 390 pixels, dark and light.
+   - in the browser: each new sample and one exercise, at 1280 and 390 pixels, dark and light,
+   - each interactive to its goal and beyond it: with the mouse, with a touch drag at 390 pixels, and with the keyboard. If the goal is one exact value and a step is under 8 pixels on a phone, add buttons for a single step (`OneCup` in `components/statistics/kit.tsx`),
+   - the sentence of each slip, by counting it again. `by` proves only its numbers, not what the text says about them.

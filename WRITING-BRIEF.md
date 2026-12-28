@@ -387,6 +387,8 @@ New requests go to the top, with the date and the section. Then change the rule 
 
 | Date | Where | Request |
 |---|---|---|
+| 28 Dec 2026 | All | At the end of a section, report with the sources and ask. Commit, push and publish only after a yes |
+| 28 Dec 2026 | All pages | A learner can change the subject from the header, and the header leads on to the next one. At most three lessons in it, the rest behind “More”. Minimal and professional on phone, tablet and laptop |
 | 28 Dec 2026 | Pandas and Matplotlib, Deep dive | The same as for Python and NumPy |
 | 28 Dec 2026 | Code, all levels | Beginner-friendly above all, in story style. Every method with all its parameters, and the math where there is any. More content is fine, if it is well made and structured, and a little formal where needed. Python Deep dive comes first |
 | 28 Dec 2026 | Graphs | Written in the same way as Inferential statistics, with more diagrams and more interactives, if they help. Search first for the interaction that teaches best |

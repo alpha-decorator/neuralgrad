@@ -4,19 +4,27 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { books, type Book } from "@/lib/course";
 import type { Args } from "@/lib/args";
 import { args as matplotlibArgs } from "@/lib/matplotlib-args";
+import { args as matplotlibDeepArgs } from "@/lib/matplotlib-deep-args";
 import { args as numpyArgs } from "@/lib/numpy-args";
+import { args as numpyDeepArgs } from "@/lib/numpy-deep-args";
+import { terms as numpyDeep } from "@/lib/numpy-deep-terms";
 import { args as pandasArgs } from "@/lib/pandas-args";
+import { args as pandasDeepArgs } from "@/lib/pandas-deep-args";
 import { args as pythonArgs } from "@/lib/python-args";
+import { args as deepArgs } from "@/lib/python-deep-args";
+import { terms as matplotlibDeep } from "@/lib/matplotlib-deep-terms";
 import { terms as matplotlib } from "@/lib/matplotlib-terms";
 import { terms as numpy } from "@/lib/numpy-terms";
+import { terms as pandasDeep } from "@/lib/pandas-deep-terms";
 import { terms as pandas } from "@/lib/pandas-terms";
+import { terms as pythonDeep } from "@/lib/python-deep-terms";
 import { terms as python } from "@/lib/python-terms";
 import { finish, finished, forget, keep, resume, solved } from "@/lib/place";
 import { Arrow } from "./Arrow";
 import { Toc } from "./Toc";
 import { Trail } from "./Trail";
 
-const functions: Partial<Record<Book, Args>> = { python: pythonArgs, numpy: numpyArgs, pandas: pandasArgs, matplotlib: matplotlibArgs };
+const functions: Partial<Record<Book, Args>> = { python: pythonArgs, pythonDeep: deepArgs, numpy: numpyArgs, numpyDeep: numpyDeepArgs, pandas: pandasArgs, pandasDeep: pandasDeepArgs, matplotlib: matplotlibArgs, matplotlibDeep: matplotlibDeepArgs };
 /** Text in which code stands between ` signs. */
 const Said = ({ text }: { text: string }) => text.split("`").map((t, i) => (i % 2 ? <code key={i}>{t}</code> : t));
 const END = "finish", Now = createContext<{ cur: string; book: Book }>({ cur: "", book: "basics" });
@@ -131,7 +139,7 @@ export function Stage({ book, at, lead, children }: { book: Book; at: number; le
 export function Topic({ of, id, children }: { of: number; id: string; children: ReactNode }) {
   const { cur, book } = useContext(Now), all = books[book].lessons[of].topics, n = all.findIndex((t) => t.id === id), topic = all[n];
   const key = `${books[book].lessons[of].href.split("/").pop()}/${id}`, calls = functions[book]?.[key];
-  const words = ({ python, numpy, pandas, matplotlib } as Partial<Record<Book, typeof python>>)[book]?.[key];
+  const words = ({ python, pythonDeep, numpy, numpyDeep, pandas, pandasDeep, matplotlib, matplotlibDeep } as Partial<Record<Book, typeof python>>)[book]?.[key];
   return <section id={id} hidden={cur !== id} style={{ counterReset: `topic ${n + 1} part` }}>
     <p className="step-at">Step {n + 1} of {all.length}</p><h2>{topic.name}</h2>
     {children}

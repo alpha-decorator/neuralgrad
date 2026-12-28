@@ -21,15 +21,15 @@ import { problems as graphProblems } from "../lib/graphs-problems.ts";
 import { checkArgs } from "./check-args.mjs";
 
 // `npm run check-code -- math` checks only the math problems, `-- numpy` one book, and `-- numpy 1/3` the first third of it, so that several can run at the same time.
-const names = ["python", "numpy", "pandas", "matplotlib"], some = names.filter((x) => process.argv.includes(x)), books = some.length || process.argv.includes("math") ? some : names;
-const exported = { python: "code", numpy: "np", pandas: "pd", matplotlib: "plt" }, code = {}, inText = {};
+const names = ["python", "python-deep", "numpy", "numpy-deep", "pandas", "pandas-deep", "matplotlib", "matplotlib-deep"], some = names.filter((x) => process.argv.includes(x)), books = some.length || process.argv.includes("math") ? some : names;
+const exported = { python: "code", "python-deep": "deep", numpy: "np", "numpy-deep": "nd", pandas: "pd", "pandas-deep": "pdx", matplotlib: "plt", "matplotlib-deep": "pltx" }, code = {}, inText = {};
 for (const b of books) {
   Object.assign(code, (await import(`../lib/${b}-code.ts`))[exported[b]]);
   for (const [k, s] of Object.entries((await import(`../lib/${b}-shown.ts`)).shown)) inText[`${b} ${k}`] = s;
 }
 const py = await loadPyodide({ indexURL: `public/pyodide/${version}/` });
 py.runPython(readFileSync("public/py/harness.py", "utf8"));
-for (const n of ["numpy", ...(books.some((b) => names.indexOf(b) > 1) ? ["pandas"] : []), ...(books.includes("matplotlib") ? ["matplotlib"] : [])]) { await py.loadPackage(n, { messageCallback() {} }); py.globals.get("prepare")(n); }
+for (const n of ["numpy", ...(books.some((b) => names.indexOf(b) > 3) ? ["pandas"] : []), ...(books.some((b) => b.startsWith("matplotlib")) ? ["matplotlib"] : [])]) { await py.loadPackage(n, { messageCallback() {} }); py.globals.get("prepare")(n); }
 const [part, of] = process.argv.find((x) => /^\d\/\d$/.test(x))?.split("/").map(Number) ?? [1, 1], mine = Object.values(code).filter((_, i) => i % of === part - 1);
 const handle = py.globals.get("handle"), show = process.argv.includes("--show");
 let bad = 0, slips = 0, shown = 0, changes = 0;

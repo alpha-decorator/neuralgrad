@@ -800,6 +800,7 @@ code, .code pre, .code dd, .code-guess input, .code-file, .code-status, .cm-edit
 .code-top { display: flex; align-items: stretch; justify-content: space-between; gap: 12px; min-height: 44px; background: var(--desk-bar); }
 .code-top > div { display: flex; min-width: 0; }
 .code-top > div:first-child { overflow-x: auto; scrollbar-width: none; }
+.code-top > div:last-child { flex: none; }
 .code-file { position: relative; flex: none; border: 0; background: none; cursor: pointer; min-height: 44px; padding: 0 18px; font-size: 13px; color: var(--soft); transition: background 0.3s, color 0.3s, opacity 0.3s; }
 .code-file[aria-pressed="true"] { background: var(--desk); color: var(--ink); }
 .code-file[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--blue); }
@@ -1477,6 +1478,7 @@ button.stop:hover i { scale: 1.7; }
 .fig figcaption { margin: 16px auto 0; max-width: 620px; font-size: 15px; line-height: 1.5; color: var(--soft); text-wrap: pretty; } .fig figcaption strong { color: var(--ink); font-weight: 600; }
 .fig-text { font-size: 14px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
 .fig-text.soft { font-weight: 400; fill: var(--soft); } .fig-text.var { font-style: italic; font-size: 15px; }
+.fig-plain .fig-text { stroke: none; }
 .fig-dot { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; } .fig-dot.blue { fill: var(--blue); } .fig-dot.orange { fill: var(--orange); } .fig-dot.green { fill: var(--green); }
 .fig-box { fill: var(--pane); stroke: var(--edge); stroke-width: 1.5; } .fig-box.blue { fill: color-mix(in srgb, var(--blue) 12%, transparent); }
 .fig-ring { fill: none; stroke: var(--soft); stroke-width: 1.5; } .fig-ring.on { stroke: var(--orange); stroke-width: 2; }

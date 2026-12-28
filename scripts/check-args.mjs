@@ -1,9 +1,9 @@
 // Finds functions and keywords that a lesson uses, but no topic so far has explained.
 import { readFileSync } from "node:fs";
 
-const exported = { python: "code", numpy: "np", pandas: "pd", matplotlib: "plt" };
+const exported = { python: "code", "python-deep": "deep", numpy: "np", "numpy-deep": "nd", pandas: "pd", "pandas-deep": "pdx", matplotlib: "plt", "matplotlib-deep": "pltx" };
 /** What a learner may already know when a book begins. */
-const before = { python: [], numpy: ["python"], pandas: ["python"], matplotlib: ["python", "numpy", "pandas"] };
+const before = { python: [], "python-deep": ["python"], numpy: ["python"], "numpy-deep": ["python", "numpy"], pandas: ["python"], "pandas-deep": ["python", "numpy", "pandas"], matplotlib: ["python", "numpy", "pandas"], "matplotlib-deep": ["python", "numpy", "pandas", "matplotlib"] };
 /** The first charts are only looked at. The topic after it explains them. */
 const later = new Set(["matplotlib first-plot/why"]);
 const plain = (name) => (name.includes(".") ? `.${name.split(".").pop()}` : name);
@@ -11,19 +11,23 @@ const named = (call) => [...call.matchAll(/([A-Za-z_][\w.]*|\))\s*\(|(\.\w+)\(/g
 
 const FIND = `
 import ast, json, inspect, builtins
-def used(src):
+def used(src, others="[]"):
     t, out = ast.parse(src), []
-    mine = {n.name for n in ast.walk(t) if isinstance(n, (ast.FunctionDef, ast.ClassDef))} | {a.arg for n in ast.walk(t) if isinstance(n, ast.FunctionDef) for a in n.args.args}
+    trees = [t] + [ast.parse(o) for o in json.loads(others)]
+    every = [n for x in trees for n in ast.walk(x)]
+    # What a program defines itself needs no explanation: its functions, classes and parameters, and names or attributes that hold a function.
+    mine = {n.name for n in every if isinstance(n, (ast.FunctionDef, ast.ClassDef))} | {a.arg for n in every if isinstance(n, (ast.FunctionDef, ast.Lambda)) for a in n.args.args}
+    mine |= {"." + n for n in mine} | {n.id for n in every if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)} | {"." + n.attr for n in every if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)}
     for n in ast.walk(t):
         if isinstance(n, ast.Call):
             f = n.func
             name = f.id if isinstance(f, ast.Name) else "." + f.attr if isinstance(f, ast.Attribute) else None
-            if name and name not in mine and not name.endswith("Error"): out.append([name, [k.arg for k in n.keywords if k.arg] if name != ".agg" else []])
+            if name and name not in mine and not name.endswith("Error"): out.append([name, [k.arg for k in n.keywords if k.arg] if name not in (".agg", ".assign") else []])
     return json.dumps(out)
 def real(call):
     # Compares a call as the lesson writes it with the function itself.
     import re
-    who = re.match(r"[\\w.]+", call).group()
+    who = re.match(r"[\\w.]*", call).group()
     first, *rest = who.split(".")
     space = {}
     for line in ("import numpy as np", "import pandas as pd", "import matplotlib.pyplot as plt", "import math, json, csv, random"):
@@ -63,7 +67,8 @@ export async function checkArgs(py, book, no) {
   for (const b of before[book]) await learn(b);
   const code = (await import(`../lib/${book}-code.ts`))[exported[book]], { shown } = await import(`../lib/${book}-shown.ts`), { args } = await import(`../lib/${book}-args.ts`);
   const keys = new Set();
-  for (const l of (await import(`../lib/${book}.ts`))[book]) {
+  const [subject, deep] = book.split("-"), outline = (await import(`../lib/${subject}.ts`))[deep ? `${subject}Deep` : subject];
+  for (const l of outline) {
     const src = readFileSync(`app${l.href}/page.tsx`, "utf8"), lists = Object.fromEntries([...src.matchAll(/const (\w+) = \[([^\]]*)\]/g)].map((m) => [m[1], m[2]]));
     for (const part of src.split("<Topic ").slice(1)) {
       const key = `${l.href.split("/").pop()}/${part.match(/id="([\w-]+)"/)[1]}`;
@@ -72,7 +77,7 @@ export async function checkArgs(py, book, no) {
       for (const m of part.replace(/<Problems of=\{(\w+)\}/g, (_, n) => lists[n]).matchAll(new RegExp(`\\b(${exported[book]}|shown)\\.(\\w+)`, "g"))) {
         const s = m[1] === "shown" ? shown[m[2]] : code[m[2]];
         for (const text of [s?.fails ? "" : s?.code, s?.task?.solution, s?.move?.solution]) {
-          let found; try { found = JSON.parse(used(text ?? "")); } catch { continue; }
+          let found; try { found = JSON.parse(used(text ?? "", JSON.stringify(Object.entries(s?.files ?? {}).filter(([f]) => f.endsWith(".py")).map(([, x]) => x).concat(s?.task?.solution ?? [])))); } catch { continue; }
           for (const [name, words] of found) {
             const list = known.get(name);
             if (!list) { no(`${book} ${key}`, `nobody has explained ${name}()`); known.set(name, new Set(words)); }

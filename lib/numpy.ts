@@ -38,3 +38,62 @@ export const numpy: Lesson[] = [
     { id: "really-hard", name: "Really hard", keep: "Softmax, convolution and attention are a few lines of array math.", then: "An array holds only numbers, without names. What about data with names, dates and gaps?" },
   ] },
 ];
+
+/** The “Deep dive” level. A new mystery with the same rule: say nothing here about what is in the night of pictures, because the home page shows this text. */
+export const numpyDeep: Lesson[] = [
+  { name: "Many dimensions", short: "Dimensions", href: "/numpy/dimensions", about: "Forty pictures arrive in one file. Learn to calculate with all of them at once.", goals: ["Load and save arrays in NumPy’s own file format", "Summarize along one or several axes", "Add, move and swap dimensions", "Predict the shape of every calculation", "Find the broadcasting mistake that gives no error"], topics: [
+    { id: "film", name: "A night of pictures", keep: "A pile of pictures has three dimensions: picture, row, column.", then: "One picture shows mostly noise. What do forty of them show together?" },
+    { id: "axes", name: "Several axes", keep: "Every axis you name disappears. You can name more than one.", then: "You have one number for each picture. How do you give it the right shape to subtract it?" },
+    { id: "moving", name: "Adding and moving dimensions", keep: "None adds a dimension of size 1. moveaxis puts one in another place.", then: "How does NumPy decide whether two shapes fit together?" },
+    { id: "rule", name: "The broadcasting rule", keep: "Compare the shapes from the right. Two sizes fit if they are equal, or if one of them is 1.", then: "A wrong shape gives an error. Always?" },
+    { id: "traps", name: "When the wrong shape fits", keep: "A column minus a flat row gives a whole grid, and no error. Print the shape, or assert it.", then: "Can you plan the shapes before you write the code?" },
+    { id: "check", name: "Check yourself", keep: "Write the two shapes below each other, aligned on the right. Then calculate.", then: "The pile is three-dimensional. But memory is only one long row. How does it fit in there?" },
+  ] },
+  { name: "Memory and speed", short: "Memory", href: "/numpy/memory", about: "Look below the grid, at the row of bytes, and find out what makes a program slow or wrong.", goals: ["Say where a value lies in memory", "Tell which operations share memory, and which copy", "Change an array in place, on purpose", "Choose a number type that is small and still safe", "Look at a sliding window without copying"], topics: [
+    { id: "bytes", name: "Strides", keep: "An array is one row of bytes. The strides say how far to jump for the next row or column.", then: "A slice only needs new jumps. So does it need new memory?" },
+    { id: "views", name: "View or copy?", keep: "Slices, reshape and .T look at the same memory. Masks and lists of positions copy.", then: "If two names share one memory, what happens when a function changes it?" },
+    { id: "place", name: "In place", keep: "a += 1 changes the array itself. a = a + 1 makes a new one.", then: "The pictures are stored as uint8. What happens if you subtract two of them?" },
+    { id: "small", name: "Small number types", keep: "Convert before you subtract: uint8 has no negative numbers, and it won’t warn you.", then: "The numbers are right now. Is the program also fast?" },
+    { id: "speed", name: "Writing fast code", keep: "Let NumPy loop, avoid work that you repeat, and measure before you change anything.", then: "Some questions look at each point and its neighbors. Does that need a loop?" },
+    { id: "windows", name: "Sliding windows", keep: "A window view shows every neighborhood, without copying a value.", then: "Can you tell what a program does to memory by reading it?" },
+    { id: "check", name: "Check yourself", keep: "Ask of every line: does it make new numbers, or only look at old ones?", then: "You can handle the whole pile. How do you find one interesting point in it?" },
+  ] },
+  { name: "Finding and counting", short: "Finding", href: "/numpy/finding", about: "Thousands of points, and only a few that matter. Learn to find, sort and count them.", goals: ["Turn a flat position into a row and a column", "Pick many separate cells at once", "Sort one array by another", "Count values and average them by group"], topics: [
+    { id: "where", name: "Where is it?", keep: "argmax counts in one long row. unravel_index turns the number into row and column.", then: "You know where the stars are. How do you read all of them at once?" },
+    { id: "pairs", name: "Lists of positions", keep: "Two lists of positions are read in pairs: a[rows, columns].", then: "You have the brightness of each star. How do you put them in order?" },
+    { id: "sorting", name: "Sorting by something else", keep: "argsort gives an order. Use this order for every array that belongs together.", then: "Many values are the same. How often does each one occur?" },
+    { id: "counting", name: "Counting and grouping", keep: "unique counts what is there. bincount counts and adds up by group.", then: "Brightness hardly ever repeats exactly. How do you count then?" },
+    { id: "bins", name: "Bins", keep: "Cut the range into pieces, and count what falls into each.", then: "You have every tool for a search. What is the brightest point of each picture?" },
+    { id: "check", name: "Check yourself", keep: "First take away what is always there. What is left is the interesting part.", then: "A few points stand out. But noise has bright points too. Could they be chance?" },
+  ] },
+  { name: "Randomness and simulation", short: "Simulation", href: "/numpy/simulation", about: "Is it a discovery or an accident? Let the computer produce ten thousand accidents, and compare.", goals: ["Choose the right distribution for a kind of noise", "Draw samples with and without repetition", "Explain why averaging removes noise", "Test by simulation whether something is chance", "Give an estimate together with its uncertainty"], topics: [
+    { id: "distributions", name: "Distributions", keep: "Each distribution has its own story: measuring errors are normal, and counted arrivals are Poisson.", then: "These draw new numbers. How do you draw from the data that you already have?" },
+    { id: "sampling", name: "Sampling", keep: "choice draws, with or without repetition. permutation puts everything in a new order.", then: "The average of forty pictures was so clear. Why does averaging help at all?" },
+    { id: "average", name: "The square root of n", keep: "The noise of an average is σ divided by the square root of n. Four times the data, half the noise.", then: "You know how large the noise is. How large can it get by accident?" },
+    { id: "chance", name: "Is it chance?", keep: "Simulate a world with only noise, and count how often it looks like your data.", then: "Your data is one sample. How sure can you be of a number that comes from it?" },
+    { id: "bootstrap", name: "The bootstrap", keep: "Draw from your own data, with repetition, and watch how much the result changes.", then: "All this depends on random numbers. How do you make sure that others get the same result?" },
+    { id: "streams", name: "Randomness in a project", keep: "Make one generator, and hand it to every function that needs it.", then: "Can you plan an experiment with random numbers on your own?" },
+    { id: "check", name: "Check yourself", keep: "A simulation is an experiment: say what you count before you run it.", then: "The bright points aren’t chance. Do they lie on a line?" },
+  ] },
+  { name: "Linear algebra in NumPy", short: "Linear algebra", href: "/numpy/linear-algebra", about: "Products, equations, lines through points, and a picture stored in a fraction of its size.", goals: ["Predict what @ does with vectors, matrices and piles of matrices", "Read and write einsum", "Solve a system of equations, and notice when there is no solution", "Fit a line to measured points", "Compress a picture with the singular value decomposition"], topics: [
+    { id: "product", name: "The matrix product", keep: "The inner sizes must be equal, and they disappear. Everything in front of the last two is a pile.", then: "Some products don’t fit into rows and columns. Is there a way to write any product?" },
+    { id: "einsum", name: "einsum", keep: "Give each axis a letter. A letter that is missing after the arrow is added up.", then: "You can multiply by a matrix. Can you also go back?" },
+    { id: "solve", name: "Solving equations", keep: "solve finds x in Ax = b. If the rows say the same thing twice, there is nothing to solve.", then: "Real measurements never fit exactly. What if there are more equations than unknowns?" },
+    { id: "lstsq", name: "Least squares", keep: "lstsq finds the line with the smallest squared errors, for any number of points.", then: "A cloud of points has a direction too. How do you find it without x and y?" },
+    { id: "eigen", name: "Eigenvalues and directions", keep: "The covariance matrix describes the cloud, and its largest eigenvector is its long direction.", then: "That worked for square matrices. What about a picture?" },
+    { id: "svd", name: "Singular value decomposition", keep: "Every matrix is a sum of simple layers. Keep the strongest, and most of the picture is there.", then: "Which of these tools does a problem need?" },
+    { id: "check", name: "Check yourself", keep: "Say in words what is known and what is wanted. The name of the function follows.", then: "You have every tool now. What is in this night?" },
+  ] },
+  { name: "One program from start to end", short: "Pipeline", href: "/numpy/pipeline", about: "Put all the tools together. Five short functions solve the case.", goals: ["Divide a large question into small functions", "Check every step with a shape and a picture", "Leave out measurements that only contain noise", "Cut a small window out of every picture", "Explain what is left at the end, and say how sure you are"], topics: [
+    { id: "clean", name: "Cleaning", keep: "Take away what stays the same: first the stars, then the glow.", then: "The pictures are nearly empty now. Which of them contain something?" },
+    { id: "find", name: "Finding", keep: "A threshold needs a reason. Yours comes from the simulation.", then: "You know the places in 16 pictures. Where was it in the others?" },
+    { id: "path", name: "The path", keep: "A model also gives answers where the measurement failed.", then: "You know where to look in every picture. What does it look like?" },
+    { id: "collect", name: "Collecting", keep: "Move every picture so that the thing stands still, and then average.", then: "It isn’t equally bright in every picture. Is that also chance?" },
+    { id: "read", name: "Check yourself", keep: "Every step was a few lines of NumPy and one good question.", then: "Do you want to use the same tools on the parts of modern networks?" },
+  ] },
+  { name: "Practice set", short: "Practice", href: "/numpy/deep-practice", about: "Problems in three levels, from masks to attention with several heads.", goals: ["Solve array problems that come up at work and in interviews", "Write the parts of modern networks", "Check your own shapes"], topics: [
+    { id: "moderate", name: "Moderate", keep: "Write down the shape you want. Then look for the line that gives it.", then: "What does data go through on its way into a network?" },
+    { id: "hard", name: "Hard", keep: "If a loop goes over positions, a list of positions can often replace it.", then: "Can you write what research papers describe?" },
+    { id: "really-hard", name: "Really hard", keep: "Even the large models are made of a few array operations.", then: "An array has no names for its columns. What about tables with names, dates and gaps?" },
+  ] },
+];

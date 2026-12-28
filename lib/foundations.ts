@@ -3,10 +3,10 @@ import { algebra, algebraDeep } from "./algebra";
 import { calculus, calculusDeep } from "./calculus";
 import type { Lesson } from "./course";
 import { math as mathLessons } from "./math";
-import { matplotlib } from "./matplotlib";
-import { numpy } from "./numpy";
-import { pandas } from "./pandas";
-import { python } from "./python";
+import { matplotlib, matplotlibDeep } from "./matplotlib";
+import { numpy, numpyDeep } from "./numpy";
+import { pandas, pandasDeep } from "./pandas";
+import { python, pythonDeep } from "./python";
 import { statistics, statisticsDeep } from "./statistics";
 import { probability, probabilityDeep } from "./probability";
 import { inference, inferenceDeep } from "./inference";
@@ -46,35 +46,10 @@ const math: Part[] = [
 ];
 
 const code: Part[] = [
-  { name: "Python", about: "The language everything else is written in.", levels: levels(done(python), [
-    u("Better Python", "Nested comprehensions", "Unpacking", "Lambda functions"),
-    u("Classes and objects", "__init__ and self", "Attributes", "Methods"),
-    u("Inheritance", "Parent and child classes", "super()", "Overriding a method"),
-    u("Special methods", "__len__ and __getitem__", "__call__", "__repr__"),
-    u("Building with objects", "Objects inside objects", "When to use a class", "Properties"),
-    u("Your own small PyTorch", "A layer", "A model made of layers", "A dataset", "A training loop"),
-    u("Modules and packages", "Your own modules", "Installing packages", "Virtual environments"),
-    u("Safe code", "Raising errors", "Type hints", "Testing"),
-    u("Iterators", "Generators", "Decorators", "Context managers"),
-  ]) },
-  { name: "NumPy", about: "Fast math on whole arrays.", levels: levels(done(numpy), [
-    u("Broadcasting in depth", "Many dimensions", "Common mistakes"),
-    u("Copies and views", "Memory", "Speed"),
-    u("Linear algebra", "Matrix product", "Solving", "Eigenvalues"),
-    u("Random numbers in depth", "Distributions", "Sampling", "Simulation"),
-  ]) },
-  { name: "Pandas", about: "Tables of real data.", levels: levels(done(pandas), [
-    u("Joining in depth", "Several keys", "Repeated keys", "Checking a merge"),
-    u("Reshaping", "Pivot", "Melt"),
-    u("Messy data", "Types", "Duplicates", "Text"),
-    u("Dates", "Parsing", "Resampling", "Rolling windows"),
-    u("Advanced grouping", "Aggregate", "Transform"),
-  ]) },
-  { name: "Matplotlib", about: "Seeing what the data says.", levels: levels(done(matplotlib), [
-    u("Figures and axes", "Uneven layouts", "Charts inside charts"),
-    u("Showing spread", "Violin plot", "Error bars", "Contour lines"),
-    u("Your own style", "Annotations", "Ticks", "Themes"),
-  ]) },
+  { name: "Python", about: "The language everything else is written in.", levels: levels(done(python), done(pythonDeep)) },
+  { name: "NumPy", about: "Fast math on whole arrays.", levels: levels(done(numpy), done(numpyDeep)) },
+  { name: "Pandas", about: "Tables of real data.", levels: levels(done(pandas), done(pandasDeep)) },
+  { name: "Matplotlib", about: "Seeing what the data says.", levels: levels(done(matplotlib), done(matplotlibDeep)) },
 ];
 
 /** The lessons that can be opened. */

@@ -1,0 +1,78 @@
+import type { Args } from "./args.ts";
+
+/** The functions that each topic of the Matplotlib Deep dive introduces, with their parameters. */
+export const args: Args = {
+  "figure/parts": [
+    ["bar.set_color(c) · line.set_linewidth(w)", "Change a part that is already drawn.", ["c", "The new color."], ["w", "The new width, in points."]],
+    ["bar.set_facecolor(c) · bar.set_edgecolor(c)", "The color of the area, and that of its edge.", ["c", "The color."]],
+    ["text.get_text() · line.get_ydata()", "What a text says, and the heights of a line. `line.get_xdata()` gives its places."],
+    ["bar.get_facecolor()", "The color as four numbers from 0 to 1: red, green, blue, and how solid it is."],
+  ],
+  "figure/size": [
+    ["plt.subplots(figsize=None, dpi=None)", "Makes a figure of a certain size. All other parameters are as before.", ["figsize", "Width and height in inches."], ["dpi", "Pixels per inch, usually 100."]],
+    ["fig.get_size_inches()", "The width and the height, as an array."],
+    ["ax.set_title(label, fontsize=None, loc=None)", "Writes a title.", ["label", "The text."], ["fontsize", "The size of the letters in points."], ["loc", "`\"left\"`, `\"center\"` or `\"right\"`. Without it, the setting `axes.titlelocation` decides, which is the center."]],
+  ],
+  "figure/mosaic": [["plt.subplot_mosaic(mosaic, sharex=False, sharey=False, width_ratios=None, height_ratios=None, empty_sentinel=\".\", figsize=None)", "Makes a figure from a plan. You get the figure, and a dictionary with a chart for each word. `fig.subplot_mosaic` does the same in a figure that you already have.", ["mosaic", "A list of rows. Each row is a list of words."], ["sharex, sharey", "`True` gives all the charts the same axis."], ["width_ratios", "How to share the width: one number for each column."], ["height_ratios", "How to share the height: one number for each row."], ["empty_sentinel", "The sign for a place that stays empty."], ["figsize", "Width and height in inches."]], ["ax.boxplot(x, orientation=\"vertical\")", "A box plot.", ["x", "The values, or a list of groups."], ["orientation", "`\"horizontal\"` lets it lie."]]],
+  "figure/inset": [["ax.inset_axes(bounds)", "Puts a small chart into `ax`, and returns it.", ["bounds", "`[left, bottom, width, height]`, as shares of the large chart from 0 to 1."]], ["ax.set_xlim(left=None, right=None)", "The part of the x axis that is shown. The y axis doesn’t fit itself to this part.", ["left, right", "The two ends."]]],
+  "figure/second": [
+    ["ax.secondary_yaxis(location, functions=None)", "Adds a second scale for the same values. `secondary_xaxis` does it for x.", ["location", "`\"right\"` or `\"left\"`."], ["functions", "Two functions: from the first unit to the second, and back."]],
+    ["ax.twinx()", "Makes a second chart over the first. They share the x axis, and the new one has its y axis on the right."],
+    ["ax.get_ylim()", "The lower and the upper end of the y axis."],
+  ],
+  "figure/check": [["fig.subplots(nrows=1, ncols=1, width_ratios=None, height_ratios=None)", "A grid of charts with different widths or heights.", ["nrows, ncols", "How many rows and columns."], ["width_ratios, height_ratios", "One number for each column, and one for each row."]]],
+  "spread/dots": [["rng.uniform(low=0.0, high=1.0, size=None)", "Random numbers, all equally likely.", ["low, high", "Between these two."], ["size", "How many."]], ["np.linspace(start, stop, num=50)", "Numbers at equal distances, with both ends.", ["start, stop", "The two ends."], ["num", "How many."]]],
+  "spread/violin": [["ax.violinplot(dataset, positions=None, orientation=\"vertical\", widths=0.5, showmeans=False, showextrema=True, showmedians=False, quantiles=None, points=100, bw_method=None, side=\"both\")", "Draws a violin for each group.", ["dataset", "A list of groups."], ["positions", "Where the violins stand. Without it: 1, 2, 3."], ["orientation", "`\"horizontal\"` lets them lie."], ["widths", "How wide the widest place is."], ["showmeans, showmedians", "Mark the mean or the median."], ["showextrema", "Mark the smallest and the largest value."], ["quantiles", "For each group, a list of shares to mark, such as `[0.25, 0.75]`."], ["points", "At how many places the curve is worked out."], ["bw_method", "How wide the bumps are, as a share of the standard deviation. Without it, a rule of thumb decides."], ["side", "`\"low\"` or `\"high\"` draws only one half."]]],
+  "spread/error": [
+    ["ax.errorbar(x, y, yerr=None, xerr=None, fmt=\"\", ecolor=None, elinewidth=None, capsize=None)", "Draws points with a bar for their uncertainty.", ["x, y", "The points."], ["yerr", "How far the bar goes up and down. A list has one length for each point, and a list of two lists gives different lengths downward and upward."], ["xerr", "The same to the left and right."], ["fmt", "`\"o\"` draws dots. Without it, a line joins the points."], ["ecolor", "The color of the bars."], ["elinewidth", "Their width."], ["capsize", "How wide the short lines at the ends are, in points."]],
+    ["np.std(a, ddof=0)", "The standard deviation.", ["a", "The values."], ["ddof", "`1` divides by n − 1, as for a sample. Pandas does this by default, and NumPy doesn’t."]],
+  ],
+  "spread/band": [["groups.quantile(q=0.5)", "The value below which a certain share of each group lies.", ["q", "The share: `0.25` for the lower quartile."]], ["np.percentile(a, q)", "The same for a list.", ["a", "The values."], ["q", "The share in percent: `25`."]]],
+  "spread/density": [
+    ["ax.hist2d(x, y, bins=10, range=None, cmin=None, cmap=None)", "Counts points in the cells of a grid. It returns four things: the counts, the edges of both axes, and the picture.", ["x, y", "The two measurements."], ["bins", "How many cells in both directions, or a list of two numbers."], ["range", "The part to count in: `[[left, right], [bottom, top]]`."], ["cmin", "Cells with fewer points stay empty."], ["cmap", "The colormap."]],
+    ["np.histogram2d(x, y, bins=10)", "The counts of `hist2d` without a picture, and the edges.", ["x, y", "The two measurements."], ["bins", "How many, or two lists of edges."]],
+    ["ax.hexbin(x, y, gridsize=100, bins=None, mincnt=None, cmap=None)", "The same with hexagons.", ["x, y", "The two measurements."], ["gridsize", "How many hexagons fit side by side."], ["bins", "`\"log\"` colors by the size of the number, for very uneven counts."], ["mincnt", "Cells with fewer points stay empty."], ["cmap", "The colormap."]],
+  ],
+  "spread/check": [["ax.step(x, y, where=\"pre\")", "Draws a line in steps.", ["x, y", "The points."], ["where", "`\"post\"` keeps the height until the next x. `\"pre\"` jumps at once, and `\"mid\"` halfway."]]],
+  "contour/lines": [
+    ["ax.contour(X, Y, Z, levels=None, colors=None, cmap=None, linewidths=None, linestyles=None)", "Draws lines through places of equal value.", ["X, Y", "The places: two grids, or two simple lists."], ["Z", "The value at each place, with one row for each y."], ["levels", "The values for the lines, or how many lines you would like."], ["colors", "One color for all the lines, or a list."], ["cmap", "A colormap, instead of `colors`."], ["linewidths, linestyles", "The look of the lines, one for all or a list."]],
+    ["ax.set_aspect(aspect)", "How long a unit is on y, compared with x.", ["aspect", "`\"equal\"` makes both the same."]],
+  ],
+  "contour/levels": [
+    ["ax.contourf(X, Y, Z, levels=None, cmap=None, norm=None, extend=\"neither\")", "Fills the areas between the levels.", ["X, Y, Z", "As for `contour`."], ["levels", "The borders of the areas."], ["cmap", "The colormap."], ["norm", "How values become colors."], ["extend", "`\"max\"` also fills what lies above the last level."]],
+    ["ax.clabel(CS, fmt=None, fontsize=None, inline=True)", "Writes the values on the lines.", ["CS", "What `ax.contour` gave back."], ["fmt", "How to write them, such as `\"%g min\"`. `%g` is the number."], ["fontsize", "The size of the numbers."], ["inline", "`True` cuts the line where the number stands."]],
+    ["fig.colorbar(mappable, label=None, ticks=None, format=None)", "Shows which color stands for which value.", ["mappable", "The colored areas or the picture."], ["label", "What is measured."], ["ticks", "Where the numbers stand. Here: at the levels."], ["format", "How to write them, such as `\"%g\"`."]],
+    ["LogNorm(vmin=None, vmax=None)", "Gives each tenfold the same share of the colors.", ["vmin, vmax", "The two ends. Both must be above 0."]],
+  ],
+  "contour/path": [["ax.plot(x, y, marker=None, markersize=None)", "Draws a line, here with a marker at each step.", ["x, y", "The points."], ["marker", "`\"o\"` for a dot."], ["markersize", "The size of the markers in points."]]],
+  "contour/colors": [["TwoSlopeNorm(vcenter, vmin=None, vmax=None)", "Puts the middle of the colormap at a value of your choice.", ["vcenter", "The value in the middle."], ["vmin, vmax", "The two ends."]], ["ax.imshow(X, cmap=None, norm=None, aspect=None)", "Draws a grid as colors.", ["norm", "How values become colors, instead of `vmin` and `vmax`."], ["aspect", "`\"auto\"` lets the cells fill the chart, so they need not be square."]]],
+  "style/point": [["ax.annotate(text, xy, xytext=None, arrowprops=None, ha=None, va=None)", "Points at a place, with words.", ["text", "The words."], ["xy", "Where the arrow points, in the units of the data."], ["xytext", "Where the words stand. Without it: at `xy`."], ["arrowprops", "A dictionary for the arrow. `{\"arrowstyle\": \"->\"}` is the usual one. Without it, there is no arrow."], ["ha, va", "Which side of the words stands at `xytext`: `\"left\"`, `\"center\"`, `\"right\"` and `\"top\"`, `\"center\"`, `\"bottom\"`."]]],
+  "style/ticks": [["ax.xaxis.set_major_locator(locator)", "Says where the marks go. `ax.yaxis` has the same method.", ["locator", "Such as `MultipleLocator(1)`."]], ["ax.xaxis.set_major_formatter(formatter)", "Says what is written at the marks.", ["formatter", "A function that takes the value and the number of the mark and returns a text, or a text such as `\"{x:.0f} min\"`."]], ["MultipleLocator(base=1.0)", "A mark at every multiple of a number.", ["base", "The distance between two marks."]], ["locator.tick_values(vmin, vmax)", "The marks for a certain range.", ["vmin, vmax", "The two ends."]]],
+  "style/dates": [["mdates.WeekdayLocator(byweekday=1, interval=1)", "A mark on certain days of the week.", ["byweekday", "The day: `mdates.MO` for Monday, or a list."], ["interval", "`2` takes every second week."]], ["mdates.DateFormatter(fmt)", "Writes dates.", ["fmt", "`%d` day, `%b` short month, `%a` short weekday, `%Y` year, `%H:%M` time."]], ["date.strftime(format)", "Writes a single date as text.", ["format", "The same signs."]]],
+  "style/direct": [["ax.spines[[\"top\", \"right\"]].set_visible(b)", "Shows or hides sides of the frame.", ["b", "`False` hides them."]], ["ax.text(x, y, s, color=None, ha=\"left\", va=\"baseline\")", "Writes words into a chart.", ["x, y", "The place, in the units of the data."], ["s", "The words."], ["color", "Their color."], ["ha", "Which side of the words stands at x."], ["va", "Which height of the words stands at y. `\"center\"` puts their middle beside the point."]]],
+  "style/theme": [["plt.rc_context(rc=None, fname=None)", "Other settings for one `with` block.", ["rc", "A dictionary of settings."], ["fname", "A file with settings instead."]], ["plt.style.context(style, after_reset=False)", "The same with a finished style.", ["style", "Its name. `plt.style.available` lists them all."], ["after_reset", "`True` starts from the original settings of Matplotlib."]], ["line.get_linewidth()", "How wide a line is, in points."]],
+  "style/check": [["ax.axvspan(xmin, xmax, color=None, alpha=None)", "Shades an upright band. `ax.axhspan` shades a level one.", ["xmin, xmax", "From where to where."], ["color, alpha", "Its color, and how solid it is."]]],
+  "page/many": [["fig.supylabel(t) · fig.supxlabel(t)", "One label for all the charts of a page.", ["t", "The text."]], ["ax.set_visible(b)", "Shows or hides a whole chart.", ["b", "`False` hides it."]]],
+  "page/page": [["fig.suptitle(t, fontsize=None)", "The title of the whole page.", ["t", "The text."], ["fontsize", "The size in points."]], ["ax.text(x, y, s, transform=None, fontweight=None)", "Writes words into a chart.", ["transform", "`ax.transAxes` counts x and y from 0 to 1 across the chart, instead of in the units of the data."], ["fontweight", "`\"bold\"` for bold letters."]], ["column.between(left, right, inclusive=\"both\")", "True, where a value lies between two others.", ["left, right", "The two ends."], ["inclusive", "`\"left\"` counts only the left end."]]],
+  "page/export": [["fig.savefig(fname, dpi=\"figure\", transparent=None, bbox_inches=None)", "Saves the figure.", ["fname", "The ending decides: `.png`, `.pdf` or `.svg`."], ["dpi", "Pixels per inch, for PNG."], ["transparent", "`True` leaves out the white background."], ["bbox_inches", "`\"tight\"` cuts off the empty edge."]], ["plt.imread(fname)", "Reads a picture as an array.", ["fname", "The file."]], ["os.path.getsize(path)", "The size of a file in bytes.", ["path", "The file."]]],
+  "deep-practice/moderate": [
+    ["ax.vlines(x, ymin, ymax, color=None) · ax.hlines(y, xmin, xmax, color=None)", "Many thin lines at once, upright or level.", ["x, y", "Where the lines stand."], ["ymin, ymax · xmin, xmax", "Where each begins and ends: one number for all, or a list."], ["color", "Their color."]],
+    ["ax.stackplot(x, *args, labels=())", "Areas on top of each other.", ["x", "The places."], ["args", "The heights of the layers: a list of lists, from the bottom up."], ["labels", "Their names for the legend."]],
+    ["ax.barh(y, width, left=None)", "Lying bars.", ["y", "The names."], ["width", "The lengths."], ["left", "Where each bar begins. Without it: at 0."]],
+    ["ax.invert_yaxis()", "Turns the y axis around, so that the first bar stands at the top."],
+    ["ax.ecdf(x, label=None)", "Draws the cumulative curve: for each value, the share of values that are at most as large.", ["x", "The values, in any order."], ["label", "The name for the legend."]],
+  ],
+  "deep-practice/hard": [
+    ["ax.hist(x, bins=None, orientation=\"vertical\")", "A histogram.", ["x", "The values."], ["bins", "How many."], ["orientation", "`\"horizontal\"` lets the bars go to the right."]],
+    ["np.minimum(x1, x2)", "The smaller of two values, for each place.", ["x1, x2", "Two arrays, or an array and a number."]],
+    ["ax.errorbar(x, y, xerr=None, color=None)", "Points with a bar for their uncertainty.", ["x, y", "The points."], ["xerr", "How far the bar goes to the left and right."], ["color", "The color of the point and its bar."]],
+  ],
+  "deep-practice/really-hard": [
+    ["np.cos(x)", "The cosine.", ["x", "The angle in radians: `np.pi` is half a turn."]],
+    ["ax.scatter(x, y, s=None, facecolors=None, edgecolors=None)", "Dots.", ["x, y", "The points."], ["s", "Their area."], ["facecolors", "The color inside. `\"none\"` makes rings."], ["edgecolors", "The color of the edge."]],
+    ["np.linalg.svd(a, full_matrices=True)", "Takes a table apart into U, s and Vt. The rows of Vt are the directions, the most important one first.", ["a", "The table."], ["full_matrices", "`False` leaves out the parts that aren’t needed."]],
+    ["np.polyfit(x, y, deg)", "Finds the polynomial that fits best.", ["x, y", "The points."], ["deg", "The degree: 1 is a line, 2 a parabola."]],
+    ["np.polyval(p, x)", "Works out a polynomial.", ["p", "What `polyfit` gave back."], ["x", "The places."]],
+    ["np.diag(v)", "Takes the diagonal out of a table.", ["v", "The table."]],
+  ],
+};

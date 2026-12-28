@@ -246,6 +246,17 @@ None: every subject of the Math track is written. All of 3.1 applies to changes.
 - **Every function with every parameter** that people use, and the math behind it if there is any. The confusion matrix and ROC were the examples of what was missing.
 - Three levels: **Move on** is just enough to continue, **Deep dive** is what a junior developer uses at work, and **Expert** comes later.
 
+- *Asked for every code lesson from the Python Deep dive on:* **a beginner must be able to understand everything**, also in Deep dive. The story goes on, every method comes with all its parameters, and where mathematics is involved, it is explained too. More content is welcome if it makes an idea clearer. It has to be well made and well structured, and it may be a little formal where that helps.
+
+**What beginner-friendly means in code**
+
+- Explain each new sign, keyword and method in words before the learner has to use it, also in Deep dive.
+- One new idea in a program. If a program needs two, make two programs.
+- Show the old way first and let it hurt, then the new way with the same numbers.
+- Say what Python does behind the line: `asha.sell(3)` is `Stand.sell(asha, 3)`.
+- Show the error that a beginner will really get, and read it together.
+- Formal means exact terms and a clear order. It never means longer words.
+
 **How code is told**
 
 1. **A job comes first**, then the program that does it. “You have typed the same three lines three times. It is time to give them a name.”
@@ -270,8 +281,10 @@ None: every subject of the Math track is written. All of 3.1 applies to changes.
 
 ### 4.3 The levels that come next
 
-- **Python, Deep dive.** *Asked:* focus on **classes and objects**, because PyTorch is built from them. It ends with a small PyTorch of our own: a layer, a model, a dataset, a training loop.
-- **NumPy, Pandas and Matplotlib, Deep dive.** Outlines are in `lib/foundations.ts`. *Suggestion:* the reader isn’t a beginner any more, so begin with a problem from work, and compare two ways of solving it.
+- **Python, Deep dive** (written, nine lessons and practice). *Asked:* focus on **classes and objects**, because PyTorch is built from them. It ends with a small PyTorch of our own: a layer, a model, a dataset, a training loop. *The story:* three stands have three copies of the old program, and the owner wants one, and one day “a number for tomorrow”. *The tone:* friendly and slow, with exact terms. Always at least two objects of each class, so that nobody mistakes the class for the object. Gradients are found by nudging a weight, so no calculus is needed.
+- **NumPy, Deep dive** (written, six lessons and practice). *Asked:* the same as for Python: story, code, every parameter, the math explained, and understandable for a beginner. *The story:* a film of forty noisy pictures arrives, with a note that nobody can see anything in it. The learner averages, searches, asks whether it could be chance, fits a line, and reads the result. The questions of a real analysis lead from lesson to lesson. Never say what the film shows. *Tone:* calm and a little formal, like a colleague at an observatory.
+- **Pandas, Deep dive** (written, six lessons and practice). *Asked:* the same as for Python and NumPy. *The story:* the report for September and the bank differ by a third. Each lesson finds one reason, with a table that explains the difference step by step, and the last one was nobody’s guess. *Tone:* fair and patient, like an accountant who likes puzzles. No reason is given away before its lesson.
+- **Matplotlib, Deep dive** (written, five lessons and practice). *Asked:* the same again. *The story:* a newspaper prints a misleading chart about the queue at the Station, and the town council will vote on Friday. The learner takes the chart apart, shows everybody who waited, explains the queue, and builds one page. *Tone:* clear and honest. Don’t mock the newspaper, whose numbers are right, and say openly what a model or a trial can’t prove.
 - **Expert** has no outline yet.
 
 ---
@@ -374,6 +387,8 @@ New requests go to the top, with the date and the section. Then change the rule 
 
 | Date | Where | Request |
 |---|---|---|
+| 28 Dec 2026 | Pandas and Matplotlib, Deep dive | The same as for Python and NumPy |
+| 28 Dec 2026 | Code, all levels | Beginner-friendly above all, in story style. Every method with all its parameters, and the math where there is any. More content is fine, if it is well made and structured, and a little formal where needed. Python Deep dive comes first |
 | 28 Dec 2026 | Graphs | Written in the same way as Inferential statistics, with more diagrams and more interactives, if they help. Search first for the interaction that teaches best |
 | 28 Dec 2026 | All | Show where an idea helps in AI, ML and DL, whenever it is important, but not too much, so that learners stay engaged |
 | 28 Dec 2026 | All, after Descriptive statistics | The main session researches and writes everything itself, and one agent reviews and improves it. Replaces the two agents |

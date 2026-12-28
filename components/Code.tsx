@@ -12,6 +12,7 @@ const plain: Record<string, string> = {
   SyntaxError: "Python can’t read this line. Look for a missing colon, bracket or quote, here or on the line above.",
   IndentationError: "The spaces at the start of this line don’t fit. Lines that belong together start at the same place.",
   NameError: "Python doesn’t know this name. Check the spelling, and that the name was made before this line.",
+  UnboundLocalError: "A name that gets a value inside a function belongs to this function. Here it is read before it has a value.",
   TypeError: "These kinds of values don’t go together here, such as text with a number.",
   ValueError: "The kind of value is right, but its content isn’t, such as int(\"closed\").",
   IndexError: "There is no item at that position. Remember that counting starts at 0.",
@@ -29,7 +30,9 @@ const ended: Record<string, string> = {
   NoPython: "Python couldn’t be loaded. Check your connection and press Run again.",
   Broken: "Something went wrong on our side. Press Run again.",
 };
-const explain = (e: Fault, text: string) => /\b___\b/.test(text) ? "Replace ___ with your own code first." : libraries(text).includes("pandas") && e.kind === "KeyError" ? "The table has no column or row with that name. Print table.columns, and compare the spelling and the capital letters." : /\bbroadcast|cannot reshape|matmul/.test(e.last) ? "The shapes don’t fit together. Print the shape of each array just before this line." : plain[e.kind];
+/** The class of an object that lacks an attribute, if the learner wrote it. A list or a table needs another sentence. */
+const theirs = (e: Fault, text: string) => { const c = e.last.match(/'(\w+)' object has no attribute/)?.[1]; return !!c && new RegExp(`class ${c}\\b`).test(text); };
+const explain = (e: Fault, text: string) => /\b___\b/.test(text) ? "Replace ___ with your own code first." : libraries(text).includes("pandas") && e.kind === "KeyError" ? "The table has no column or row with that name. Print table.columns, and compare the spelling and the capital letters." : /takes \d+ positional arguments? but \d+ (was|were) given/.test(e.last) ? `The call hands over more values than the definition has names for.${/\w\.\w+\(\) takes/.test(e.last) ? " For a method, the object itself comes first, so its definition must begin with self." : ""}` : /missing \d+ required positional argument.*'self'/.test(e.last) ? "The method was called on the class. Make an object first, with brackets after the name of the class." : /'NoneType' object has no attribute/.test(e.last) ? "There is None where an object was expected. Often it comes from a function or method that has no return." : /object is not callable/.test(e.last) ? "The brackets stand behind something that isn’t a function. Perhaps a value has the same name as a function, and hides it." : theirs(e, text) ? "The object has nothing with this name. Check the spelling, and that it was stored with self. in front." : /\bbroadcast|cannot reshape|matmul/.test(e.last) ? "The shapes don’t fit together. Print the shape of each array just before this line." : plain[e.kind];
 
 const Mark = ({ ok }: { ok?: boolean }) => <svg className={ok ? "mark-ok" : "mark-no"} viewBox="0 0 16 16" role="img" aria-label={ok ? "right" : "not yet"}><path d={ok ? "m3 8.500 3.200 3.200L13 5" : "M4 4l8 8M12 4l-8 8"} /></svg>;
 const Icon = ({ d }: { d: string }) => <svg className="code-icon" viewBox="0 0 16 16" aria-hidden><path d={d} /></svg>;

@@ -11,7 +11,7 @@ export type Lab = {
   /** What stands in the function at first, for an exercise with blanks. */
   start?: string;
   /** Lines below the function. By default it is tried with the first case. */
-  post?: string; files?: Snippet["files"]; numpy?: boolean;
+  post?: string; /** Import lines that the exercise needs beside the usual ones. */ also?: string; files?: Snippet["files"]; numpy?: boolean;
   /** Compare the colors too. */ colors?: boolean;
 };
 export const isTable = (a: string) => a.includes("|");
@@ -27,7 +27,7 @@ const flat = (a: string) => (isTable(a) ? `table(${JSON.stringify(a)})` : a);
 export function build(raw: Record<string, Lab>, wants: Record<string, Want[] | undefined>, chart: boolean): Record<string, Snippet> {
   return Object.fromEntries(Object.entries(raw).map(([id, t]) => {
     const { name, params } = parts(t), whole = params[0] === "fig", given = chart ? params.slice(1) : params;
-    const head = `${chart ? "import matplotlib.pyplot as plt\n" : ""}${t.numpy ? "import numpy as np\n" : ""}${!chart || t.cases[0].some(isTable) || t.post?.includes("pd.") ? "import pandas as pd\n" : ""}\n${t.def}\n`;
+    const head = `${chart ? "import matplotlib.pyplot as plt\n" : ""}${t.numpy ? "import numpy as np\n" : ""}${!chart || t.cases[0].some(isTable) || t.post?.includes("pd.") ? "import pandas as pd\n" : ""}${t.also ? `${t.also}\n` : ""}\n${t.def}\n`;
     const sets = t.cases[0].flatMap((a, i) => (isTable(a) ? `${given[i]} = ${literal(a)}` : [])), args = t.cases[0].map((a, i) => (isTable(a) ? given[i] : a));
     const tail = `\n\n${t.post ?? [...sets, chart ? `${whole ? "fig = plt.figure()" : "fig, ax = plt.subplots()"}\n${name}(${[whole ? "fig" : "ax", ...args].join(", ")})\nplt.show()` : `print(${name}(${args.join(", ")}))`].join("\n")}`;
     const calls = t.cases.map((c) => (chart ? `chart(${[name, ...c.map(flat)].join(", ")}${t.colors ? ", colors=True" : ""})` : `${name}(${c.map(flat).join(", ")})`));

@@ -29,9 +29,13 @@ Rules that the user decided:
 |---|---|---|
 | Section 1 | What machine learning is, Regression, Classification | A plot of land, and the history of AI |
 | Python | Values, Collections, Decisions and loops, Functions, Errors, Files, Practice | A small tea business |
+| Python, Deep dive | Better Python, Classes, Inheritance, Special methods, Building with objects, Safe code, Generators and decorators, Modules, Small PyTorch, Practice (`app/python/`) | Three stands with three copies of the old program become one. The owner’s wish from the first page, a number for tomorrow, comes true in the last lesson |
 | NumPy | Arrays, Selecting, Math without loops, Reshaping, Practice | A damaged picture arrives as numbers, and each lesson repairs a part |
+| NumPy, Deep dive | Many dimensions, Memory and speed, Finding and counting, Randomness and simulation, Linear algebra, One program from start to end, Practice (`app/numpy/`) | Forty noisy pictures of the same piece of sky. Each lesson adds a tool, and the last one puts them together and finds out what is in them |
 | Pandas | Tables, Selecting, Changing, Summarizing, Practice | Takings fall from 15 June, and a helper is suspected |
+| Pandas, Deep dive | Messy data, Joining in depth, Dates and times, Reshaping, Advanced grouping, One report from start to end, Practice (`app/pandas/`) | The report and the bank differ by 94,094.50 rupees. Each lesson explains a part of it |
 | Matplotlib | First plot, Basic charts, Making it clear, Practice, Advanced charts (optional) | Hot tea sells worse every week, and the owner thinks of closing a stand |
+| Matplotlib, Deep dive | Anatomy of a figure, Showing spread, Contour lines, Your own style, One page for the council, Practice (`app/matplotlib/`) | A newspaper prints a misleading chart about the queue at the Station. By Friday, the learner has to show the council what is really going on |
 | Basic math | Functions, Sets and sums, Coordinates, Counting, Derivatives, Integrals, Vectors, Matrices, Practice (`app/math/`) | The tea business plans a fourth stand, and each lesson solves one part of the plan |
 | Linear algebra | Move on: Systems, Spaces, Movements, Products, Orthogonality, Eigenvectors, SVD, Practice. Deep dive: Null space, Gram-Schmidt, Similarity, Practice (`app/linear-algebra/`) | Move on: the fourth stand gets a character of its own. Deep dive: an old map and a notebook from the storeroom |
 | Calculus | Move on: Many inputs, Gradient, Chain rule, Critical points, Gradient descent, Practice. Deep dive: Jacobian and Hessian, Divergence and curl, Practice (`app/calculus/`) | Move on: a tea machine with two dials, a repaired heater, an old hotel machine, and a walk in the fog. Deep dive: a test machine with two meters, and tea leaves in a pot |
@@ -40,7 +44,7 @@ Rules that the user decided:
 | Inferential statistics | Move on: Sampling, Central limit theorem, Confidence intervals, Hypothesis testing, Comparing groups, Practice. Deep dive: Common tests, Practice (`app/inference/`) | Move on: a loan for a bottling machine, and a banker who asks how sure each number is. Deep dive: the machine runs, and three questions come back every morning |
 | Graphs | Move on: What a graph is, Storing a graph, DAGs, Practice. Deep dive: Searching a graph, Shortest paths, Spanning trees, Practice (`app/graphs/`) | Move on: Hari is ill, and what Hari knows about the town has to be written down. Deep dive: a lost crate, a hurry to the Harbor, and cables for the coolers |
 
-Never give a mystery away early: not in the text, not in the outline, and not in a comment that the home page shows. In NumPy it is what the picture shows, and in Pandas the real cause.
+Never give a mystery away early: not in the text, not in the outline, and not in a comment that the home page shows. In NumPy it is what the picture shows (in the Deep dive, what the film shows), in Pandas the real cause (in the Deep dive, the last reason for the missing money), and in the Matplotlib Deep dive when and why people wait long.
 
 ## 3. The structure of a code lesson
 
@@ -191,6 +195,8 @@ With `<book>` as `pandas` or `matplotlib`, the newest pattern:
 | `app/<book>/<lesson>/page.tsx` | The text |
 | `lib/course.ts`, `lib/foundations.ts` | `books` and the outline of Section 2, for a new module |
 
+The Python Deep dive builds its exercises in `lib/python-deep-tasks.ts` from short descriptions: eight `cases` per exercise, and a case may have several lines that build an object first. `npm run wants -- python-deep --show` works out the results. A wrong solution in `slips` must end by itself, because the browser runs it too.
+
 Python is older and has more files (`python-moves.ts`, `python-slips.ts`, `python-examples.ts`, `python-drills.ts`, `python-practice.ts`).
 
 The id of a sample or exercise is also the key of the learner’s saved code, so never rename a published one. `at` of `<Doc>` and `of` of `<Topic>` are the position of the lesson in the outline: change them if you insert a lesson.
@@ -205,7 +211,7 @@ The id of a sample or exercise is also the key of the learner’s saved code, so
 6. Add the functions with their parameters, and the key terms.
 7. Check:
    - `npm run typecheck` and `npm run build` (after removing a page, build first),
-   - `npm run check-code -- <book>`, for Matplotlib in four parts (`-- matplotlib 1/4` and so on),
+   - `npm run check-code -- <book>`, for Matplotlib and the Deep dives in four parts at the same time (`-- matplotlib 1/4` and so on),
    - in the browser: each new sample and one exercise, at 1280 and 390 pixels, dark and light,
    - each interactive to its goal and beyond it: with the mouse, with a touch drag at 390 pixels, and with the keyboard. If the goal is one exact value and a step is under 8 pixels on a phone, add buttons for a single step (`OneCup` in `components/statistics/kit.tsx`),
    - the sentence of each slip, by counting it again. `by` proves only its numbers, not what the text says about them.

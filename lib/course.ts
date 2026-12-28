@@ -3,10 +3,10 @@ import { algebra, algebraDeep } from "./algebra";
 import { calculus, calculusDeep } from "./calculus";
 import { foundations, type Track } from "./foundations";
 import { math } from "./math";
-import { matplotlib } from "./matplotlib";
-import { numpy } from "./numpy";
-import { pandas } from "./pandas";
-import { python } from "./python";
+import { matplotlib, matplotlibDeep } from "./matplotlib";
+import { numpy, numpyDeep } from "./numpy";
+import { pandas, pandasDeep } from "./pandas";
+import { python, pythonDeep } from "./python";
 import { statistics, statisticsDeep } from "./statistics";
 import { probability, probabilityDeep } from "./probability";
 import { inference, inferenceDeep } from "./inference";
@@ -44,7 +44,7 @@ export const basics: Lesson[] = [
 ];
 
 /** A book is a run of lessons that lead into each other, and the place to return to after the last one. */
-export const books = { basics: { lessons: basics, home: "/#curriculum" }, python: { lessons: python, home: "/#foundations" }, numpy: { lessons: numpy, home: "/#foundations" }, pandas: { lessons: pandas, home: "/#foundations" }, matplotlib: { lessons: matplotlib, home: "/#foundations" }, math: { lessons: math, home: "/#foundations" }, algebra: { lessons: algebra, home: "/#foundations" }, algebraDeep: { lessons: algebraDeep, home: "/#foundations" }, calculus: { lessons: calculus, home: "/#foundations" }, calculusDeep: { lessons: calculusDeep, home: "/#foundations" }, statistics: { lessons: statistics, home: "/#foundations" }, statisticsDeep: { lessons: statisticsDeep, home: "/#foundations" }, probability: { lessons: probability, home: "/#foundations" }, probabilityDeep: { lessons: probabilityDeep, home: "/#foundations" }, inference: { lessons: inference, home: "/#foundations" }, inferenceDeep: { lessons: inferenceDeep, home: "/#foundations" }, graphs: { lessons: graphs, home: "/#foundations" }, graphsDeep: { lessons: graphsDeep, home: "/#foundations" } };
+export const books = { basics: { lessons: basics, home: "/#curriculum" }, python: { lessons: python, home: "/#foundations" }, pythonDeep: { lessons: pythonDeep, home: "/#foundations" }, numpy: { lessons: numpy, home: "/#foundations" }, numpyDeep: { lessons: numpyDeep, home: "/#foundations" }, pandas: { lessons: pandas, home: "/#foundations" }, pandasDeep: { lessons: pandasDeep, home: "/#foundations" }, matplotlib: { lessons: matplotlib, home: "/#foundations" }, matplotlibDeep: { lessons: matplotlibDeep, home: "/#foundations" }, math: { lessons: math, home: "/#foundations" }, algebra: { lessons: algebra, home: "/#foundations" }, algebraDeep: { lessons: algebraDeep, home: "/#foundations" }, calculus: { lessons: calculus, home: "/#foundations" }, calculusDeep: { lessons: calculusDeep, home: "/#foundations" }, statistics: { lessons: statistics, home: "/#foundations" }, statisticsDeep: { lessons: statisticsDeep, home: "/#foundations" }, probability: { lessons: probability, home: "/#foundations" }, probabilityDeep: { lessons: probabilityDeep, home: "/#foundations" }, inference: { lessons: inference, home: "/#foundations" }, inferenceDeep: { lessons: inferenceDeep, home: "/#foundations" }, graphs: { lessons: graphs, home: "/#foundations" }, graphsDeep: { lessons: graphsDeep, home: "/#foundations" } };
 export type Book = keyof typeof books;
 
 export const sections: Section[] = [

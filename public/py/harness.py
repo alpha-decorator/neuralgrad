@@ -1,5 +1,5 @@
 """Runs a learner's code. Loaded by worker.js in the browser and by scripts/check-code.mjs."""
-import ast, base64, builtins, copy, io, json, linecache, math, os, shutil, sys, time, traceback, types
+import ast, base64, builtins, copy, importlib, io, json, linecache, math, os, re, shutil, sys, time, traceback, types
 
 WORK, MOST = "/home/pyodide/work", 20000
 
@@ -106,11 +106,23 @@ def look(fig, colors=False):
     out, axes = [], [a for a in fig.axes if a.get_label() != "<colorbar>"]
     if fig.get_suptitle():
         out.append(f"title of the page: {fig.get_suptitle()}")
-    for k, ax in enumerate(axes, 1):
-        if len(axes) > 1:
-            out.append(f"--- chart {k} of {len(axes)}")
+    # Charts inside charts, and second scales, belong to the chart that holds them.
+    small = [c for a in axes for c in a.child_axes if type(c).__name__ != "SecondaryAxis"]
+    for k, ax in enumerate(axes + small, 1):
+        if ax in small:
+            home = next(a for a in axes if ax in a.child_axes)
+            box = home.transAxes.inverted().transform(ax._axes_locator(ax, None).transformed(fig.transFigure).get_points()) if ax._axes_locator else ax.get_position().get_points()
+            out.append("--- small chart inside " + (f"chart {axes.index(home) + 1}" if len(axes) > 1 else "the chart") + ": from ({}, {}) to ({}, {})".format(*(short(v) for v in box.ravel())))
+        elif len(axes) > 1:
+            out.append(f"--- chart {k} of {len(axes)}{standing(ax, axes)}")
         say = out.append
-        for name, text in (("title", ax.get_title()), ("x label", ax.get_xlabel()), ("y label", ax.get_ylabel())):
+        for c in ax.child_axes:
+            if type(c).__name__ == "SecondaryAxis":
+                a = "x" if c._orientation == "x" else "y"
+                low, high = getattr(ax, f"get_{a}lim")()
+                there = c._functions[0]
+                say(f"second {a} axis{f' {chr(34)}{c._axis.get_label_text()}{chr(34)}' if c._axis.get_label_text() else ''}: 1 is {short(there(1.0))}, 10 is {short(there(10.0))}")
+        for name, text in (("title", ax.get_title()), ("title on the left", ax.get_title("left")), ("title on the right", ax.get_title("right")), ("x label", ax.get_xlabel()), ("y label", ax.get_ylabel())):
             if text:
                 say(f"{name}: {text}")
         names = [{p: n for n, p in getattr(a.units, "_mapping", {}).items()} for a in (ax.xaxis, ax.yaxis)]
@@ -120,7 +132,7 @@ def look(fig, colors=False):
         for k in (0, 1):
             if ticks[k] and centers[k] and all(c in ticks[k] for c in centers[k]):
                 names[k], ticks[k] = ticks[k], {}
-        put = lambda v, a: names[a].get(v) or names[a].get(round(float(v), 6)) or short(v) if not isinstance(v, str) else v
+        put = lambda v, a: moment(v) if hasattr(v, "strftime") or type(v).__name__ == "datetime64" else names[a].get(v) or names[a].get(round(float(v), 6)) or short(v) if not isinstance(v, str) else v
         tint = lambda c: f" in {tones.get(to_hex(c), to_hex(c))}" if colors else ""
         named = lambda o: f' "{o.get_label()}"' if o.get_label() and not str(o.get_label()).startswith("_") else ""
         for lying, stats in getattr(ax, "boxes", []):
@@ -131,6 +143,8 @@ def look(fig, colors=False):
                 continue
             x, y = list(l.get_xdata()), list(l.get_ydata())
             style = {"--": "dashed line", ":": "dotted line", "-.": "dash-dot line", "None": "markers"}.get(l.get_linestyle(), "line")
+            if "steps" in l.get_drawstyle():
+                style += {"steps-post": " in steps", "steps-mid": " in steps from the middle"}.get(l.get_drawstyle(), " in steps to the left")
             if l.get_transform() == ax.get_yaxis_transform():
                 say(f"level {style} at {short(y[0])}{named(l)}{tint(l.get_color())}")
             elif l.get_transform() == ax.get_xaxis_transform():
@@ -143,7 +157,19 @@ def look(fig, colors=False):
             if kind == "PathCollection":
                 say(f"dots{named(c)}: " + ", ".join(f"({put(a, 0)}, {put(b, 1)})" for a, b in c.get_offsets().tolist()) + (tint(c.get_facecolor()[0]) if len(c.get_facecolor()) else ""))
             elif kind == "QuadContourSet":
-                say("colored areas")
+                say(("colored areas" if c.filled else "contour lines") + " at " + ", ".join(map(short, c.levels)))
+                for level, p in zip(c.levels, c.get_paths()):
+                    b = p.get_extents() if len(p.vertices) else None
+                    say(f"{'area from' if c.filled else 'line'} {short(level)}: " + (f"x from {b.x0:.3g} to {b.x1:.3g}, y from {b.y0:.3g} to {b.y1:.3g}" if b else "nowhere in the chart"))
+                if c.labelTexts:
+                    say("numbers on the lines")
+            elif kind == "LineCollection":
+                say("short lines: " + "; ".join(" to ".join(f"({put(a, 0)}, {put(b, 1)})" for a, b in s[[0, -1]]) for s in c.get_segments() if len(s)))
+            elif kind == "QuadMesh":
+                say("heatmap: " + " / ".join(" ".join(map(short, r)) for r in c.get_array().tolist()))
+                middle(c, say)
+            elif kind == "PolyCollection" and c.get_array() is not None:
+                say(f"hexagons: {len(c.get_array())} cells, up to {short(c.get_array().max())}")
             elif "Poly" in kind:
                 b = c.get_paths()[0].get_extents()
                 say(f"shaded area{named(c)}: x from {short(b.x0)} to {short(b.x1)}, y from {short(b.y0)} to {short(b.y1)}")
@@ -156,7 +182,12 @@ def look(fig, colors=False):
             for (s, w, low, size), p in zip(at, box):
                 where = f"{short(s)} to {short(s + w)}" if touch else put(round(s + w / 2, 6), 1 if flat else 0)
                 bars.append(f"{where} = {short(size)}" + (f" on top of {short(low)}" if low else "") + tint(p.get_facecolor()))
-            say(("histogram" if touch else "bars to the right" if flat else "bars") + ("" if touch or math.isclose(at[0][1], 0.8) else f", each {short(at[0][1])} wide") + f"{named(box)}: " + ", ".join(bars))
+            say((("lying histogram" if flat else "histogram") if touch else "bars to the right" if flat else "bars") + ("" if touch or math.isclose(at[0][1], 0.8) else f", each {short(at[0][1])} wide") + f"{named(box)}: " + ", ".join(bars))
+        for p in ax.patches:
+            for way, there, low, size in (("upright", ax.get_xaxis_transform(), "get_x", "get_width"), ("level", ax.get_yaxis_transform(), "get_y", "get_height")):
+                if type(p).__name__ == "Rectangle" and p.get_data_transform() == there:
+                    at = getattr(p, low)()
+                    say(f"{way} band from {short(at)} to {short(at + getattr(p, size)())}{tint(p.get_facecolor())}")
         slices = [p for p in ax.patches if type(p).__name__ == "Wedge"]
         if slices:
             say("pie: " + ", ".join(f"{p.get_label()} = {short((p.theta2 - p.theta1) / 3.6)}%" for p in slices))
@@ -165,19 +196,41 @@ def look(fig, colors=False):
             low, high = m.get_clim()
             if (low, high) != (m.get_array().min(), m.get_array().max()):
                 say(f"colors: from {short(low)} to {short(high)}")
+            middle(m, say)
+            if colors:
+                say(f"colormap: {m.get_cmap().name}")
         for t in ax.texts:
             spot = getattr(t, "xy", None) or t.get_position()
-            say(f'text "{t.get_text()}" at ({put(spot[0], 0)}, {put(spot[1], 1)})')
+            say(f'text "{t.get_text()}" at ({put(spot[0], 0)}, {put(spot[1], 1)})' + (f", with an arrow" if getattr(t, "arrow_patch", None) else ""))
+        for a, axis in (("x", ax.xaxis), ("y", ax.yaxis)):
+            step, form = axis.get_major_locator(), axis.get_major_formatter()
+            if type(step).__name__ == "MultipleLocator":
+                say(f"marks on the {a} axis: every {short(step._edge.step)}")
+            if type(step).__name__ in ("DayLocator", "WeekdayLocator", "MonthLocator", "HourLocator"):
+                say(f"marks on the {a} axis: {type(step).__name__} {step.rule._rrule._interval} {step.rule._rrule._byweekday or ''}".rstrip())
+            if type(form).__name__ in ("StrMethodFormatter", "PercentFormatter", "DateFormatter") or type(form).__name__ == "FuncFormatter" and not hasattr(step, "locs"):
+                low, high = sorted(getattr(ax, f"get_{a}lim")())
+                say(f"numbers on the {a} axis look like: " + ", ".join(str(form(v, i)) for i, v in enumerate([low, (low + high) / 2, high])))
         for a, named_ticks in zip("xy", ticks):
             if named_ticks:
-                say(f"names on the {a} axis: " + ", ".join(named_ticks.values()))
+                plain = [round(p, 6) for p in named_ticks] == list(range(len(named_ticks)))
+                say(f"names on the {a} axis: " + ", ".join(n if plain else f"{n} at {short(p)}" for p, n in named_ticks.items()))
         if ax.get_legend():
             say("legend: " + ", ".join(t.get_text() for t in ax.get_legend().get_texts()))
         for a, on, lim, scale in (("x", ax.get_autoscalex_on(), ax.get_xlim(), ax.get_xscale()), ("y", ax.get_autoscaley_on(), ax.get_ylim(), ax.get_yscale())):
             if not on and not ax.images:
                 say(f"{a} axis: from {short(lim[0])} to {short(lim[1])}")
+            elif lim[0] > lim[1] and not ax.images:
+                say(f"{a} axis: turned around")
             if scale != "linear":
                 say(f"{a} scale: {scale}")
+        if ax.get_aspect() == 1 and not ax.images and not slices:
+            say("one unit is equally long on both axes")
+        if ax in axes:
+            before = [b for b in axes[:axes.index(ax)] if b.get_subplotspec() != ax.get_subplotspec()]
+            for a, group in (("x", ax.get_shared_x_axes()), ("y", ax.get_shared_y_axes())):
+                if any(group.joined(ax, b) for b in before):
+                    say(f"shares its {a} axis with another chart")
         # Asking for the grid lines themselves would build every tick, which takes most of the time of a test.
         if ax.yaxis.get_tick_params().get("gridOn"):
             say("grid")
@@ -187,6 +240,35 @@ def look(fig, colors=False):
         if gone:
             say("frame removed: " + ", ".join(gone))
     return "\n".join(out) or "an empty chart"
+
+
+def moment(v):
+    """A date, with the time if there is one."""
+    return str(v).replace("T", " ")[:16].removesuffix(" 00:00")
+
+
+def standing(ax, axes):
+    """Where a chart stands, if the charts of a page aren't all of the same size."""
+    spec = ax.get_subplotspec()
+    if spec is None:
+        return ""
+    if any(b is not ax and b.get_subplotspec() == spec for b in axes[:axes.index(ax)]):
+        return ", on top of another chart"
+    grid, (r, c) = spec.get_gridspec(), (spec.rowspan, spec.colspan)
+    span = lambda s: f"{s.start + 1} to {s.stop}" if len(s) > 1 else f"{s.start + 1}"
+    out = f", row {span(r)}, column {span(c)}"
+    for word, sizes in (("widths", grid.get_width_ratios()), ("heights", grid.get_height_ratios())):
+        if len(set(sizes)) > 1:
+            out += f", {word} " + ":".join(map(short, sizes))
+    return out
+
+
+def middle(m, say):
+    """The value in the middle of a color scale, if it was set by hand."""
+    if type(m.norm).__name__ == "TwoSlopeNorm":
+        say(f"middle of the colors: {short(m.norm.vcenter)}")
+    if type(m.norm).__name__ == "LogNorm":
+        say("colors on a log scale")
 
 
 def chart(f, *args, colors=False):
@@ -296,6 +378,29 @@ def no_input(*_):
     raise RuntimeError("input() does not work on this page. Put the value in a variable instead.")
 
 
+FILM = None
+
+
+def film():
+    """The night of the NumPy Deep dive, as a .npy file: 40 pictures of 24 by 32 points. The lessons don't say what is in it."""
+    global FILM
+    if FILM is None:
+        import numpy as np
+        r, night = np.random.default_rng(1977), np.zeros((40, 24, 32))
+        for y, x, b in zip(r.integers(1, 23, 14), r.integers(1, 31, 14), r.integers(35, 130, 14)):
+            for dy, dx, k in ((0, 0, 1), (0, 1, 0.35), (1, 0, 0.35)):
+                night[:, min(y + dy, 23), min(x + dx, 31)] += b * k
+        night += (45 + 14 * np.sin(np.arange(40) / 5) + r.normal(0, 3, 40))[:, None, None]
+        for i, on in enumerate(np.unpackbits(np.array([72, 69, 76, 76, 79], dtype=np.uint8))):
+            for dy, dx, k in ((0, 0, 1), (0, 1, 0.8), (0, -1, 0.8), (0, 2, 0.65), (0, -2, 0.65), (-1, 0, 0.7), (1, 0, 0.7)):
+                night[i, round(4 + 0.36 * i) + dy, round(4 + 0.58 * i) + dx] += 85 * k * on
+        night += r.normal(0, 12, night.shape)
+        to = io.BytesIO()
+        np.save(to, night.clip(0, 255).round().astype(np.uint8))
+        FILM = to.getvalue()
+    return FILM
+
+
 def place(files):
     os.makedirs(WORK, exist_ok=True)
     os.chdir(WORK)
@@ -303,8 +408,25 @@ def place(files):
         p = os.path.join(WORK, f)
         shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
     for f, text in files.items():
+        if "/" in f:
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+        if f == "film.npy":
+            with open(f, "wb") as h:
+                h.write(film())
+            continue
         with open(f, "w", encoding="utf-8", newline="") as h:
             h.write(text)
+
+
+def forget():
+    """Every run imports the learner's own modules afresh. The folder with the files comes first when Python looks for one."""
+    sys.dont_write_bytecode = True
+    if sys.path[:1] != [WORK]:
+        sys.path.insert(0, WORK)
+    for k, m in list(sys.modules.items()):
+        if (getattr(m, "__file__", None) or "").startswith(WORK) or any(str(p).startswith(WORK) for p in getattr(m, "__path__", None) or ()):
+            del sys.modules[k]
+    importlib.invalidate_caches()
 
 
 def made(files, name):
@@ -360,6 +482,7 @@ def execute(source, name, files, out, change=None, tracer=None):
     with open(name, "w", encoding="utf-8") as h:
         h.write(source)
     linecache.clearcache()
+    forget()
     space, err, old = {"__name__": "__main__", "__builtins__": builtins}, None, (sys.stdout, sys.stderr, builtins.input)
     sys.stdout, sys.stderr, builtins.input = out, out, no_input
     try:
@@ -389,7 +512,7 @@ def same(a, b):
         if hasattr(b, "columns"):
             return set(a.columns) == set(b.columns) and all(same(a[c].tolist(), b[c].tolist()) for c in b.columns)
         return same(a.tolist(), b.tolist())
-    if a is not b and type(a).__name__ in ("NaTType", "NAType", "float") and type(b) is float and a != a and b != b:
+    if type(a).__name__ in ("NaTType", "NAType", "float") and type(b) is float and a != a and b != b:
         return True
     if array(a) or array(b):
         np = sys.modules["numpy"]
@@ -407,6 +530,23 @@ def same(a, b):
     if isinstance(a, dict):
         return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
     return a == b
+
+
+def value(call, scope):
+    """What an expression gives. A case may have lines before it, which prepare something."""
+    *lines, last = call.split("\n")
+    if not lines:
+        return eval(call, scope)
+    exec("\n".join(lines), scope)
+    return eval(last, scope)
+
+
+def apart(v):
+    """A copy that later cases can't change. Some values, such as generators, can't be copied."""
+    try:
+        return copy.deepcopy(v)
+    except Exception:
+        return v
 
 
 def judge(source, name, files, tests, send=None):
@@ -430,14 +570,16 @@ def judge(source, name, files, tests, send=None):
                 m.update(say=f"{when}your code stopped: {bad['last']}", seen="!" + bad["kind"], broke=bad["kind"])
                 continue
         call, old, aside = t["call"], sys.stdout, Out()
-        name_it = t.get("as") or call
+        name_it = t.get("as") or call.split("\n")[-1]
         sys.stdout = aside
         try:
-            got = bare(copy.deepcopy(eval(call, {**scope, "output": text.strip(), "source": source, "wrote": there, "table": table, "chart": chart, "charts": seen_charts})))
+            got = bare(apart(value(call, {**scope, "output": text.strip(), "source": source, "wrote": there, "table": table, "chart": chart, "charts": seen_charts})))
         except BaseException as e:
-            missing = isinstance(e, NameError) and getattr(e, "name", None) and e.name not in scope
+            # A name that the case itself asks for is not written yet. One that is missing inside the learner's code is a mistake there.
+            deepest = traceback.extract_tb(e.__traceback__)[-1].filename
+            missing = isinstance(e, NameError) and getattr(e, "name", None) and e.name not in scope and deepest != name
             say = t.get("say") or (f"There is no {e.name} yet." if missing else f"{when}{call} stopped with {type(e).__name__}: {e}")
-            m.update(say=say, seen="!" + type(e).__name__, broke=None if missing else type(e).__name__, why=str(e))
+            m.update(say=say, seen="!" + type(e).__name__ + (" None" if "'NoneType'" in str(e) else ""), broke=None if missing else type(e).__name__, why=str(e))
             continue
         finally:
             sys.stdout = old
@@ -464,14 +606,14 @@ def near(v):
         return type(v).__name__ + "(" + ", ".join(map(near, v)) + ")"
     if isinstance(v, dict):
         return "{" + ", ".join(sorted(f"{k!r}: {near(x)}" for k, x in v.items())) + "}"
-    return repr(v)
+    return re.sub(r" at 0x[0-9a-fA-F]+", "", repr(v))
 
 
 def number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-KIND = {"int": "a number", "float": "a number", "str": "text", "list": "a list", "dict": "a dictionary", "tuple": "a tuple", "set": "a set", "bool": "True or False"}
+KIND = {"int": "a number", "float": "a number", "str": "text", "list": "a list", "dict": "a dictionary", "tuple": "a tuple", "set": "a set", "bool": "True or False", "NoneType": "None", "generator": "a generator"}
 
 
 def compare_arrays(got, want, open):
@@ -584,6 +726,8 @@ def compare(got, want):
         if isinstance(want, float) and got == int(want):
             return "You are close, but the decimals are missing. // and int() both throw them away. / keeps them."
         return None
+    if type(got).__name__ in ("method", "function") and want is not None:
+        return "You got the function itself, and not its result. Put brackets after its name to call it."
     if type(got) is not type(want):
         a, b = KIND.get(type(want).__name__), KIND.get(type(got).__name__)
         return f"This should be {a}, and yours is {b}. Look at what you start with, and at what you add to it." if a and b and a != b else None
@@ -620,23 +764,53 @@ def compare(got, want):
     return None
 
 
+def blame(kind, why):
+    """What the usual errors around classes say about the mistake."""
+    if kind == "TypeError" and re.search(r"takes \d+ positional arguments? but \d+ (was|were) given", why):
+        if re.search(r"\w\.\w+\(\) takes", why):
+            return f"Python says: {why}. For a method, the object itself is handed over first. Does the definition begin with self, and does it have a name for every value?"
+        return f"Python says: {why}. The call hands over more values than the definition has names for."
+    if kind == "TypeError" and "missing" in why and "positional argument" in why:
+        return f"Python says: {why}. Compare the names in the brackets of the definition with the values in the call. A value that may be left out needs a default."
+    if kind == "TypeError" and why.endswith("takes no arguments"):
+        return f"Python says: {why}. The class has no __init__ that could take them. Check its spelling: two underscores on each side."
+    if kind == "TypeError" and "object is not callable" in why:
+        return f"Python says: {why}. The brackets stand behind something that isn't a function. Perhaps a value has the same name as a function or method, and hides it. A property is read without brackets."
+    owner = re.search(r"'([\w.]+)' object has no attribute", why)
+    if kind == "AttributeError" and owner and owner[1] == "NoneType":
+        return f"Python says: {why}. There is None where an object was expected. Often it comes from a function or method that has no return."
+    if kind == "AttributeError" and owner and "." not in owner[1] and not hasattr(builtins, owner[1]) and owner[1] not in ("DataFrame", "Series", "Axes", "Figure"):
+        return f"Python says: {why}. Is it stored with self. in front, in __init__, and spelled in the same way? If the class has a parent, does super().__init__(...) run?"
+    if kind == "UnboundLocalError":
+        return f"Python says: {why}. A name that gets a value inside a function belongs to this function, and here it is read before it has one. If you mean an attribute, write self. in front of it on both sides."
+    if kind == "NameError":
+        return f"Python says: {why}. Check the spelling, and that the name was made before this line. Inside a method, an attribute needs self. in front of its name."
+    return None
+
+
 def diagnose(marks):
     """The most useful thing to say about marks that are not all right."""
     bad = next((m for m in marks if not m["ok"]), None)
     if not bad:
         return None
     if "got" in bad and bad["got"] is None and "want" in bad:
+        thing = "method" if re.search(r"\.\w+\([^()]*\)$", bad["call"]) else "function"
         if bad["printed"]:
-            return "Your function shows its answer with print, but doesn't hand it back. Whoever calls it gets None. Use return instead."
-        if "(" in bad["call"]:
-            return "Your function gives back None, which is Python's word for nothing. Every path through it has to end in a return."
+            return f"Your {thing} shows its answer with print, but doesn't hand it back. Whoever calls it gets None. Use return instead."
+        if bad["call"].endswith(")"):
+            return f"Your {thing} gives back None, which is Python's word for nothing. Every path through it has to end in a return."
     if bad.get("broke"):
+        if bad["broke"] == "NameError" and not bad["hidden"]:
+            return blame("NameError", bad.get("why") or "")
         if any(x in bad["call"] for x in ("([])", "(np.array([]))", "({})", "('')")):
             return f"With something empty, your code stops with {bad['broke']}. Decide what the answer should be then, and deal with that case first."
         if bad["hidden"]:
             return f"Your code stops with {bad['broke']} on a private case. It runs for ordinary inputs, so think of an unusual one that your function should also accept."
         if bad["broke"] == "KeyError" and "pandas" in sys.modules and "table(" in bad["call"]:
             return f"The table has no column or row called {bad.get('why')}. Compare the spelling and the capital letters with the names in the example."
+        help = blame(bad["broke"], bad.get("why") or "")
+        if help:
+            return help
         return f"It stops with {bad['broke']} for this input, though it may run for others. Take exactly this input, and follow your code line by line."
     say = (compare_tables(bad["got"], bad["want"], not bad["hidden"]) if frame(bad["got"]) or frame(bad["want"]) else compare_charts(bad["got"], bad["want"], not bad["hidden"]) if isinstance(bad["got"], Chart) and isinstance(bad["want"], Chart) else compare_arrays(bad["got"], bad["want"], not bad["hidden"]) if array(bad["got"]) or array(bad["want"]) else compare(bad["got"], bad["want"])) if "want" in bad and not bad["own"] and not (bad["hidden"] and isinstance(bad["want"], dict)) else None
     if say:
@@ -648,6 +822,8 @@ def diagnose(marks):
     if any(m["ok"] for m in marks) and ("table(" in bad["call"] or "chart(" in bad["call"]) and not bad["own"]:
         return "It works for some inputs, but not for all. Open the case that failed, and follow your code with exactly this input."
     if any(m["ok"] for m in marks) and "(" in bad["call"] and not bad["own"]:
+        if chr(10) in bad["call"]:
+            return "It works for some cases, but not for all. Open the first one that failed, and follow your code line by line with exactly these values."
         return f"It works for some inputs, but not for {bad['call']}. What is special about this one? Follow your code with exactly these values."
     return None
 
@@ -702,17 +878,39 @@ def trace(source, name, files):
     """Every step of a short program: the line about to run, and what each name holds."""
     out, steps = Out(), []
 
+    def own(v):
+        """An object of a class that the learner wrote."""
+        return type(v).__module__ == "__main__" and not isinstance(v, type) and hasattr(v, "__dict__")
+
+    def words(v, deep=0):
+        if own(v):
+            inside = ", ".join(f"{a}={words(x, 1) if not (deep and own(x)) else type(x).__name__ + ' object'}" for a, x in vars(v).items())
+            return f"{type(v).__name__} object ({inside or 'still empty'})"
+        if isinstance(v, (list, tuple)) and any(map(own, v)):
+            a, b = "()" if isinstance(v, tuple) else "[]"
+            return a + ", ".join(type(x).__name__ + " object" if own(x) else repr(x) for x in v) + b
+        try:
+            return re.sub(r" at 0x[0-9a-fA-F]+", "", repr(v))
+        except Exception:
+            return f"{type(v).__name__} object"
+
     def view(d):
-        seen = []
+        seen, met = [], {}
         for k, v in d.items():
-            if k.startswith("__") or callable(v) or type(v).__name__ == "module":
+            if k.startswith("__") or (callable(v) and not own(v)) or type(v).__name__ == "module":
                 continue
-            r = repr(v)
+            r = f"the same object as {met[id(v)]}" if id(v) in met else words(v)
+            if own(v) or isinstance(v, (list, dict)) and own_names(v):
+                met.setdefault(id(v), k)
             seen.append([k, r if len(r) < 70 else r[:67] + "..."])
         return seen
 
+    def own_names(v):
+        return any(map(own, v if isinstance(v, list) else v.values()))
+
     def tracer(frame, event, arg):
-        if frame.f_code.co_filename != name:
+        # The body of a class runs once, like a list of definitions. Its lines would only distract.
+        if frame.f_code.co_filename != name or (frame.f_code.co_name != "<module>" and not frame.f_code.co_flags & 1):
             return None
         if event in ("line", "return"):
             if len(steps) >= 400:
@@ -722,7 +920,7 @@ def trace(source, name, files):
             if inside:
                 step["fn"], step["own"] = frame.f_code.co_name, view(frame.f_locals)
             if event == "return":
-                step["back"] = repr(arg) if inside else None
+                step["back"] = words(arg) if inside else None
                 step["end"] = not inside
             steps.append(step)
         return tracer

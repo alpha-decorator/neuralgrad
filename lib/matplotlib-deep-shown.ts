@@ -1,0 +1,21 @@
+/** Short examples in the text of the Matplotlib Deep dive, with what they show. `npm run check-code -- matplotlib-deep` runs each one and compares. */
+export const shown = {
+  tree: { code: "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [5, 6, 4])\nax.set_title(\"Minutes\")\n\nprint(fig.axes[0] is ax)\nprint(type(ax.lines[0]).__name__)\nprint(ax.title.get_text())\nprint(ax.lines[0].get_ydata())", out: "True\nLine2D\nMinutes\n[5 6 4]" },
+  inches: { code: "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(4, 3), dpi=200)\nwidth, height = fig.get_size_inches() * fig.dpi\nprint(round(width), round(height))\nprint(round(10 / 72 * fig.dpi, 1))", out: "800 600\n27.8" },
+  plan: { code: "import matplotlib.pyplot as plt\n\nfig, axes = plt.subplot_mosaic([\n    [\"top\", \"top\", \"side\"],\n    [\"left\", \".\", \"side\"],\n])\nprint(list(axes))", out: "['top', 'side', 'left']" },
+  twin: { code: "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [90, 80, 70])\nright = ax.twinx()\nright.plot([1, 2, 3], [40, 43, 46])\n\nprint(len(fig.axes))\nprint(right.get_ylim()[0] > 38)", out: "2\nTrue" },
+  kde: { code: "import numpy as np\n\nvalues = np.array([2, 3, 3.6, 8])\nh = 1\n\ndef height(x):\n    bumps = np.exp(-0.5 * ((x - values) / h) ** 2) / np.sqrt(2 * np.pi)\n    return bumps.sum() / (len(values) * h)\n\nprint(round(height(3), 3), round(height(5.8), 3), round(height(8), 3))", out: "0.244 0.02 0.1" },
+  se: { code: "import numpy as np\n\nminutes = np.array([2, 3, 12, 11])\ns = np.std(minutes, ddof=1)\nprint(round(minutes.mean(), 1), round(s, 2), round(s / len(minutes) ** 0.5, 2))", out: "7.0 5.23 2.61" },
+  quarters: { code: "import numpy as np\n\nminutes = [2, 3, 3, 4, 13]\nprint(np.percentile(minutes, [25, 50, 75]))\nprint(np.mean(minutes))", out: "[3. 3. 4.]\n5.0" },
+  cells: { code: "import numpy as np\n\ntime = [7.1, 7.6, 7.7, 8.9]\nminutes = [3, 12, 11, 4]\ncounts, x_edges, y_edges = np.histogram2d(time, minutes, bins=[[7, 8, 9], [0, 10, 20]])\nprint(counts)", out: "[[1. 2.]\n [1. 0.]]" },
+  atmost: { code: "import numpy as np\n\nminutes = np.sort([12, 2, 3, 11, 4])\nshare = np.arange(1, 6) / 5\nprint(minutes)\nprint(share)", out: "[ 2  3  4 11 12]\n[0.2 0.4 0.6 0.8 1. ]" },
+  grid: { code: "import numpy as np\n\nX, Y = np.meshgrid([0, 1, 2], [10, 20])\nprint(X)\nprint(Y)\nprint(X + Y)", out: "[[0 1 2]\n [0 1 2]]\n[[10 10 10]\n [20 20 20]]\n[[10 11 12]\n [20 21 22]]" },
+  lognorm: { code: "from matplotlib.colors import LogNorm\n\nnorm = LogNorm(vmin=1, vmax=100)\nfor minutes in [1, 10, 100]:\n    print(minutes, round(float(norm(minutes)), 2))", out: "1 0.0\n10 0.5\n100 1.0" },
+  slope: { code: "from matplotlib.colors import TwoSlopeNorm\n\nnorm = TwoSlopeNorm(vmin=-3, vcenter=0, vmax=9)\nfor value in [-3, 0, 4.5, 9]:\n    print(value, float(norm(value)))", out: "-3 0.0\n0 0.5\n4.5 0.75\n9 1.0" },
+  marks: { code: "from matplotlib.ticker import MultipleLocator\n\nprint(MultipleLocator(0.5).tick_values(7, 8))", out: "[6.5 7.  7.5 8.  8.5]" },
+  digits: { code: "minute = 5\nprint(f\"8:{minute}\")\nprint(f\"8:{minute:02d}\")", out: "8:5\n8:05" },
+  codes: { code: "import pandas as pd\n\nday = pd.Timestamp(\"2026-10-05 07:30\")\nprint(day.strftime(\"%a %d %b %Y\"))\nprint(day.strftime(\"%H:%M\"))", out: "Mon 05 Oct 2026\n07:30" },
+  rc: { code: "import matplotlib.pyplot as plt\n\nprint(plt.rcParams[\"lines.linewidth\"], plt.rcParams[\"font.size\"])\nwith plt.rc_context({\"lines.linewidth\": 3}):\n    print(plt.rcParams[\"lines.linewidth\"])\nprint(plt.rcParams[\"lines.linewidth\"])", out: "1.5 10.0\n3.0\n1.5" },
+  flat: { code: "import matplotlib.pyplot as plt\n\nfig, axes = plt.subplots(2, 3)\nprint(axes.shape, axes.size)\nprint(axes.flat[3] is axes[1, 0])", out: "(2, 3) 6\nTrue" },
+  between: { code: "import pandas as pd\n\ntime = pd.Series([7.4, 7.5, 7.9, 8.0])\nprint(time.between(7.5, 8).tolist())\nprint(time.between(7.5, 8, inclusive=\"left\").tolist())", out: "[False, True, True, True]\n[False, True, True, False]" },
+};

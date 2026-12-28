@@ -465,43 +465,43 @@ export const wants: Record<string, Want[] | undefined> = {
  ],
  "mpSide": [
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot tea\\nline: (1, 112), (2, 104), (3, 98), (4, 90)\\n--- chart 2 of 2\\ntitle: Iced tea\\nline: (1, 14), (2, 29), (3, 45), (4, 61)')",
-   "show": "--- chart 1 of 2\ntitle: Hot tea\nline: (1, 112), (2, 104), (3, 98), (4, 90)\n--- chart 2 of 2\ntitle: Iced tea\nline: (1, 14), (2, 29), (3, 45), (4, 61)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot tea\\nline: (1, 112), (2, 104), (3, 98), (4, 90)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced tea\\nline: (1, 14), (2, 29), (3, 45), (4, 61)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot tea\nline: (1, 112), (2, 104), (3, 98), (4, 90)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced tea\nline: (1, 14), (2, 29), (3, 45), (4, 61)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2, 3, 4], [112, 104, 98, 90], [14, 29, 45, 61])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot tea\\nline: (1, 5), (2, 6), (3, 7)\\n--- chart 2 of 2\\ntitle: Iced tea\\nline: (1, 7), (2, 6), (3, 5)')",
-   "show": "--- chart 1 of 2\ntitle: Hot tea\nline: (1, 5), (2, 6), (3, 7)\n--- chart 2 of 2\ntitle: Iced tea\nline: (1, 7), (2, 6), (3, 5)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot tea\\nline: (1, 5), (2, 6), (3, 7)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced tea\\nline: (1, 7), (2, 6), (3, 5)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot tea\nline: (1, 5), (2, 6), (3, 7)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced tea\nline: (1, 7), (2, 6), (3, 5)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2, 3], [5, 6, 7], [7, 6, 5])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot tea\\nline: (1, 10), (2, 30)\\n--- chart 2 of 2\\ntitle: Iced tea\\nline: (1, 20), (2, 25)')",
-   "show": "--- chart 1 of 2\ntitle: Hot tea\nline: (1, 10), (2, 30)\n--- chart 2 of 2\ntitle: Iced tea\nline: (1, 20), (2, 25)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot tea\\nline: (1, 10), (2, 30)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced tea\\nline: (1, 20), (2, 25)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot tea\nline: (1, 10), (2, 30)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced tea\nline: (1, 20), (2, 25)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2], [10, 30], [20, 25])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot tea\\nline: (4, 1), (5, 1), (6, 2)\\n--- chart 2 of 2\\ntitle: Iced tea\\nline: (4, 3), (5, 2), (6, 3)')",
-   "show": "--- chart 1 of 2\ntitle: Hot tea\nline: (4, 1), (5, 1), (6, 2)\n--- chart 2 of 2\ntitle: Iced tea\nline: (4, 3), (5, 2), (6, 3)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot tea\\nline: (4, 1), (5, 1), (6, 2)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced tea\\nline: (4, 3), (5, 2), (6, 3)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot tea\nline: (4, 1), (5, 1), (6, 2)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced tea\nline: (4, 3), (5, 2), (6, 3)\nshares its y axis with another chart",
    "input": "draw(fig, [4, 5, 6], [1, 1, 2], [3, 2, 3])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot tea\\nline: (1, 80), (2, 70), (3, 75)\\n--- chart 2 of 2\\ntitle: Iced tea\\nline: (1, 8), (2, 9), (3, 12)')",
-   "show": "--- chart 1 of 2\ntitle: Hot tea\nline: (1, 80), (2, 70), (3, 75)\n--- chart 2 of 2\ntitle: Iced tea\nline: (1, 8), (2, 9), (3, 12)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot tea\\nline: (1, 80), (2, 70), (3, 75)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced tea\\nline: (1, 8), (2, 9), (3, 12)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot tea\nline: (1, 80), (2, 70), (3, 75)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced tea\nline: (1, 8), (2, 9), (3, 12)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2, 3], [80, 70, 75], [8, 9, 12])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot tea\\nline: (10, 0), (11, 5)\\n--- chart 2 of 2\\ntitle: Iced tea\\nline: (10, 5), (11, 1)')",
-   "show": "--- chart 1 of 2\ntitle: Hot tea\nline: (10, 0), (11, 5)\n--- chart 2 of 2\ntitle: Iced tea\nline: (10, 5), (11, 1)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot tea\\nline: (10, 0), (11, 5)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced tea\\nline: (10, 5), (11, 1)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot tea\nline: (10, 0), (11, 5)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced tea\nline: (10, 5), (11, 1)\nshares its y axis with another chart",
    "input": "draw(fig, [10, 11], [0, 5], [5, 1])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot tea\\nline: (1, 4), (2, 3), (3, 2), (4, 1)\\n--- chart 2 of 2\\ntitle: Iced tea\\nline: (1, 1), (2, 2), (3, 3), (4, 5)')",
-   "show": "--- chart 1 of 2\ntitle: Hot tea\nline: (1, 4), (2, 3), (3, 2), (4, 1)\n--- chart 2 of 2\ntitle: Iced tea\nline: (1, 1), (2, 2), (3, 3), (4, 5)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot tea\\nline: (1, 4), (2, 3), (3, 2), (4, 1)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced tea\\nline: (1, 1), (2, 2), (3, 3), (4, 5)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot tea\nline: (1, 4), (2, 3), (3, 2), (4, 1)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced tea\nline: (1, 1), (2, 2), (3, 3), (4, 5)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2, 3, 4], [4, 3, 2, 1], [1, 2, 3, 5])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot tea\\nline: (7, 50), (8, 40), (9, 45)\\n--- chart 2 of 2\\ntitle: Iced tea\\nline: (7, 41), (8, 42), (9, 43)')",
-   "show": "--- chart 1 of 2\ntitle: Hot tea\nline: (7, 50), (8, 40), (9, 45)\n--- chart 2 of 2\ntitle: Iced tea\nline: (7, 41), (8, 42), (9, 43)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot tea\\nline: (7, 50), (8, 40), (9, 45)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced tea\\nline: (7, 41), (8, 42), (9, 43)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot tea\nline: (7, 50), (8, 40), (9, 45)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced tea\nline: (7, 41), (8, 42), (9, 43)\nshares its y axis with another chart",
    "input": "draw(fig, [7, 8, 9], [50, 40, 45], [41, 42, 43])"
   }
  ],
@@ -801,43 +801,43 @@ export const wants: Record<string, Want[] | undefined> = {
  ],
  "mpCurves": [
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Loss\\nline \"Training\": (1, 2), (2, 1.2), (3, 0.7), (4, 0.4), (5, 0.2)\\nline \"Validation\": (1, 2.1), (2, 1.4), (3, 1), (4, 0.9), (5, 1.1)\\nlegend: Training, Validation\\n--- chart 2 of 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.3), (2, 0.6), (3, 0.8), (4, 0.9), (5, 0.97)\\nline \"Validation\": (1, 0.3), (2, 0.5), (3, 0.7), (4, 0.75), (5, 0.73)\\nlegend: Training, Validation')",
-   "show": "--- chart 1 of 2\ntitle: Loss\nline \"Training\": (1, 2), (2, 1.2), (3, 0.7), (4, 0.4), (5, 0.2)\nline \"Validation\": (1, 2.1), (2, 1.4), (3, 1), (4, 0.9), (5, 1.1)\nlegend: Training, Validation\n--- chart 2 of 2\ntitle: Accuracy\nline \"Training\": (1, 0.3), (2, 0.6), (3, 0.8), (4, 0.9), (5, 0.97)\nline \"Validation\": (1, 0.3), (2, 0.5), (3, 0.7), (4, 0.75), (5, 0.73)\nlegend: Training, Validation",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Loss\\nline \"Training\": (1, 2), (2, 1.2), (3, 0.7), (4, 0.4), (5, 0.2)\\nline \"Validation\": (1, 2.1), (2, 1.4), (3, 1), (4, 0.9), (5, 1.1)\\nlegend: Training, Validation\\n--- chart 2 of 2, row 1, column 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.3), (2, 0.6), (3, 0.8), (4, 0.9), (5, 0.97)\\nline \"Validation\": (1, 0.3), (2, 0.5), (3, 0.7), (4, 0.75), (5, 0.73)\\nlegend: Training, Validation')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Loss\nline \"Training\": (1, 2), (2, 1.2), (3, 0.7), (4, 0.4), (5, 0.2)\nline \"Validation\": (1, 2.1), (2, 1.4), (3, 1), (4, 0.9), (5, 1.1)\nlegend: Training, Validation\n--- chart 2 of 2, row 1, column 2\ntitle: Accuracy\nline \"Training\": (1, 0.3), (2, 0.6), (3, 0.8), (4, 0.9), (5, 0.97)\nline \"Validation\": (1, 0.3), (2, 0.5), (3, 0.7), (4, 0.75), (5, 0.73)\nlegend: Training, Validation",
    "input": "draw(fig, [2, 1.2, 0.7, 0.4, 0.2], [2.1, 1.4, 1, 0.9, 1.1], [0.3, 0.6, 0.8, 0.9, 0.97], [0.3, 0.5, 0.7, 0.75, 0.73])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Loss\\nline \"Training\": (1, 1), (2, 0.5)\\nline \"Validation\": (1, 1.1), (2, 0.8)\\nlegend: Training, Validation\\n--- chart 2 of 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.5), (2, 0.8)\\nline \"Validation\": (1, 0.4), (2, 0.7)\\nlegend: Training, Validation')",
-   "show": "--- chart 1 of 2\ntitle: Loss\nline \"Training\": (1, 1), (2, 0.5)\nline \"Validation\": (1, 1.1), (2, 0.8)\nlegend: Training, Validation\n--- chart 2 of 2\ntitle: Accuracy\nline \"Training\": (1, 0.5), (2, 0.8)\nline \"Validation\": (1, 0.4), (2, 0.7)\nlegend: Training, Validation",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Loss\\nline \"Training\": (1, 1), (2, 0.5)\\nline \"Validation\": (1, 1.1), (2, 0.8)\\nlegend: Training, Validation\\n--- chart 2 of 2, row 1, column 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.5), (2, 0.8)\\nline \"Validation\": (1, 0.4), (2, 0.7)\\nlegend: Training, Validation')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Loss\nline \"Training\": (1, 1), (2, 0.5)\nline \"Validation\": (1, 1.1), (2, 0.8)\nlegend: Training, Validation\n--- chart 2 of 2, row 1, column 2\ntitle: Accuracy\nline \"Training\": (1, 0.5), (2, 0.8)\nline \"Validation\": (1, 0.4), (2, 0.7)\nlegend: Training, Validation",
    "input": "draw(fig, [1, 0.5], [1.1, 0.8], [0.5, 0.8], [0.4, 0.7])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Loss\\nline \"Training\": (1, 3), (2, 2), (3, 1)\\nline \"Validation\": (1, 3), (2, 2.5), (3, 2.4)\\nlegend: Training, Validation\\n--- chart 2 of 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.1), (2, 0.4), (3, 0.6)\\nline \"Validation\": (1, 0.1), (2, 0.3), (3, 0.35)\\nlegend: Training, Validation')",
-   "show": "--- chart 1 of 2\ntitle: Loss\nline \"Training\": (1, 3), (2, 2), (3, 1)\nline \"Validation\": (1, 3), (2, 2.5), (3, 2.4)\nlegend: Training, Validation\n--- chart 2 of 2\ntitle: Accuracy\nline \"Training\": (1, 0.1), (2, 0.4), (3, 0.6)\nline \"Validation\": (1, 0.1), (2, 0.3), (3, 0.35)\nlegend: Training, Validation",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Loss\\nline \"Training\": (1, 3), (2, 2), (3, 1)\\nline \"Validation\": (1, 3), (2, 2.5), (3, 2.4)\\nlegend: Training, Validation\\n--- chart 2 of 2, row 1, column 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.1), (2, 0.4), (3, 0.6)\\nline \"Validation\": (1, 0.1), (2, 0.3), (3, 0.35)\\nlegend: Training, Validation')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Loss\nline \"Training\": (1, 3), (2, 2), (3, 1)\nline \"Validation\": (1, 3), (2, 2.5), (3, 2.4)\nlegend: Training, Validation\n--- chart 2 of 2, row 1, column 2\ntitle: Accuracy\nline \"Training\": (1, 0.1), (2, 0.4), (3, 0.6)\nline \"Validation\": (1, 0.1), (2, 0.3), (3, 0.35)\nlegend: Training, Validation",
    "input": "draw(fig, [3, 2, 1], [3, 2.5, 2.4], [0.1, 0.4, 0.6], [0.1, 0.3, 0.35])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Loss\\nline \"Training\": (1, 0.9), (2, 0.9)\\nline \"Validation\": (1, 1), (2, 1)\\nlegend: Training, Validation\\n--- chart 2 of 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.5), (2, 0.5)\\nline \"Validation\": (1, 0.5), (2, 0.4)\\nlegend: Training, Validation')",
-   "show": "--- chart 1 of 2\ntitle: Loss\nline \"Training\": (1, 0.9), (2, 0.9)\nline \"Validation\": (1, 1), (2, 1)\nlegend: Training, Validation\n--- chart 2 of 2\ntitle: Accuracy\nline \"Training\": (1, 0.5), (2, 0.5)\nline \"Validation\": (1, 0.5), (2, 0.4)\nlegend: Training, Validation",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Loss\\nline \"Training\": (1, 0.9), (2, 0.9)\\nline \"Validation\": (1, 1), (2, 1)\\nlegend: Training, Validation\\n--- chart 2 of 2, row 1, column 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.5), (2, 0.5)\\nline \"Validation\": (1, 0.5), (2, 0.4)\\nlegend: Training, Validation')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Loss\nline \"Training\": (1, 0.9), (2, 0.9)\nline \"Validation\": (1, 1), (2, 1)\nlegend: Training, Validation\n--- chart 2 of 2, row 1, column 2\ntitle: Accuracy\nline \"Training\": (1, 0.5), (2, 0.5)\nline \"Validation\": (1, 0.5), (2, 0.4)\nlegend: Training, Validation",
    "input": "draw(fig, [0.9, 0.9], [1, 1], [0.5, 0.5], [0.5, 0.4])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Loss\\nline \"Training\": (1, 4), (2, 2), (3, 1), (4, 0.5)\\nline \"Validation\": (1, 4), (2, 3), (3, 2), (4, 2)\\nlegend: Training, Validation\\n--- chart 2 of 2\\ntitle: Accuracy\\nline \"Training\": (1, 0), (2, 0.5), (3, 0.7), (4, 0.8)\\nline \"Validation\": (1, 0), (2, 0.4), (3, 0.5), (4, 0.5)\\nlegend: Training, Validation')",
-   "show": "--- chart 1 of 2\ntitle: Loss\nline \"Training\": (1, 4), (2, 2), (3, 1), (4, 0.5)\nline \"Validation\": (1, 4), (2, 3), (3, 2), (4, 2)\nlegend: Training, Validation\n--- chart 2 of 2\ntitle: Accuracy\nline \"Training\": (1, 0), (2, 0.5), (3, 0.7), (4, 0.8)\nline \"Validation\": (1, 0), (2, 0.4), (3, 0.5), (4, 0.5)\nlegend: Training, Validation",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Loss\\nline \"Training\": (1, 4), (2, 2), (3, 1), (4, 0.5)\\nline \"Validation\": (1, 4), (2, 3), (3, 2), (4, 2)\\nlegend: Training, Validation\\n--- chart 2 of 2, row 1, column 2\\ntitle: Accuracy\\nline \"Training\": (1, 0), (2, 0.5), (3, 0.7), (4, 0.8)\\nline \"Validation\": (1, 0), (2, 0.4), (3, 0.5), (4, 0.5)\\nlegend: Training, Validation')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Loss\nline \"Training\": (1, 4), (2, 2), (3, 1), (4, 0.5)\nline \"Validation\": (1, 4), (2, 3), (3, 2), (4, 2)\nlegend: Training, Validation\n--- chart 2 of 2, row 1, column 2\ntitle: Accuracy\nline \"Training\": (1, 0), (2, 0.5), (3, 0.7), (4, 0.8)\nline \"Validation\": (1, 0), (2, 0.4), (3, 0.5), (4, 0.5)\nlegend: Training, Validation",
    "input": "draw(fig, [4, 2, 1, 0.5], [4, 3, 2, 2], [0, 0.5, 0.7, 0.8], [0, 0.4, 0.5, 0.5])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Loss\\nline \"Training\": (1, 1), (2, 2)\\nline \"Validation\": (1, 2), (2, 3)\\nlegend: Training, Validation\\n--- chart 2 of 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.6), (2, 0.4)\\nline \"Validation\": (1, 0.5), (2, 0.3)\\nlegend: Training, Validation')",
-   "show": "--- chart 1 of 2\ntitle: Loss\nline \"Training\": (1, 1), (2, 2)\nline \"Validation\": (1, 2), (2, 3)\nlegend: Training, Validation\n--- chart 2 of 2\ntitle: Accuracy\nline \"Training\": (1, 0.6), (2, 0.4)\nline \"Validation\": (1, 0.5), (2, 0.3)\nlegend: Training, Validation",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Loss\\nline \"Training\": (1, 1), (2, 2)\\nline \"Validation\": (1, 2), (2, 3)\\nlegend: Training, Validation\\n--- chart 2 of 2, row 1, column 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.6), (2, 0.4)\\nline \"Validation\": (1, 0.5), (2, 0.3)\\nlegend: Training, Validation')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Loss\nline \"Training\": (1, 1), (2, 2)\nline \"Validation\": (1, 2), (2, 3)\nlegend: Training, Validation\n--- chart 2 of 2, row 1, column 2\ntitle: Accuracy\nline \"Training\": (1, 0.6), (2, 0.4)\nline \"Validation\": (1, 0.5), (2, 0.3)\nlegend: Training, Validation",
    "input": "draw(fig, [1, 2], [2, 3], [0.6, 0.4], [0.5, 0.3])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Loss\\nline \"Training\": (1, 0.8), (2, 0.6), (3, 0.5)\\nline \"Validation\": (1, 0.7), (2, 0.6), (3, 0.6)\\nlegend: Training, Validation\\n--- chart 2 of 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.7), (2, 0.75), (3, 0.8)\\nline \"Validation\": (1, 0.72), (2, 0.75), (3, 0.74)\\nlegend: Training, Validation')",
-   "show": "--- chart 1 of 2\ntitle: Loss\nline \"Training\": (1, 0.8), (2, 0.6), (3, 0.5)\nline \"Validation\": (1, 0.7), (2, 0.6), (3, 0.6)\nlegend: Training, Validation\n--- chart 2 of 2\ntitle: Accuracy\nline \"Training\": (1, 0.7), (2, 0.75), (3, 0.8)\nline \"Validation\": (1, 0.72), (2, 0.75), (3, 0.74)\nlegend: Training, Validation",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Loss\\nline \"Training\": (1, 0.8), (2, 0.6), (3, 0.5)\\nline \"Validation\": (1, 0.7), (2, 0.6), (3, 0.6)\\nlegend: Training, Validation\\n--- chart 2 of 2, row 1, column 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.7), (2, 0.75), (3, 0.8)\\nline \"Validation\": (1, 0.72), (2, 0.75), (3, 0.74)\\nlegend: Training, Validation')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Loss\nline \"Training\": (1, 0.8), (2, 0.6), (3, 0.5)\nline \"Validation\": (1, 0.7), (2, 0.6), (3, 0.6)\nlegend: Training, Validation\n--- chart 2 of 2, row 1, column 2\ntitle: Accuracy\nline \"Training\": (1, 0.7), (2, 0.75), (3, 0.8)\nline \"Validation\": (1, 0.72), (2, 0.75), (3, 0.74)\nlegend: Training, Validation",
    "input": "draw(fig, [0.8, 0.6, 0.5], [0.7, 0.6, 0.6], [0.7, 0.75, 0.8], [0.72, 0.75, 0.74])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Loss\\nline \"Training\": (1, 5), (2, 1)\\nline \"Validation\": (1, 5), (2, 6)\\nlegend: Training, Validation\\n--- chart 2 of 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.2), (2, 0.9)\\nline \"Validation\": (1, 0.2), (2, 0.3)\\nlegend: Training, Validation')",
-   "show": "--- chart 1 of 2\ntitle: Loss\nline \"Training\": (1, 5), (2, 1)\nline \"Validation\": (1, 5), (2, 6)\nlegend: Training, Validation\n--- chart 2 of 2\ntitle: Accuracy\nline \"Training\": (1, 0.2), (2, 0.9)\nline \"Validation\": (1, 0.2), (2, 0.3)\nlegend: Training, Validation",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Loss\\nline \"Training\": (1, 5), (2, 1)\\nline \"Validation\": (1, 5), (2, 6)\\nlegend: Training, Validation\\n--- chart 2 of 2, row 1, column 2\\ntitle: Accuracy\\nline \"Training\": (1, 0.2), (2, 0.9)\\nline \"Validation\": (1, 0.2), (2, 0.3)\\nlegend: Training, Validation')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Loss\nline \"Training\": (1, 5), (2, 1)\nline \"Validation\": (1, 5), (2, 6)\nlegend: Training, Validation\n--- chart 2 of 2, row 1, column 2\ntitle: Accuracy\nline \"Training\": (1, 0.2), (2, 0.9)\nline \"Validation\": (1, 0.2), (2, 0.3)\nlegend: Training, Validation",
    "input": "draw(fig, [5, 1], [5, 6], [0.2, 0.9], [0.2, 0.3])"
   }
  ],
@@ -885,43 +885,43 @@ export const wants: Record<string, Want[] | undefined> = {
  ],
  "mpPictures": [
   {
-   "want": "Chart('--- chart 1 of 3\\ntitle: 1\\nheatmap: 0 1 0 / 0 1 0 / 0 1 0\\naxes hidden\\n--- chart 2 of 3\\ntitle: 1 (7)\\nheatmap: 1 1 1 / 0 0 1 / 0 0 1\\naxes hidden\\n--- chart 3 of 3\\ntitle: 0\\nheatmap: 1 1 1 / 1 0 1 / 1 1 1\\naxes hidden')",
-   "show": "--- chart 1 of 3\ntitle: 1\nheatmap: 0 1 0 / 0 1 0 / 0 1 0\naxes hidden\n--- chart 2 of 3\ntitle: 1 (7)\nheatmap: 1 1 1 / 0 0 1 / 0 0 1\naxes hidden\n--- chart 3 of 3\ntitle: 0\nheatmap: 1 1 1 / 1 0 1 / 1 1 1\naxes hidden",
+   "want": "Chart('--- chart 1 of 3, row 1, column 1\\ntitle: 1\\nheatmap: 0 1 0 / 0 1 0 / 0 1 0\\naxes hidden\\n--- chart 2 of 3, row 1, column 2\\ntitle: 1 (7)\\nheatmap: 1 1 1 / 0 0 1 / 0 0 1\\naxes hidden\\n--- chart 3 of 3, row 1, column 3\\ntitle: 0\\nheatmap: 1 1 1 / 1 0 1 / 1 1 1\\naxes hidden')",
+   "show": "--- chart 1 of 3, row 1, column 1\ntitle: 1\nheatmap: 0 1 0 / 0 1 0 / 0 1 0\naxes hidden\n--- chart 2 of 3, row 1, column 2\ntitle: 1 (7)\nheatmap: 1 1 1 / 0 0 1 / 0 0 1\naxes hidden\n--- chart 3 of 3, row 1, column 3\ntitle: 0\nheatmap: 1 1 1 / 1 0 1 / 1 1 1\naxes hidden",
    "input": "draw(fig, [[[0, 1, 0], [0, 1, 0], [0, 1, 0]], [[1, 1, 1], [0, 0, 1], [0, 0, 1]], [[1, 1, 1], [1, 0, 1], [1, 1, 1]]], [1, 7, 0], [1, 1, 0])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: 3\\nheatmap: 0 1\\naxes hidden\\n--- chart 2 of 2\\ntitle: 4\\nheatmap: 1 0\\naxes hidden')",
-   "show": "--- chart 1 of 2\ntitle: 3\nheatmap: 0 1\naxes hidden\n--- chart 2 of 2\ntitle: 4\nheatmap: 1 0\naxes hidden",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: 3\\nheatmap: 0 1\\naxes hidden\\n--- chart 2 of 2, row 1, column 2\\ntitle: 4\\nheatmap: 1 0\\naxes hidden')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: 3\nheatmap: 0 1\naxes hidden\n--- chart 2 of 2, row 1, column 2\ntitle: 4\nheatmap: 1 0\naxes hidden",
    "input": "draw(fig, [[[0, 1]], [[1, 0]]], [3, 4], [3, 4])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: 9 (8)\\nheatmap: 1 0 / 0 1\\naxes hidden\\n--- chart 2 of 2\\ntitle: 8 (9)\\nheatmap: 0 1 / 1 0\\naxes hidden')",
-   "show": "--- chart 1 of 2\ntitle: 9 (8)\nheatmap: 1 0 / 0 1\naxes hidden\n--- chart 2 of 2\ntitle: 8 (9)\nheatmap: 0 1 / 1 0\naxes hidden",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: 9 (8)\\nheatmap: 1 0 / 0 1\\naxes hidden\\n--- chart 2 of 2, row 1, column 2\\ntitle: 8 (9)\\nheatmap: 0 1 / 1 0\\naxes hidden')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: 9 (8)\nheatmap: 1 0 / 0 1\naxes hidden\n--- chart 2 of 2, row 1, column 2\ntitle: 8 (9)\nheatmap: 0 1 / 1 0\naxes hidden",
    "input": "draw(fig, [[[1, 0], [0, 1]], [[0, 1], [1, 0]]], [8, 9], [9, 8])"
   },
   {
-   "want": "Chart('--- chart 1 of 3\\ntitle: 5\\nheatmap: 1 2\\naxes hidden\\n--- chart 2 of 3\\ntitle: 5 (6)\\nheatmap: 2 3\\naxes hidden\\n--- chart 3 of 3\\ntitle: 7\\nheatmap: 3 1\\naxes hidden')",
-   "show": "--- chart 1 of 3\ntitle: 5\nheatmap: 1 2\naxes hidden\n--- chart 2 of 3\ntitle: 5 (6)\nheatmap: 2 3\naxes hidden\n--- chart 3 of 3\ntitle: 7\nheatmap: 3 1\naxes hidden",
+   "want": "Chart('--- chart 1 of 3, row 1, column 1\\ntitle: 5\\nheatmap: 1 2\\naxes hidden\\n--- chart 2 of 3, row 1, column 2\\ntitle: 5 (6)\\nheatmap: 2 3\\naxes hidden\\n--- chart 3 of 3, row 1, column 3\\ntitle: 7\\nheatmap: 3 1\\naxes hidden')",
+   "show": "--- chart 1 of 3, row 1, column 1\ntitle: 5\nheatmap: 1 2\naxes hidden\n--- chart 2 of 3, row 1, column 2\ntitle: 5 (6)\nheatmap: 2 3\naxes hidden\n--- chart 3 of 3, row 1, column 3\ntitle: 7\nheatmap: 3 1\naxes hidden",
    "input": "draw(fig, [[[1, 2]], [[2, 3]], [[3, 1]]], [5, 6, 7], [5, 5, 7])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: 0\\nheatmap: 0 9\\naxes hidden\\n--- chart 2 of 2\\ntitle: 6 (0)\\nheatmap: 9 0\\naxes hidden')",
-   "show": "--- chart 1 of 2\ntitle: 0\nheatmap: 0 9\naxes hidden\n--- chart 2 of 2\ntitle: 6 (0)\nheatmap: 9 0\naxes hidden",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: 0\\nheatmap: 0 9\\naxes hidden\\n--- chart 2 of 2, row 1, column 2\\ntitle: 6 (0)\\nheatmap: 9 0\\naxes hidden')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: 0\nheatmap: 0 9\naxes hidden\n--- chart 2 of 2, row 1, column 2\ntitle: 6 (0)\nheatmap: 9 0\naxes hidden",
    "input": "draw(fig, [[[0, 9]], [[9, 0]]], [0, 0], [0, 6])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: 7 (2)\\nheatmap: 1 / 0\\naxes hidden\\n--- chart 2 of 2\\ntitle: 1\\nheatmap: 0 / 1\\naxes hidden')",
-   "show": "--- chart 1 of 2\ntitle: 7 (2)\nheatmap: 1 / 0\naxes hidden\n--- chart 2 of 2\ntitle: 1\nheatmap: 0 / 1\naxes hidden",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: 7 (2)\\nheatmap: 1 / 0\\naxes hidden\\n--- chart 2 of 2, row 1, column 2\\ntitle: 1\\nheatmap: 0 / 1\\naxes hidden')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: 7 (2)\nheatmap: 1 / 0\naxes hidden\n--- chart 2 of 2, row 1, column 2\ntitle: 1\nheatmap: 0 / 1\naxes hidden",
    "input": "draw(fig, [[[1], [0]], [[0], [1]]], [2, 1], [7, 1])"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: 1\\nheatmap: 4 5 / 6 7\\naxes hidden\\n--- chart 2 of 2\\ntitle: 2\\nheatmap: 7 6 / 5 4\\naxes hidden')",
-   "show": "--- chart 1 of 2\ntitle: 1\nheatmap: 4 5 / 6 7\naxes hidden\n--- chart 2 of 2\ntitle: 2\nheatmap: 7 6 / 5 4\naxes hidden",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: 1\\nheatmap: 4 5 / 6 7\\naxes hidden\\n--- chart 2 of 2, row 1, column 2\\ntitle: 2\\nheatmap: 7 6 / 5 4\\naxes hidden')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: 1\nheatmap: 4 5 / 6 7\naxes hidden\n--- chart 2 of 2, row 1, column 2\ntitle: 2\nheatmap: 7 6 / 5 4\naxes hidden",
    "input": "draw(fig, [[[4, 5], [6, 7]], [[7, 6], [5, 4]]], [1, 2], [1, 2])"
   },
   {
-   "want": "Chart('--- chart 1 of 4\\ntitle: 1\\nheatmap: 1 0\\naxes hidden\\n--- chart 2 of 4\\ntitle: 2\\nheatmap: 0 1\\naxes hidden\\n--- chart 3 of 4\\ntitle: 8 (3)\\nheatmap: 1 3\\naxes hidden\\n--- chart 4 of 4\\ntitle: 9 (4)\\nheatmap: 2 0\\naxes hidden')",
-   "show": "--- chart 1 of 4\ntitle: 1\nheatmap: 1 0\naxes hidden\n--- chart 2 of 4\ntitle: 2\nheatmap: 0 1\naxes hidden\n--- chart 3 of 4\ntitle: 8 (3)\nheatmap: 1 3\naxes hidden\n--- chart 4 of 4\ntitle: 9 (4)\nheatmap: 2 0\naxes hidden",
+   "want": "Chart('--- chart 1 of 4, row 1, column 1\\ntitle: 1\\nheatmap: 1 0\\naxes hidden\\n--- chart 2 of 4, row 1, column 2\\ntitle: 2\\nheatmap: 0 1\\naxes hidden\\n--- chart 3 of 4, row 1, column 3\\ntitle: 8 (3)\\nheatmap: 1 3\\naxes hidden\\n--- chart 4 of 4, row 1, column 4\\ntitle: 9 (4)\\nheatmap: 2 0\\naxes hidden')",
+   "show": "--- chart 1 of 4, row 1, column 1\ntitle: 1\nheatmap: 1 0\naxes hidden\n--- chart 2 of 4, row 1, column 2\ntitle: 2\nheatmap: 0 1\naxes hidden\n--- chart 3 of 4, row 1, column 3\ntitle: 8 (3)\nheatmap: 1 3\naxes hidden\n--- chart 4 of 4, row 1, column 4\ntitle: 9 (4)\nheatmap: 2 0\naxes hidden",
    "input": "draw(fig, [[[1, 0]], [[0, 1]], [[1, 3]], [[2, 0]]], [1, 2, 3, 4], [1, 2, 8, 9])"
   }
  ],
@@ -1389,43 +1389,43 @@ export const wants: Record<string, Want[] | undefined> = {
  ],
  "mpPanels": [
   {
-   "want": "Chart('--- chart 1 of 3\\ntitle: Station\\nline: (1, 40), (2, 42), (3, 39)\\n--- chart 2 of 3\\ntitle: Market\\nline: (1, 36), (2, 30), (3, 45)\\n--- chart 3 of 3\\ntitle: Park\\nline: (1, 26), (2, 25), (3, 28)')",
-   "show": "--- chart 1 of 3\ntitle: Station\nline: (1, 40), (2, 42), (3, 39)\n--- chart 2 of 3\ntitle: Market\nline: (1, 36), (2, 30), (3, 45)\n--- chart 3 of 3\ntitle: Park\nline: (1, 26), (2, 25), (3, 28)",
+   "want": "Chart('--- chart 1 of 3, row 1, column 1\\ntitle: Station\\nline: (1, 40), (2, 42), (3, 39)\\n--- chart 2 of 3, row 1, column 2\\ntitle: Market\\nline: (1, 36), (2, 30), (3, 45)\\nshares its y axis with another chart\\n--- chart 3 of 3, row 1, column 3\\ntitle: Park\\nline: (1, 26), (2, 25), (3, 28)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 3, row 1, column 1\ntitle: Station\nline: (1, 40), (2, 42), (3, 39)\n--- chart 2 of 3, row 1, column 2\ntitle: Market\nline: (1, 36), (2, 30), (3, 45)\nshares its y axis with another chart\n--- chart 3 of 3, row 1, column 3\ntitle: Park\nline: (1, 26), (2, 25), (3, 28)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2, 3], {\"Station\": [40, 42, 39], \"Market\": [36, 30, 45], \"Park\": [26, 25, 28]})"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: A\\nline: (1, 1), (2, 2)\\n--- chart 2 of 2\\ntitle: B\\nline: (1, 2), (2, 1)')",
-   "show": "--- chart 1 of 2\ntitle: A\nline: (1, 1), (2, 2)\n--- chart 2 of 2\ntitle: B\nline: (1, 2), (2, 1)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: A\\nline: (1, 1), (2, 2)\\n--- chart 2 of 2, row 1, column 2\\ntitle: B\\nline: (1, 2), (2, 1)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: A\nline: (1, 1), (2, 2)\n--- chart 2 of 2, row 1, column 2\ntitle: B\nline: (1, 2), (2, 1)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2], {\"A\": [1, 2], \"B\": [2, 1]})"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: x\\nline: (1, 0), (2, 1), (3, 0)\\n--- chart 2 of 2\\ntitle: y\\nline: (1, 5), (2, 5), (3, 6)')",
-   "show": "--- chart 1 of 2\ntitle: x\nline: (1, 0), (2, 1), (3, 0)\n--- chart 2 of 2\ntitle: y\nline: (1, 5), (2, 5), (3, 6)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: x\\nline: (1, 0), (2, 1), (3, 0)\\n--- chart 2 of 2, row 1, column 2\\ntitle: y\\nline: (1, 5), (2, 5), (3, 6)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: x\nline: (1, 0), (2, 1), (3, 0)\n--- chart 2 of 2, row 1, column 2\ntitle: y\nline: (1, 5), (2, 5), (3, 6)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2, 3], {\"x\": [0, 1, 0], \"y\": [5, 5, 6]})"
   },
   {
-   "want": "Chart('--- chart 1 of 3\\ntitle: p\\nline: (4, 1), (5, 1)\\n--- chart 2 of 3\\ntitle: q\\nline: (4, 2), (5, 2)\\n--- chart 3 of 3\\ntitle: r\\nline: (4, 3), (5, 3)')",
-   "show": "--- chart 1 of 3\ntitle: p\nline: (4, 1), (5, 1)\n--- chart 2 of 3\ntitle: q\nline: (4, 2), (5, 2)\n--- chart 3 of 3\ntitle: r\nline: (4, 3), (5, 3)",
+   "want": "Chart('--- chart 1 of 3, row 1, column 1\\ntitle: p\\nline: (4, 1), (5, 1)\\n--- chart 2 of 3, row 1, column 2\\ntitle: q\\nline: (4, 2), (5, 2)\\nshares its y axis with another chart\\n--- chart 3 of 3, row 1, column 3\\ntitle: r\\nline: (4, 3), (5, 3)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 3, row 1, column 1\ntitle: p\nline: (4, 1), (5, 1)\n--- chart 2 of 3, row 1, column 2\ntitle: q\nline: (4, 2), (5, 2)\nshares its y axis with another chart\n--- chart 3 of 3, row 1, column 3\ntitle: r\nline: (4, 3), (5, 3)\nshares its y axis with another chart",
    "input": "draw(fig, [4, 5], {\"p\": [1, 1], \"q\": [2, 2], \"r\": [3, 3]})"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: Hot\\nline: (1, 9), (2, 8), (3, 7), (4, 6)\\n--- chart 2 of 2\\ntitle: Iced\\nline: (1, 1), (2, 3), (3, 5), (4, 8)')",
-   "show": "--- chart 1 of 2\ntitle: Hot\nline: (1, 9), (2, 8), (3, 7), (4, 6)\n--- chart 2 of 2\ntitle: Iced\nline: (1, 1), (2, 3), (3, 5), (4, 8)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: Hot\\nline: (1, 9), (2, 8), (3, 7), (4, 6)\\n--- chart 2 of 2, row 1, column 2\\ntitle: Iced\\nline: (1, 1), (2, 3), (3, 5), (4, 8)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: Hot\nline: (1, 9), (2, 8), (3, 7), (4, 6)\n--- chart 2 of 2, row 1, column 2\ntitle: Iced\nline: (1, 1), (2, 3), (3, 5), (4, 8)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2, 3, 4], {\"Hot\": [9, 8, 7, 6], \"Iced\": [1, 3, 5, 8]})"
   },
   {
-   "want": "Chart('--- chart 1 of 4\\ntitle: one\\nline: (10, 100), (20, 50)\\n--- chart 2 of 4\\ntitle: two\\nline: (10, 50), (20, 100)\\n--- chart 3 of 4\\ntitle: three\\nline: (10, 75), (20, 75)\\n--- chart 4 of 4\\ntitle: four\\nline: (10, 0), (20, 10)')",
-   "show": "--- chart 1 of 4\ntitle: one\nline: (10, 100), (20, 50)\n--- chart 2 of 4\ntitle: two\nline: (10, 50), (20, 100)\n--- chart 3 of 4\ntitle: three\nline: (10, 75), (20, 75)\n--- chart 4 of 4\ntitle: four\nline: (10, 0), (20, 10)",
+   "want": "Chart('--- chart 1 of 4, row 1, column 1\\ntitle: one\\nline: (10, 100), (20, 50)\\n--- chart 2 of 4, row 1, column 2\\ntitle: two\\nline: (10, 50), (20, 100)\\nshares its y axis with another chart\\n--- chart 3 of 4, row 1, column 3\\ntitle: three\\nline: (10, 75), (20, 75)\\nshares its y axis with another chart\\n--- chart 4 of 4, row 1, column 4\\ntitle: four\\nline: (10, 0), (20, 10)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 4, row 1, column 1\ntitle: one\nline: (10, 100), (20, 50)\n--- chart 2 of 4, row 1, column 2\ntitle: two\nline: (10, 50), (20, 100)\nshares its y axis with another chart\n--- chart 3 of 4, row 1, column 3\ntitle: three\nline: (10, 75), (20, 75)\nshares its y axis with another chart\n--- chart 4 of 4, row 1, column 4\ntitle: four\nline: (10, 0), (20, 10)\nshares its y axis with another chart",
    "input": "draw(fig, [10, 20], {\"one\": [100, 50], \"two\": [50, 100], \"three\": [75, 75], \"four\": [0, 10]})"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: up\\nline: (1, 1), (2, 2), (3, 3)\\n--- chart 2 of 2\\ntitle: down\\nline: (1, 3), (2, 2), (3, 1)')",
-   "show": "--- chart 1 of 2\ntitle: up\nline: (1, 1), (2, 2), (3, 3)\n--- chart 2 of 2\ntitle: down\nline: (1, 3), (2, 2), (3, 1)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: up\\nline: (1, 1), (2, 2), (3, 3)\\n--- chart 2 of 2, row 1, column 2\\ntitle: down\\nline: (1, 3), (2, 2), (3, 1)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: up\nline: (1, 1), (2, 2), (3, 3)\n--- chart 2 of 2, row 1, column 2\ntitle: down\nline: (1, 3), (2, 2), (3, 1)\nshares its y axis with another chart",
    "input": "draw(fig, [1, 2, 3], {\"up\": [1, 2, 3], \"down\": [3, 2, 1]})"
   },
   {
-   "want": "Chart('--- chart 1 of 3\\ntitle: m\\nline: (7, 4), (8, 6)\\n--- chart 2 of 3\\ntitle: n\\nline: (7, 6), (8, 4)\\n--- chart 3 of 3\\ntitle: o\\nline: (7, 5), (8, 5)')",
-   "show": "--- chart 1 of 3\ntitle: m\nline: (7, 4), (8, 6)\n--- chart 2 of 3\ntitle: n\nline: (7, 6), (8, 4)\n--- chart 3 of 3\ntitle: o\nline: (7, 5), (8, 5)",
+   "want": "Chart('--- chart 1 of 3, row 1, column 1\\ntitle: m\\nline: (7, 4), (8, 6)\\n--- chart 2 of 3, row 1, column 2\\ntitle: n\\nline: (7, 6), (8, 4)\\nshares its y axis with another chart\\n--- chart 3 of 3, row 1, column 3\\ntitle: o\\nline: (7, 5), (8, 5)\\nshares its y axis with another chart')",
+   "show": "--- chart 1 of 3, row 1, column 1\ntitle: m\nline: (7, 4), (8, 6)\n--- chart 2 of 3, row 1, column 2\ntitle: n\nline: (7, 6), (8, 4)\nshares its y axis with another chart\n--- chart 3 of 3, row 1, column 3\ntitle: o\nline: (7, 5), (8, 5)\nshares its y axis with another chart",
    "input": "draw(fig, [7, 8], {\"m\": [4, 6], \"n\": [6, 4], \"o\": [5, 5]})"
   }
  ],
@@ -1935,43 +1935,43 @@ export const wants: Record<string, Want[] | undefined> = {
  ],
  "mpRates": [
   {
-   "want": "Chart('--- chart 1 of 3\\ntitle: rate 0.1\\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12), (4, 4.096), (5, 3.277), (6, 2.621), (7, 2.097), (8, 1.678)\\n--- chart 2 of 3\\ntitle: rate 0.6\\nline: (0, 10), (1, -2), (2, 0.4), (3, -0.08), (4, 0.016), (5, -0.0032), (6, 0.00064), (7, -0.000128), (8, 2.56e-05)\\n--- chart 3 of 3\\ntitle: rate 1.05\\nline: (0, 10), (1, -11), (2, 12.1), (3, -13.31), (4, 14.64), (5, -16.11), (6, 17.72), (7, -19.49), (8, 21.44)')",
-   "show": "--- chart 1 of 3\ntitle: rate 0.1\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12), (4, 4.096), (5, 3.277), (6, 2.621), (7, 2.097), (8, 1.678)\n--- chart 2 of 3\ntitle: rate 0.6\nline: (0, 10), (1, -2), (2, 0.4), (3, -0.08), (4, 0.016), (5, -0.0032), (6, 0.00064), (7, -0.000128), (8, 2.56e-05)\n--- chart 3 of 3\ntitle: rate 1.05\nline: (0, 10), (1, -11), (2, 12.1), (3, -13.31), (4, 14.64), (5, -16.11), (6, 17.72), (7, -19.49), (8, 21.44)",
+   "want": "Chart('--- chart 1 of 3, row 1, column 1\\ntitle: rate 0.1\\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12), (4, 4.096), (5, 3.277), (6, 2.621), (7, 2.097), (8, 1.678)\\n--- chart 2 of 3, row 1, column 2\\ntitle: rate 0.6\\nline: (0, 10), (1, -2), (2, 0.4), (3, -0.08), (4, 0.016), (5, -0.0032), (6, 0.00064), (7, -0.000128), (8, 2.56e-05)\\n--- chart 3 of 3, row 1, column 3\\ntitle: rate 1.05\\nline: (0, 10), (1, -11), (2, 12.1), (3, -13.31), (4, 14.64), (5, -16.11), (6, 17.72), (7, -19.49), (8, 21.44)')",
+   "show": "--- chart 1 of 3, row 1, column 1\ntitle: rate 0.1\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12), (4, 4.096), (5, 3.277), (6, 2.621), (7, 2.097), (8, 1.678)\n--- chart 2 of 3, row 1, column 2\ntitle: rate 0.6\nline: (0, 10), (1, -2), (2, 0.4), (3, -0.08), (4, 0.016), (5, -0.0032), (6, 0.00064), (7, -0.000128), (8, 2.56e-05)\n--- chart 3 of 3, row 1, column 3\ntitle: rate 1.05\nline: (0, 10), (1, -11), (2, 12.1), (3, -13.31), (4, 14.64), (5, -16.11), (6, 17.72), (7, -19.49), (8, 21.44)",
    "input": "draw(fig, [0.1, 0.6, 1.05], 8)"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: rate 0.1\\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12)\\n--- chart 2 of 2\\ntitle: rate 0.2\\nline: (0, 10), (1, 6), (2, 3.6), (3, 2.16)')",
-   "show": "--- chart 1 of 2\ntitle: rate 0.1\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12)\n--- chart 2 of 2\ntitle: rate 0.2\nline: (0, 10), (1, 6), (2, 3.6), (3, 2.16)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: rate 0.1\\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12)\\n--- chart 2 of 2, row 1, column 2\\ntitle: rate 0.2\\nline: (0, 10), (1, 6), (2, 3.6), (3, 2.16)')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: rate 0.1\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12)\n--- chart 2 of 2, row 1, column 2\ntitle: rate 0.2\nline: (0, 10), (1, 6), (2, 3.6), (3, 2.16)",
    "input": "draw(fig, [0.1, 0.2], 3)"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: rate 0.5\\nline: (0, 10), (1, 0), (2, 0), (3, 0), (4, 0)\\n--- chart 2 of 2\\ntitle: rate 1\\nline: (0, 10), (1, -10), (2, 10), (3, -10), (4, 10)')",
-   "show": "--- chart 1 of 2\ntitle: rate 0.5\nline: (0, 10), (1, 0), (2, 0), (3, 0), (4, 0)\n--- chart 2 of 2\ntitle: rate 1\nline: (0, 10), (1, -10), (2, 10), (3, -10), (4, 10)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: rate 0.5\\nline: (0, 10), (1, 0), (2, 0), (3, 0), (4, 0)\\n--- chart 2 of 2, row 1, column 2\\ntitle: rate 1\\nline: (0, 10), (1, -10), (2, 10), (3, -10), (4, 10)')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: rate 0.5\nline: (0, 10), (1, 0), (2, 0), (3, 0), (4, 0)\n--- chart 2 of 2, row 1, column 2\ntitle: rate 1\nline: (0, 10), (1, -10), (2, 10), (3, -10), (4, 10)",
    "input": "draw(fig, [0.5, 1], 4)"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: rate 0.25\\nline: (0, 10), (1, 5), (2, 2.5)\\n--- chart 2 of 2\\ntitle: rate 0.75\\nline: (0, 10), (1, -5), (2, 2.5)')",
-   "show": "--- chart 1 of 2\ntitle: rate 0.25\nline: (0, 10), (1, 5), (2, 2.5)\n--- chart 2 of 2\ntitle: rate 0.75\nline: (0, 10), (1, -5), (2, 2.5)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: rate 0.25\\nline: (0, 10), (1, 5), (2, 2.5)\\n--- chart 2 of 2, row 1, column 2\\ntitle: rate 0.75\\nline: (0, 10), (1, -5), (2, 2.5)')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: rate 0.25\nline: (0, 10), (1, 5), (2, 2.5)\n--- chart 2 of 2, row 1, column 2\ntitle: rate 0.75\nline: (0, 10), (1, -5), (2, 2.5)",
    "input": "draw(fig, [0.25, 0.75], 2)"
   },
   {
-   "want": "Chart('--- chart 1 of 3\\ntitle: rate 0.01\\nline: (0, 10), (1, 9.8), (2, 9.604), (3, 9.412), (4, 9.224), (5, 9.039)\\n--- chart 2 of 3\\ntitle: rate 0.1\\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12), (4, 4.096), (5, 3.277)\\n--- chart 3 of 3\\ntitle: rate 0.4\\nline: (0, 10), (1, 2), (2, 0.4), (3, 0.08), (4, 0.016), (5, 0.0032)')",
-   "show": "--- chart 1 of 3\ntitle: rate 0.01\nline: (0, 10), (1, 9.8), (2, 9.604), (3, 9.412), (4, 9.224), (5, 9.039)\n--- chart 2 of 3\ntitle: rate 0.1\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12), (4, 4.096), (5, 3.277)\n--- chart 3 of 3\ntitle: rate 0.4\nline: (0, 10), (1, 2), (2, 0.4), (3, 0.08), (4, 0.016), (5, 0.0032)",
+   "want": "Chart('--- chart 1 of 3, row 1, column 1\\ntitle: rate 0.01\\nline: (0, 10), (1, 9.8), (2, 9.604), (3, 9.412), (4, 9.224), (5, 9.039)\\n--- chart 2 of 3, row 1, column 2\\ntitle: rate 0.1\\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12), (4, 4.096), (5, 3.277)\\n--- chart 3 of 3, row 1, column 3\\ntitle: rate 0.4\\nline: (0, 10), (1, 2), (2, 0.4), (3, 0.08), (4, 0.016), (5, 0.0032)')",
+   "show": "--- chart 1 of 3, row 1, column 1\ntitle: rate 0.01\nline: (0, 10), (1, 9.8), (2, 9.604), (3, 9.412), (4, 9.224), (5, 9.039)\n--- chart 2 of 3, row 1, column 2\ntitle: rate 0.1\nline: (0, 10), (1, 8), (2, 6.4), (3, 5.12), (4, 4.096), (5, 3.277)\n--- chart 3 of 3, row 1, column 3\ntitle: rate 0.4\nline: (0, 10), (1, 2), (2, 0.4), (3, 0.08), (4, 0.016), (5, 0.0032)",
    "input": "draw(fig, [0.01, 0.1, 0.4], 5)"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: rate 0.9\\nline: (0, 10), (1, -8), (2, 6.4), (3, -5.12), (4, 4.096), (5, -3.277), (6, 2.621)\\n--- chart 2 of 2\\ntitle: rate 1.1\\nline: (0, 10), (1, -12), (2, 14.4), (3, -17.28), (4, 20.74), (5, -24.88), (6, 29.86)')",
-   "show": "--- chart 1 of 2\ntitle: rate 0.9\nline: (0, 10), (1, -8), (2, 6.4), (3, -5.12), (4, 4.096), (5, -3.277), (6, 2.621)\n--- chart 2 of 2\ntitle: rate 1.1\nline: (0, 10), (1, -12), (2, 14.4), (3, -17.28), (4, 20.74), (5, -24.88), (6, 29.86)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: rate 0.9\\nline: (0, 10), (1, -8), (2, 6.4), (3, -5.12), (4, 4.096), (5, -3.277), (6, 2.621)\\n--- chart 2 of 2, row 1, column 2\\ntitle: rate 1.1\\nline: (0, 10), (1, -12), (2, 14.4), (3, -17.28), (4, 20.74), (5, -24.88), (6, 29.86)')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: rate 0.9\nline: (0, 10), (1, -8), (2, 6.4), (3, -5.12), (4, 4.096), (5, -3.277), (6, 2.621)\n--- chart 2 of 2, row 1, column 2\ntitle: rate 1.1\nline: (0, 10), (1, -12), (2, 14.4), (3, -17.28), (4, 20.74), (5, -24.88), (6, 29.86)",
    "input": "draw(fig, [0.9, 1.1], 6)"
   },
   {
-   "want": "Chart('--- chart 1 of 2\\ntitle: rate 0.3\\nline: (0, 10), (1, 4)\\n--- chart 2 of 2\\ntitle: rate 0.05\\nline: (0, 10), (1, 9)')",
-   "show": "--- chart 1 of 2\ntitle: rate 0.3\nline: (0, 10), (1, 4)\n--- chart 2 of 2\ntitle: rate 0.05\nline: (0, 10), (1, 9)",
+   "want": "Chart('--- chart 1 of 2, row 1, column 1\\ntitle: rate 0.3\\nline: (0, 10), (1, 4)\\n--- chart 2 of 2, row 1, column 2\\ntitle: rate 0.05\\nline: (0, 10), (1, 9)')",
+   "show": "--- chart 1 of 2, row 1, column 1\ntitle: rate 0.3\nline: (0, 10), (1, 4)\n--- chart 2 of 2, row 1, column 2\ntitle: rate 0.05\nline: (0, 10), (1, 9)",
    "input": "draw(fig, [0.3, 0.05], 1)"
   },
   {
-   "want": "Chart('--- chart 1 of 3\\ntitle: rate 0\\nline: (0, 10), (1, 10), (2, 10), (3, 10)\\n--- chart 2 of 3\\ntitle: rate 0.5\\nline: (0, 10), (1, 0), (2, 0), (3, 0)\\n--- chart 3 of 3\\ntitle: rate 0.8\\nline: (0, 10), (1, -6), (2, 3.6), (3, -2.16)')",
-   "show": "--- chart 1 of 3\ntitle: rate 0\nline: (0, 10), (1, 10), (2, 10), (3, 10)\n--- chart 2 of 3\ntitle: rate 0.5\nline: (0, 10), (1, 0), (2, 0), (3, 0)\n--- chart 3 of 3\ntitle: rate 0.8\nline: (0, 10), (1, -6), (2, 3.6), (3, -2.16)",
+   "want": "Chart('--- chart 1 of 3, row 1, column 1\\ntitle: rate 0\\nline: (0, 10), (1, 10), (2, 10), (3, 10)\\n--- chart 2 of 3, row 1, column 2\\ntitle: rate 0.5\\nline: (0, 10), (1, 0), (2, 0), (3, 0)\\n--- chart 3 of 3, row 1, column 3\\ntitle: rate 0.8\\nline: (0, 10), (1, -6), (2, 3.6), (3, -2.16)')",
+   "show": "--- chart 1 of 3, row 1, column 1\ntitle: rate 0\nline: (0, 10), (1, 10), (2, 10), (3, 10)\n--- chart 2 of 3, row 1, column 2\ntitle: rate 0.5\nline: (0, 10), (1, 0), (2, 0), (3, 0)\n--- chart 3 of 3, row 1, column 3\ntitle: rate 0.8\nline: (0, 10), (1, -6), (2, 3.6), (3, -2.16)",
    "input": "draw(fig, [0, 0.5, 0.8], 3)"
   }
  ],

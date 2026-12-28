@@ -13,6 +13,16 @@ function read(text: string): number | null {
   const v = m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1]);
   return Number.isFinite(v) ? v : null;
 }
+/** Reads 14,700 and 1,47,000, where the commas only group the digits. A number like 2,500 can also mean 2.5, so `pick` decides. */
+function grouped(text: string): number | null {
+  const s = text.trim().replace(/[−–]/g, "-").replace(/\s/g, "");
+  return /^-?[1-9]\d{0,2}(,\d{2,3})*,\d{3}(\.\d+)?$/.test(s) ? Number(s.replace(/,/g, "")) : null;
+}
+/** The reading that fits the question: with grouped digits if that is the answer or a known mistake, if the answer is that large, or if nothing else makes sense. */
+function pick(text: string, want: number, known: number[]): number | null {
+  const plain = read(text), big = grouped(text);
+  return big !== null && (plain === null || (!near(plain, want) && ([want, ...known].some((v) => near(big, v)) || Math.abs(want) >= 1000))) ? big : plain;
+}
 /** When the mistake isn’t a known one, what the numbers themselves give away. */
 function guess(got: number[], want: number[], names: string[]): string {
   const bad = want.flatMap((w, i) => (near(got[i], w) ? [] : [i]));
@@ -31,7 +41,7 @@ export function Solve({ id, title, level, ask, fields, slips, hint, steps, fig }
   const names = fields.map((f, i) => (f.label ?? `number ${i + 1}`).replace(/<annotation.*?<\/annotation>/g, "").replace(/<span class="katex-html".*$/, "").replace(/<[^>]+>/g, "").toLowerCase());
   const check = (e: FormEvent) => {
     e.preventDefault();
-    const got = text.map(read), want = fields.map((f) => f.answer);
+    const want = fields.map((f) => f.answer), got = text.map((t, i) => pick(t, want[i], slips.map((s) => s.got[i])));
     if (got.some((v) => v === null)) { setRight(false); setTeach("Write a number in every box, such as 4, -2.5 or 1/3."); return; }
     const mine = got as number[];
     if (mine.every((v, i) => near(v, want[i]))) { setRight(true); setTeach(""); setDone(true); solve(`math-${id}`); return; }

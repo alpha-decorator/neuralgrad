@@ -8,6 +8,9 @@ import { numpy } from "./numpy";
 import { pandas } from "./pandas";
 import { python } from "./python";
 import { statistics, statisticsDeep } from "./statistics";
+import { probability, probabilityDeep } from "./probability";
+import { inference, inferenceDeep } from "./inference";
+import { graphs, graphsDeep } from "./graphs";
 
 /** `lesson` is set once it is written. */
 export type Unit = { name: string; topics: string[]; lesson?: Lesson };
@@ -37,36 +40,9 @@ const math: Part[] = [
   { name: "Linear algebra", about: "What vectors and matrices do to space.", levels: mathLevels(done(algebra), done(algebraDeep)) },
   { name: "Calculus and optimization", about: "How a model finds the way down.", levels: mathLevels(done(calculus), done(calculusDeep)) },
   { name: "Descriptive statistics", about: "Describing the data you have.", levels: mathLevels(done(statistics), done(statisticsDeep)) },
-  { name: "Probability", about: "Reasoning when you can’t be sure.", levels: mathLevels([
-    u("Events", "Sample space", "Basic rules"),
-    u("Conditional probability", "Multiplication rule", "Independence", "Law of total probability", "Bayes’ theorem"),
-    u("Random variables", "Discrete and continuous", "PMF and PDF", "CDF"),
-    u("Expectation and variance", "Long-run average", "Spread around it"),
-    u("Common distributions", "Bernoulli", "Binomial", "Uniform", "Normal"),
-    u("Several random variables", "Joint", "Marginal", "Conditional", "Covariance"),
-    u("Estimation", "Maximum likelihood"),
-    u("Information", "Entropy", "Cross-entropy", "KL divergence"),
-  ], [
-    u("More distributions", "Poisson", "Exponential"),
-    u("Bayesian estimation", "Prior and posterior", "MAP estimation"),
-    u("Random processes", "Markov chains", "Transition matrix", "Stationary distribution", "Random walks"),
-  ]) },
-  { name: "Inferential statistics", about: "From a sample to everyone.", levels: mathLevels([
-    u("Sampling", "Population and sample", "Bias", "Law of large numbers"),
-    u("Central limit theorem", "Why averages look normal", "Standard error"),
-    u("Confidence intervals", "How sure are we?", "Reading them correctly"),
-    u("Hypothesis testing", "Null and alternative", "p-value", "Two kinds of error"),
-  ], [
-    u("Common tests", "z-test", "t-test", "Chi-square test"),
-  ]) },
-  { name: "Graphs", about: "Points, links and the paths between them.", levels: mathLevels([
-    u("What a graph is", "Nodes and edges", "Directed and weighted", "Storing a graph"),
-    u("DAGs", "No way back", "Topological sorting"),
-  ], [
-    u("Walking a graph", "Breadth-first search", "Depth-first search"),
-    u("Paths", "Dijkstra", "Bellman-Ford", "A*", "Longest path in a DAG"),
-    u("Spanning trees", "Minimum cost", "Kruskal", "Prim"),
-  ]) },
+  { name: "Probability", about: "Reasoning when you can’t be sure.", levels: mathLevels(done(probability), done(probabilityDeep)) },
+  { name: "Inferential statistics", about: "From a sample to everyone.", levels: mathLevels(done(inference), done(inferenceDeep)) },
+  { name: "Graphs", about: "Points, links and the paths between them.", levels: mathLevels(done(graphs), done(graphsDeep)) },
 ];
 
 const code: Part[] = [

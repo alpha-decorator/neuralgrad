@@ -211,18 +211,20 @@ Situation → idea → the learner tries it → what it showed → the proper na
 | **Calculus, Deep dive** (2 lessons and practice) | Gita builds a test machine with two meters, then watches tea leaves in the pot | “Why does it work?”, still with small numbers |
 | **Descriptive statistics, Move on** (6 lessons and practice) | The first season of the fourth stand is over. The owner wants one page about it, short and true. Each lesson adds a line, and rain turns out to be behind most of the surprises. The umbrella shop next door is suspected without reason | Honest and a little suspicious: every number is right, and the question is what it hides. Show how it misleads before you name the better measure |
 | **Descriptive statistics, Deep dive** (1 lesson and practice) | The landlord wants one number for how much the weather matters | Calm, one idea in four steps: how much of the spread lies between the groups? |
+| **Probability, Move on** (8 lessons and practice) | A countdown to the town festival. Four weeks before, the owner plans a dice game, then the rent, the milk, the tables, the samosas and a new tea. On the evening itself, orders are sent with a lamp. Statistics looked back, probability looks forward | Intuition fails here, so the learner guesses first, and then tries it. Count before you use formulas. Bayes with whole notes (“of 1,000 notes …”) before the formula |
+| **Probability, Deep dive** (3 lessons and practice) | After the festival: how guests arrive at the gate, whether three happy tasters prove anything, and whether rain brings more rain | Calm and optional. Each lesson begins with something that the tools of Move on can’t explain |
+| **Inferential statistics, Move on** (5 lessons and practice) | After the festival, guests want the tea in bottles. The owner needs a loan, and Nila at the bank answers each claim with a question: “Whom did you ask?”, “And if you had drawn 100 others?”, “95% of what?”, “Could that be luck?” | From a sample to everyone. Our town is made up, so the learner may see the truth that Esha can’t. Simulate first, then the formula. Say exactly what a p-value and a confidence interval do **not** mean |
+| **Inferential statistics, Deep dive** (1 lesson and practice) | The machine runs. Do the lids leak, are the bottles full, and does the taste depend on the stand? | Calm and optional. One test at a time: when it fits, the formula, an example by hand, the call in Python |
+| **Graphs, Move on** (3 lessons and practice) | Hari drives the bottles through the town and keeps every lane in his head. One morning Hari is ill, so the town has to be drawn, stored for Dev’s computer, and Dev’s plan for the morning goes in circles | Draw first, store second. More pictures and interactives than elsewhere: the learner plays each algorithm by hand, and each wrong tap says why it is wrong |
+| **Graphs, Deep dive** (3 lessons and practice) | A crate fell off the cart, Hari wants the fastest way to the Harbor, and the coolers need cables | Calm and optional. Keep the algorithms apart: what each one compares, and what it promises |
+
+*Asked for Graphs:* more diagrams and more interactives than in the other subjects, chosen after a search for the kind that teaches best. Theory and exercises as everywhere.
 
 *Asked for Calculus:* momentum, RMSprop, Adam and the others get **no lesson here**. Gradient descent only names them at its end and says that the deep learning lessons will teach them.
 
 ### 3.3 The subjects that come next
 
-The outline of each one is in `lib/foundations.ts`. All of 3.1 applies. The stories below are *suggestions*, so that a new session doesn’t start from nothing. Choose a better one if you find it.
-
-| Subject | Suggested story | What to take care of |
-|---|---|---|
-| **Probability** | Rain, a delivery that may be late, guests who may come: the owner must decide without being sure | Intuition fails here, so let people guess first and then simulate it. Count before you use formulas. Bayes with natural numbers (“of 1,000 guests …”) before the formula. Markov chains stay in Deep dive |
-| **Inferential statistics** | Esha asks 40 guests and wants to speak for all of them | From a sample to everyone. Say exactly what a p-value and a confidence interval do **not** mean |
-| **Graphs** | The milk cart needs its best route through the town | Draw first, store second. Walking through a graph step by step suits an interactive |
+None: every subject of the Math track is written. All of 3.1 applies to changes.
 
 ---
 
@@ -372,6 +374,7 @@ New requests go to the top, with the date and the section. Then change the rule 
 
 | Date | Where | Request |
 |---|---|---|
+| 28 Dec 2026 | Graphs | Written in the same way as Inferential statistics, with more diagrams and more interactives, if they help. Search first for the interaction that teaches best |
 | 28 Dec 2026 | All | Show where an idea helps in AI, ML and DL, whenever it is important, but not too much, so that learners stay engaged |
 | 28 Dec 2026 | All, after Descriptive statistics | The main session researches and writes everything itself, and one agent reviews and improves it. Replaces the two agents |
 | 28 Dec 2026 | All, from Descriptive statistics on | Two agents for each new section: the first researches and writes, the second investigates and improves |

@@ -1,26 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState, type MouseEvent } from "react";
-import { basics, sections, type Lesson } from "@/lib/course";
+import type { Lesson } from "@/lib/course";
 import { place } from "@/lib/place";
+import { groups, has, subjectOf } from "@/lib/subjects";
 import { Arrow } from "./Arrow";
-
-type Subject = { name: string; lessons: Lesson[]; /** The lessons of Deep dive, where they are written. */ deep: Lesson[] };
-
-/** Every subject with written lessons, read from the outline, so that a new one appears here by itself. */
-const groups: { name: string; subjects: Subject[] }[] = [
-  { name: "Start", subjects: [{ name: sections[0].name, lessons: basics, deep: [] }] },
-  ...sections.flatMap((s) => s.tracks ?? []).map((t) => ({
-    name: t.name,
-    subjects: t.parts.map((p) => {
-      const [first, second] = [p.lessons ?? p.levels?.[0]?.lessons ?? [], p.levels?.[1]?.lessons ?? []].map((us) => us.flatMap((u) => u.lesson ?? []));
-      return { name: p.name, lessons: first, deep: second };
-    }).filter((p) => p.lessons.length),
-  })),
-];
-const has = (s: Subject, path: string) => [...s.lessons, ...s.deep].some((l) => l.href === path);
-/** The name of a subject for the header, where “and optimization” has no room. */
-export const subjectOf = (path: string) => groups.flatMap((g) => g.subjects).find((s) => has(s, path))?.name.split(" and ")[0] ?? "Subjects";
 
 /** The subjects as links. Each one opens the lesson where the learner stopped. `seen` changes when the list opens, so that it reads the saved places again. */
 export function SubjectList({ path, seen }: { path: string; seen: number }) {

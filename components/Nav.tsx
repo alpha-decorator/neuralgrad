@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { Arrow } from "./Arrow";
 import { Logo } from "./Logo";
 import { ThemeButton } from "./Theme";
 
@@ -11,6 +12,8 @@ type Props = {
   here?: string;
   /** The other lessons, when a book has too many for the header: a button that opens the contents. */
   more?: boolean;
+  /** The next subject, on the last lesson of a book. */
+  next?: { href: string; name: string };
   action?: { href: string; name: string };
   /** Stands beside the logo: the open subject, and the way to the others. */
   subject?: ReactNode;
@@ -18,7 +21,7 @@ type Props = {
   menu?: ReactNode;
 };
 
-export function Nav({ links, here: page, action, subject, more, menu }: Props) {
+export function Nav({ links, here: page, action, subject, more, next, menu }: Props) {
   const [here, setHere] = useState(page);
   const [dark, setDark] = useState(false);
   const [away, setAway] = useState(false);
@@ -63,6 +66,7 @@ export function Nav({ links, here: page, action, subject, more, menu }: Props) {
           {links.map(({ href, name }) => href.startsWith("#")
             ? <a key={href} href={href} aria-current={here === href ? "true" : undefined}>{name}</a>
             : <Link key={href} href={href} className={href.startsWith("/#") ? "up" : undefined} aria-current={here === href ? "page" : undefined}>{name}</Link>)}
+          {next && <Link className="nav-next" href={next.href} aria-label={`Next subject: ${next.name}`}>{next.name}<Arrow /></Link>}
           {more && <button className="nav-more" popoverTarget="menu">More<svg viewBox="0 0 16 16" aria-hidden><path d="M4 6.5l4 4 4-4" /></svg></button>}
         </nav>}
         {menu}

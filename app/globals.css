@@ -1301,6 +1301,10 @@ button.stop:hover i { scale: 1.7; }
 }
 /* A long book shows three lessons and “More”, which opens the same contents. */
 .nav.with-menu nav a { white-space: nowrap; }
+/* On the last lesson, the next subject stands where the next lesson would be. */
+.nav nav .nav-next { display: flex; align-items: center; gap: 7px; }
+@media (max-width: 1080px) { .nav nav:has(.nav-next):has(.nav-more) a:not(.nav-next, [aria-current]) { display: none; } }
+.menu .menu-home + .menu-home { margin-top: 0; padding-top: 6px; background: none; }
 .nav-more { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 9px 0 12px; border: 0; border-radius: 99px; background: none; color: var(--soft); font: inherit; font-size: 15px; cursor: pointer; transition: color 0.3s, background 0.3s, opacity 0.3s; }
 .nav-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .nav-more:active { opacity: 0.55; }
@@ -1477,7 +1481,7 @@ button.stop:hover i { scale: 1.7; }
 .fig-box { fill: var(--pane); stroke: var(--edge); stroke-width: 1.5; } .fig-box.blue { fill: color-mix(in srgb, var(--blue) 12%, transparent); }
 .fig-ring { fill: none; stroke: var(--soft); stroke-width: 1.5; } .fig-ring.on { stroke: var(--orange); stroke-width: 2; }
 .fig-fill { fill: color-mix(in srgb, var(--blue) 26%, transparent); }
-.fig-cell { fill: color-mix(in srgb, var(--ink) 20%, transparent); } .fig-cell.blue { fill: color-mix(in srgb, var(--blue) 45%, transparent); } .fig-cell.green { fill: color-mix(in srgb, var(--green) 45%, transparent); }
+.fig-cell { fill: color-mix(in srgb, var(--ink) 20%, transparent); } .fig-cell.blue { fill: color-mix(in srgb, var(--blue) 45%, transparent); } .fig-cell.orange { fill: color-mix(in srgb, var(--orange) 62%, transparent); } .fig-cell.green { fill: color-mix(in srgb, var(--green) 45%, transparent); }
 .fig-sheet { fill: color-mix(in srgb, var(--blue) 13%, transparent); stroke: color-mix(in srgb, var(--blue) 40%, transparent); stroke-width: 1; }
 .fig-thin { fill: none; stroke: var(--edge); stroke-width: 1; }
 .fig-flow { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
@@ -1490,9 +1494,9 @@ button.stop:hover i { scale: 1.7; }
 @media (min-width: 1100px) { .doc article > section > h3 ~ .fig { grid-column: 2; justify-self: stretch; } }
 /* Descriptive statistics */
 .bar.over { fill: color-mix(in srgb, var(--orange) 70%, transparent); } .bar.calm { fill: color-mix(in srgb, var(--blue) 42%, transparent); }
-.lab-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin: 14px 0 0; font-size: 15px; color: var(--soft); } .lab-key i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 4px; } .lab-key .on { background: var(--blue); } .lab-key .calm { background: color-mix(in srgb, var(--blue) 42%, transparent); }
+.lab-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin: 14px 0 0; font-size: 15px; color: var(--soft); } .lab-key i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 4px; } .lab-key .on { background: var(--blue); } .lab-key .calm { background: color-mix(in srgb, var(--blue) 42%, transparent); } .lab-key i { background: var(--quiet-hover); } .lab-key .over { background: var(--orange); } .lab-key .hollow { background: none; border: 2.5px solid var(--orange); }
 .lab-next { display: flex; justify-content: center; margin-top: 18px; } .lab-next .lab-guess { margin: 0; }
-.fig-bar { fill: color-mix(in srgb, var(--blue) 62%, var(--paper)); } .fig-bar.rain { fill: var(--ink); } .fig-bar.soft { fill: color-mix(in srgb, var(--blue) 26%, var(--paper)); } .fig-band { fill: color-mix(in srgb, var(--green) 16%, transparent); } .fig-band.wide { fill: color-mix(in srgb, var(--green) 9%, transparent); }
+.fig-bar { fill: color-mix(in srgb, var(--blue) 62%, var(--paper)); } .fig-bar.rain { fill: var(--ink); } .fig-bar.soft { fill: color-mix(in srgb, var(--blue) 26%, var(--paper)); } .fig-bar.over { fill: color-mix(in srgb, var(--orange) 78%, var(--paper)); } .fig-band { fill: color-mix(in srgb, var(--green) 16%, transparent); } .fig-band.wide { fill: color-mix(in srgb, var(--green) 9%, transparent); }
 .lab-tangent.mean { stroke: var(--blue); }
 .fig-ask { padding: 18px 18px 0; } .fig-ask .fig-pane { margin-inline: auto; } .fig-ask .fig-text { stroke: var(--surface); }
 
@@ -1513,3 +1517,31 @@ button.stop:hover i { scale: 1.7; }
   .menu .subjects li:not(.here) small.count { display: none; }
 }
 @media (pointer: coarse) { .toc a { min-height: 44px; } }
+.lab-cards { display: block; width: 100%; max-width: 420px; height: auto; margin: 18px auto 4px; }
+.lab-cards.wide { max-width: 460px; }
+/* Graphs: the same nodes and edges in diagrams and interactives. */
+.net-edge line { stroke: var(--soft); stroke-width: 2; stroke-linecap: round; transition: stroke 0.3s, stroke-width 0.3s, opacity 0.3s; } .net-edge path { fill: var(--soft); transition: fill 0.3s; }
+.net-edge.blue line { stroke: var(--blue); stroke-width: 4; } .net-edge.blue path { fill: var(--blue); } .net-edge.orange line { stroke: var(--orange); stroke-width: 4; } .net-edge.orange path { fill: var(--orange); } .net-edge.green line { stroke: var(--green); stroke-width: 4; } .net-edge.green path { fill: var(--green); }
+.net-edge.faint { opacity: 0.35; } .net-edge.dash line { stroke-dasharray: 3 7; opacity: 0.7; }
+.net-edge text, .net-note, .net-name { font-size: 14px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; font-variant-numeric: tabular-nums; pointer-events: none; }
+.net-name { font-size: 13px; font-weight: 400; fill: var(--soft); }
+.lab-play :is(.net-edge text, .net-note, .net-name), .fig-ask :is(.net-edge text, .net-note, .net-name) { stroke: var(--surface); }
+.net-node :is(circle, rect) { fill: color-mix(in srgb, var(--ink) 9%, var(--surface)); stroke: var(--soft); stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; } .net-node > text:first-of-type { font-size: 15px; font-weight: 600; fill: var(--ink); pointer-events: none; transition: fill 0.3s; }
+.net-node.blue :is(circle, rect) { fill: var(--blue); stroke: var(--blue); } .net-node.blue > text:first-of-type { fill: var(--paper); }
+.net-node.orange :is(circle, rect) { stroke: var(--orange); stroke-width: 4; } .net-node.green :is(circle, rect) { stroke: var(--green); stroke-width: 4; } .net-node.faint { opacity: 0.4; }
+.net { display: block; width: 100%; max-width: 500px; height: auto; margin: 6px auto 0; overflow: visible; }
+.net-tap { outline: none; cursor: pointer; } .net-tap > .hit { fill: transparent; stroke: transparent; } .net-tap > line.hit { stroke-width: 26; }
+.net-tap:is(:hover, :focus-visible) .net-node :is(circle, rect) { stroke: var(--blue); } .net-tap:focus-visible > .hit:not(line) { stroke: var(--blue); stroke-width: 2; }
+.net-tap:is(:hover, :focus-visible) .net-edge line { stroke-width: 5; } .net-tap:focus-visible .net-edge line { stroke: var(--ink); }
+.net-tap.drag { cursor: grab; touch-action: none; } .net-tap.drag:active { cursor: grabbing; }
+.net-list { min-height: 28px; margin: 12px 0 0; text-align: center; font-variant-numeric: tabular-nums; } .net-list span { color: var(--soft); }
+.net-said { min-height: 3em; }
+.net-say { color: var(--orange); font-weight: 600; }
+.net-grid { display: grid; gap: 3px; max-width: 480px; margin: 8px auto 0; } .net-grid button { aspect-ratio: 1; min-height: 0; line-height: 1; overflow: hidden; min-width: 0; padding: 0; border: 0; border-radius: 5px; background: var(--track); cursor: pointer; font-size: 12px; font-weight: 700; color: var(--paper); display: grid; place-items: center; touch-action: manipulation; transition: background 0.25s; }
+.net-grid button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; } .net-grid .brick { background: var(--ink); } .net-grid .seen { background: color-mix(in srgb, var(--blue) 34%, var(--surface)); } .net-grid .way { background: var(--green); } .net-grid .goal { background: var(--orange); }
+@media (max-width: 640px) { .net-grid { gap: 2px; } }
+.fig-net { max-width: 340px; }
+.net-mat { margin-inline: auto; } .net-mat thead td { background: none; min-width: 0; } .mat.net-mat thead th { text-align: center; padding-inline: 0; } .net-mat td { min-width: 0; height: auto; } .mat.net-mat button { width: 46px; min-width: 0; height: 44px; }
+.mat.net-mat button[aria-pressed="false"] { font-weight: 400; color: var(--soft); }
+.net-less { fill: var(--green); }
+.net-arc { fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; } .net-tip { fill: var(--soft); }

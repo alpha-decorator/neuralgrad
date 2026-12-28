@@ -1,0 +1,117 @@
+import type { Lesson } from "./course";
+
+/** Section 2, Math: Probability. Move on is what later lessons need. One story runs through it: a countdown to the town festival, in which everything has to be decided before anyone can know. */
+export const probability: Lesson[] = [
+  { name: "Events", short: "Events", href: "/probability/events", about: "The tea business gets the place at the gate of the town festival. A dice game should bring guests. Which sum should win?",
+    goals: ["List everything that can happen", "Work out a probability by counting", "Say what a probability tells you about many repetitions", "Use the complement and the addition rule"],
+    topics: [
+      { id: "sample-space", name: "Sample space", keep: "List the outcomes that are equally likely. An event is a part of this list.", then: "Six of the 36 outcomes give a 7. What does that say about one evening with hundreds of guests?" },
+      { id: "chance", name: "Probability", keep: "Count the outcomes of the event, and divide by all outcomes. In many repetitions, the share comes close to this number.", then: "Dev wants a second prize for a six on either die. Is that twice the chance of one six?" },
+      { id: "rules", name: "Basic rules", keep: "For “or”, add and take the overlap away. For “at least one”, start from “none”.", then: "Can you judge a game before anyone plays it?" },
+      { id: "check", name: "Check yourself", keep: "Before you count, ask: are these outcomes equally likely?", then: "The game is chosen. But dice don’t care about the weather, and the guests do. What if you know that it will rain?" },
+    ] },
+  { name: "Conditional probability", short: "Conditional", href: "/probability/conditional", about: "Three weeks to go. The forecast changes, two milk bottles are sour, and a machine beeps at a banknote.",
+    goals: ["Work out a probability under a condition", "Multiply along the branches of a tree", "Test whether two events are independent", "Turn a condition around with Bayes’ theorem"],
+    topics: [
+      { id: "given", name: "Conditional probability", keep: "“If B” makes the world smaller. Count A only inside B.", then: "One condition is clear. What if things happen one after the other, and the first changes the second?" },
+      { id: "product", name: "Multiplication rule", keep: "Along a branch, multiply. The second factor already knows what happened first.", then: "The second bottle depended on the first one. When may you ignore what happened before?" },
+      { id: "independence", name: "Independence", keep: "A and B are independent if knowing one leaves the chance of the other as it is.", then: "You know the chances for rain and for dry weather. What is the chance if you don’t know the weather yet?" },
+      { id: "total", name: "Law of total probability", keep: "Split into cases, multiply inside each case, and add the cases.", then: "From the cause to the result, you can calculate now. Can you go back, from a beep to its cause?" },
+      { id: "bayes", name: "Bayes’ theorem", keep: "Compare the true alarms with all alarms. If the thing is rare, most alarms can be false.", then: "Can you keep the condition and the event apart?" },
+      { id: "check", name: "Check yourself", keep: "Ask what is known. That is the whole you divide by.", then: "The owner nods. “Chances are fine. But I pay with money. How many rupees is a chance?”" },
+    ] },
+  { name: "Random variables", short: "Variables", href: "/probability/random-variables", about: "Two weeks to go. Chance becomes a number: winners, rupees, and the minutes until the milk arrives.",
+    goals: ["Turn outcomes into numbers", "Read and check a probability mass function", "Read probabilities from the area under a density", "Use a cumulative distribution function in both directions"],
+    topics: [
+      { id: "variable", name: "Discrete and continuous", keep: "A random variable gives every outcome a number. Counted values are discrete, measured ones continuous.", then: "You know which numbers can come. How likely is each of them?" },
+      { id: "pmf", name: "Probability mass function", keep: "A PMF gives each value its probability. All of them together are 1.", then: "The milk cart can come at any moment. How likely is exactly 10 minutes late?" },
+      { id: "pdf", name: "Probability density function", keep: "With a density, areas are probabilities. A height is not.", then: "Areas are laborious. Can one curve hold them all ready?" },
+      { id: "cdf", name: "Cumulative distribution function", keep: "F(x) is the chance of x or less. Subtract two of them, and you have the part between.", then: "Can you move between list, area and curve?" },
+      { id: "check", name: "Check yourself", keep: "First ask: counted or measured? Then sum or area.", then: "Now you know every possible cost of the game and its chance. What does that make on average?" },
+    ] },
+  { name: "Expectation and variance", short: "Expectation", href: "/probability/expectation", about: "Will the game ruin the owner? One number for the long run, and one for the bad evening.",
+    goals: ["Work out an expected value", "Use its rules for sums and factors", "Measure the risk with a variance", "Say why averages of many are calmer than single values"],
+    topics: [
+      { id: "mean", name: "Expected value", keep: "Multiply each value by its probability, and add. That is the average in the long run.", then: "One game costs 5 rupees on average. Do you have to start again for 400 games and another prize?" },
+      { id: "linear", name: "Linearity", keep: "The expected value of a sum is the sum of the expected values, always.", then: "Three games cost the same on average. Why does only one of them keep the owner awake?" },
+      { id: "variance", name: "Variance", keep: "The variance is the expected squared distance from the expected value.", then: "One game is a gamble. Why do 400 games feel so much safer?" },
+      { id: "many", name: "Sums and averages of many", keep: "Variances of independent variables add up. So the spread of an average falls with the root of n.", then: "Can you judge a bet by its average and its risk?" },
+      { id: "check", name: "Check yourself", keep: "The expected value says what a game is worth. The spread says how sure you can be.", then: "You worked out every list by hand. Are there patterns that return again and again?" },
+    ] },
+  { name: "Common distributions", short: "Distributions", href: "/probability/distributions", about: "Ten days to go. Tables are reserved, buses arrive, and the milk has to be ordered. Four patterns cover it all.",
+    goals: ["Recognize a yes-or-no experiment and its repetition", "Work with the binomial formula", "Use the uniform distribution, also for random numbers", "Read probabilities from a normal distribution"],
+    topics: [
+      { id: "bernoulli", name: "Bernoulli distribution", keep: "One try, yes or no: 1 with probability p, and 0 otherwise.", then: "One group comes or doesn’t. What about all the groups of the evening together?" },
+      { id: "binomial", name: "Binomial distribution", keep: "n independent tries with the same p: count the ways, then multiply their probability.", then: "Here, some numbers are far more likely than others. What if none is?" },
+      { id: "uniform", name: "Uniform distribution", keep: "Every value has the same chance, or every stretch of the same length.", then: "Buses don’t prefer a minute. But cups of tea gather around 52. What shape is that?" },
+      { id: "normal", name: "Normal distribution", keep: "A bell with two parameters: μ says where, σ says how wide. Count the distance in σ.", then: "Can you recognize the pattern behind a story?" },
+      { id: "check", name: "Check yourself", keep: "Name the pattern first. Then its formulas do the work.", then: "Every variable so far stood alone. But who orders two teas also wants something to eat. How do you describe that?" },
+    ] },
+  { name: "Several random variables", short: "Together", href: "/probability/several", about: "One week to go. What a guest drinks and what a guest eats belong together, and the kitchen has to know how.",
+    goals: ["Read a joint distribution", "Get back to one variable", "Work out a distribution under a condition", "Measure with the covariance how two variables move together"],
+    topics: [
+      { id: "joint", name: "Joint distribution", keep: "One probability for each pair of values. All cells together are 1.", then: "The baker only wants to know about the samosas. How do you leave the tea out?" },
+      { id: "marginal", name: "Marginal distribution", keep: "Add over the variable that you want to forget.", then: "A guest has already ordered two teas. Is the baker’s list still right for this guest?" },
+      { id: "conditional", name: "Conditional distribution", keep: "Take one row, and divide it by its total. Then it is a distribution again.", then: "Tea and samosas do belong together. How strongly, in one number?" },
+      { id: "covariance", name: "Covariance", keep: "The mean of the product, minus the product of the means. It is 0 for independent variables.", then: "Can you take a table of pairs apart, and put it together again?" },
+      { id: "check", name: "Check yourself", keep: "Joint, marginal, conditional: a cell, a total, a cell divided by its total.", then: "All these numbers were given. But who tells you p, if nobody has ever tasted the new tea?" },
+    ] },
+  { name: "Estimation", short: "Estimation", href: "/probability/estimation", about: "The evening before. Ten people taste Dev’s new blend. What do they say about all the guests of tomorrow?",
+    goals: ["Tell a likelihood from a probability", "Find the most plausible parameter", "Fit a normal distribution to data", "Explain where a loss function comes from"],
+    topics: [
+      { id: "likelihood", name: "Likelihood", keep: "The data is fixed, and the parameter moves. The likelihood says how well each parameter explains the data.", then: "You have found the top by trying. Can you calculate it?" },
+      { id: "log", name: "Maximum likelihood estimation", keep: "Take the logarithm, set the slope to 0, and solve.", then: "Yes or no was one parameter. A bell has two. Does the same way work?" },
+      { id: "bell", name: "Fitting a normal distribution", keep: "The best μ is the mean of the data, and the best σ² the mean squared distance from it.", then: "A model gives each guest a probability of their own. How do you judge so many at once?" },
+      { id: "loss", name: "From likelihood to loss", keep: "The usual loss is the negative logarithm of the probability that the model gave to the truth.", then: "Can you let the data choose the parameter?" },
+      { id: "check", name: "Check yourself", keep: "Ask which parameter would have made this data least surprising.", then: "“Least surprising” sounds like a feeling. Can you measure a surprise?" },
+    ] },
+  { name: "Information", short: "Information", href: "/probability/information", about: "The festival. It is so loud that Esha sends the orders with a lamp. How few flashes are enough?",
+    goals: ["Measure a surprise in bits", "Work out an entropy, and say what it means", "Work out a cross-entropy, also as a loss", "Compare two distributions with the KL divergence"],
+    topics: [
+      { id: "surprise", name: "Information of an event", keep: "The rarer an event, the more its message tells you: −log₂ p bits.", then: "One message costs 1 bit, another one 3. What does the whole evening cost?" },
+      { id: "entropy", name: "Entropy", keep: "Entropy is the average surprise. No code can be shorter on average.", then: "After sunset, people order something else. What happens to the clever code?" },
+      { id: "cross", name: "Cross-entropy", keep: "Reality chooses how often, and the model chooses how long. Together they give the price.", then: "Part of this price can’t be avoided. How much of it is the fault of the model?" },
+      { id: "kl", name: "KL divergence", keep: "Cross-entropy minus entropy: the bits that a wrong model wastes. It is never negative.", then: "Can you put a number on surprise?" },
+      { id: "check", name: "Check yourself", keep: "Surprise, its average, the price of a model, the waste: four numbers, one logarithm.", then: "The lamp is out, and the festival is over. Can you decide without being sure?" },
+    ] },
+  { name: "Practice set", short: "Practice", href: "/probability/practice", about: "Twenty-four problems, from one die to the loss of a language model.",
+    topics: [
+      { id: "moderate", name: "Moderate", keep: "Write down what is known and what is asked. The formula follows from that.", then: "One idea was enough here. What if two of them have to work together?" },
+      { id: "hard", name: "Hard", keep: "Draw a tree or a table before you calculate.", then: "Where does a machine calculate with chances?" },
+      { id: "really-hard", name: "Really hard", keep: "A model that says how sure it is speaks the language of probability." },
+    ] },
+];
+
+/** Deep dive is a run of its own, so that nobody lands in it by accident. Nothing in Move on depends on it. */
+export const probabilityDeep: Lesson[] = [
+  { name: "More distributions", short: "Counts and waits", href: "/probability/counts-and-waits", about: "The day after. Gita has noted the second in which each guest came to the gate.",
+    goals: ["Count rare events with the Poisson distribution", "Describe a wait with the exponential distribution", "Explain what it means that a wait has no memory"],
+    topics: [
+      { id: "poisson", name: "Poisson distribution", keep: "Many chances, each of them small: one number λ is enough for the count.", then: "You know how many guests come in a minute. How long is the gap between two of them?" },
+      { id: "exponential", name: "Exponential distribution", keep: "The chance of waiting longer than t is e to the power −λt.", then: "You have waited for a minute already, and nobody has come. Is it your turn now?" },
+      { id: "memory", name: "No memory", keep: "A wait without memory starts from zero at every moment.", then: "Can you tell a count from a wait?" },
+      { id: "check", name: "Check yourself", keep: "Bring the rate and the time to the same unit first.", then: "Gita knew her rate from hundreds of guests. What do you believe after only three?" },
+    ] },
+  { name: "Bayesian estimation", short: "Bayesian", href: "/probability/bayesian", about: "Three people taste a new tea, and all three like it. Does everybody like it?",
+    goals: ["Update a belief with data", "Use the Beta distribution for an unknown probability", "Work out a MAP estimate, and say what it has to do with regularization"],
+    topics: [
+      { id: "prior", name: "Prior and posterior", keep: "Belief before, times likelihood, divided by the total: that is the belief after.", then: "You allowed three values for p. What if every value between 0 and 1 is possible?" },
+      { id: "beta", name: "Beta distribution", keep: "Two counts hold the whole belief. New data is added to them.", then: "A whole curve is a lot of answer. Which single number do you write down?" },
+      { id: "map", name: "MAP estimation", keep: "MAP looks for the top of the posterior: likelihood and prior together.", then: "Can you weigh what you knew against what you see?" },
+      { id: "check", name: "Check yourself", keep: "With little data, the prior speaks. With much data, the data does.", then: "Every guest was new so far. But today’s weather remembers yesterday’s. How do you describe a chance that moves on?" },
+    ] },
+  { name: "Random processes", short: "Processes", href: "/probability/random-processes", about: "Does a rainy day bring another one? And where does it end if chance takes one step after another?",
+    goals: ["Describe a Markov chain with a diagram and a matrix", "Find the distribution to which it settles", "Say how far a random walk gets"],
+    topics: [
+      { id: "chain", name: "Markov chains", keep: "Tomorrow depends only on today. One column of the matrix holds the chances of one state.", then: "You can calculate two days ahead. What about two months?" },
+      { id: "stationary", name: "Stationary distribution", keep: "The mixture that the matrix leaves as it is. In the long run, the start doesn’t matter.", then: "The weather settles. Does every process settle?" },
+      { id: "walk", name: "Random walks", keep: "The expected place stays where it was, and the spread grows with the root of the steps.", then: "Can you follow chance step by step?" },
+      { id: "check", name: "Check yourself", keep: "Name the states first. Then ask where each one can lead.", then: "Which of these tools fits, if nobody tells you?" },
+    ] },
+  { name: "Deep dive practice", short: "Deep practice", href: "/probability/deep-practice", about: "Twenty-four more problems for the optional lessons. Nothing later needs them.",
+    topics: [
+      { id: "moderate", name: "Moderate", keep: "Write down the rate, the counts or the matrix first.", then: "What if the rate is unknown, or a state can’t be left?" },
+      { id: "hard", name: "Hard", keep: "A new question often is an old one with other names: a count, a belief, a chain.", then: "Where do models use all this?" },
+      { id: "really-hard", name: "Really hard", keep: "Smoothing, regularization, sampling, ranking pages: all of them are chance, used on purpose." },
+    ] },
+];

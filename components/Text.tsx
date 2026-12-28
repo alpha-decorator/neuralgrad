@@ -3,9 +3,12 @@ import { terms as calculus } from "@/lib/calculus-terms";
 import { terms as math } from "@/lib/math-terms";
 import { rich } from "@/lib/say";
 import { terms as statistics } from "@/lib/statistics-terms";
+import { terms as probability } from "@/lib/probability-terms";
+import { terms as inference } from "@/lib/inference-terms";
+import { terms as graphs } from "@/lib/graphs-terms";
 
 /* The text blocks of the math lessons. Server only. In every text, $…$ is a formula, **…** is bold and `…` is code. */
-const terms = { ...math, ...algebra, ...calculus, ...statistics };
+const terms = { ...math, ...algebra, ...calculus, ...statistics, ...probability, ...inference, ...graphs };
 const Rich = ({ as: As, of }: { as: "p" | "td" | "th" | "dt" | "dd" | "span" | "strong"; of: string }) => <As dangerouslySetInnerHTML={{ __html: rich(of) }} />;
 
 export const P = ({ children }: { children: string }) => <Rich as="p" of={children} />;

@@ -73,7 +73,7 @@ export { type Scale };
 export function Guess({ name, unit, onSet }: { name: string; unit?: string; onSet: (v: number) => void }) {
   const [text, setText] = useState("");
   return (
-    <form className="lab-guess" onSubmit={(e) => { e.preventDefault(); const v = Number(text.trim().replace(",", ".").replace("−", "-")); if (text.trim() && Number.isFinite(v)) onSet(v); }}>
+    <form className="lab-guess" onSubmit={(e) => { e.preventDefault(); const text = e.currentTarget.querySelector("input")!.value, v = Number(text.trim().replace(",", ".").replace("−", "-")); if (text.trim() && Number.isFinite(v)) onSet(v); }}>
       <label>{name} <input value={text} inputMode="decimal" autoComplete="off" onChange={(e) => setText(e.target.value)} />{unit && ` ${unit}`}</label><button className="btn">Set my guess</button>
     </form>
   );

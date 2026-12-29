@@ -10,6 +10,13 @@ Read `WRITING-BRIEF.md` before planning or writing a lesson: it holds the storyt
 
 Read `LESSON-GUIDE.md` before writing or changing a lesson: it holds the structure, writing style and formatting that all lessons share.
 
+## Where we are (2026-12-30)
+
+- Live on neuralgrad.com, unannounced: Section 1, both levels of Section 2, and the tutor with its model at Hugging Face. The work is on the branch `foundations-and-mobile`, not merged into `main`.
+- **Next: accounts** (the user asked for this). The pages for login and sign-up exist, but nothing links to them. “Accounts” below has the steps in order.
+- After that: Section 3. It needs a brief from the user first (tone, story, first algorithm).
+- Update this part at the end of a session.
+
 ## Commands
 
 ```bash
@@ -22,7 +29,7 @@ npm run check-code -- math                 # only the math problems, in seconds
 npm run check-code -- matplotlib 1/4       # a quarter of it, so that parts can run side by side
 npm run wants -- pandas --show             # work out the expected results again, and print them
 npm run build                              # static export to out/
-npm run chat-test                          # chatbot experiment (chat-test/, not on the site): http://localhost:4317/chat-test/
+npm run chat-test                          # serves the last build with /api/ and the tutor at http://localhost:4317, and compares models at /chat-test/
 
 # Publish. Build first: wrangler uploads whatever is already in out/.
 npx wrangler deploy                          # neuralgrad.com
@@ -30,7 +37,7 @@ npx wrangler deploy --dry-run                # check without publishing
 npx wrangler deploy -c www/wrangler.jsonc    # the www redirect, a separate Worker
 ```
 
-There is no linter or unit test suite. `check-code` tests the lesson code, and it can’t pick a single sample, so use the smallest part. The parts of a book (`1/4` to `4/4`, one digit each) don’t depend on each other: run them at the same time, and more than about five at once overload the computer. A line that begins with “check by hand” is not an error. For everything else, check changes with `typecheck`, `build` and a browser, in both themes and at phone and desktop widths. Pushing to GitHub does not update the live site. An upload with many new files can take several minutes, so don’t give `wrangler deploy` a time limit. If it is cut off, the old site stays, and the next run continues with the files that are missing. The new version then spreads for up to some minutes, and until it has, new files can be missing. The Worker answers a missing file with `no-store` (`missing` in `worker/index.mjs`), because browsers once kept such a 404 for a year in place of the styles. Don’t open the live site in a browser before `curl` finds the new styles.
+There is no linter or unit test suite. `check-code` tests the lesson code, and it can’t pick a single sample, so use the smallest part. The parts of a book (`1/4` to `4/4`, one digit each) don’t depend on each other: run them at the same time, and more than about five at once overload the computer. A line that begins with “check by hand” is not an error. For everything else, check changes with `typecheck`, `build` and a browser, in both themes and at phone and desktop widths. Pushing to GitHub does not update the live site. An upload with many new files can take several minutes, so don’t give `wrangler deploy` a time limit. The connection of the user is slow and sometimes breaks (“fetch failed”): run it in the background, look for “Current Version ID” in its output, and repeat it if that is missing. If it is cut off, the old site stays, and the next run continues with the files that are missing. Don’t build during an upload, because it reads `out/`. The new version then spreads for up to some minutes, and until it has, new files can be missing. The Worker answers a missing file with `no-store` (`missing` in `worker/index.mjs`), because browsers once kept such a 404 for a year in place of the styles. Don’t open the live site in a browser before `curl` finds the new styles.
 
 `typecheck` also reads the page list that the last build wrote to `.next/types`. After removing or renaming a page, build first, or it reports missing modules. Don’t run it while a build is running: it then reports that `./routes.js` is missing.
 
@@ -138,11 +145,13 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 
 **Accounts.** `/login`, `/signup` (`components/Entry.tsx`) and `/account`, with Neon Auth and a Neon database. The site stays fully usable without an account.
 
+- **To do, in this order.** (1) The user creates a free Neon organization called NeuralGrad, and turns on Always Use HTTPS in Cloudflare. Never use the organization managed by Vercel: it holds another project. (2) With the user’s yes: a project in Singapore, Neon Auth with email codes, the trusted domain `https://neuralgrad.com`, sessions revoked after a new password, the Data API, and `db/progress.sql`. (3) Test sign-up, login and “I forgot my password” with a real email. (4) Add GitHub beside Google: a button in `Entry.tsx`, and a provider in `sign-in/social` of the Worker, which now always takes Google. The order on the page is Google, GitHub, email. The user creates both OAuth apps and types the secrets into Neon. Check that Google with a known email reaches the same account. (5) Turn on `linked` and `google`, and publish after a yes. (6) Before the public launch: our own email sender (Resend was suggested: free for 100 emails a day), and localhost off in Neon.
 - `linked` in `lib/account.ts` is off, so nothing links to these pages (the user asked for this). Turn it on when Neon works.
 - The Neon project doesn’t exist yet: `NEON_AUTH_URL` and `NEON_DATA_URL` in `wrangler.jsonc` are empty, and the pages then say that accounts aren’t open yet. So far, everything was tested only with an imitation of Neon. `db/progress.sql` makes the table. Email verification must use codes, not links.
 - The browser never talks to Neon. The Worker passes on a short list of requests and puts the session cookie on our own domain, because Safari blocks foreign ones. A new auth request needs an entry in `PATHS`.
 - `lib/merge.ts` joins the browser and the account by comparing both with their last common state, so that something removed doesn’t come back. `rev` stops two devices from overwriting each other. Logging out saves first and then clears the browser, and a different learner never gets the progress of the one before.
-- For local tests, put the two addresses in `.dev.vars`: `npm run chat-test` answers `/api/`, too, but `npm run dev` doesn’t. `wrangler dev` needs `--host localhost:<port>`, or it refuses the origin.
+- Tests without Neon: start `node chat-test/neon/fake.mjs`, then `npm run chat-test` with `PORT=4418`, `NEON_AUTH_URL=http://127.0.0.1:4500/neondb/auth` and `NEON_DATA_URL=http://127.0.0.1:4500/data`, and run `node chat-test/neon/check.mjs http://localhost:4418`. The code from the email is always 123456 there.
+- For the real Neon, put the two addresses in `.dev.vars`: `npm run chat-test` answers `/api/`, too, but `npm run dev` doesn’t. `wrangler dev` needs `--host localhost:<port>`, or it refuses the origin.
 - Google is written but off (`google` in `lib/account.ts`) until we have our own Google credentials.
 - `scripts/name-pages.mjs` runs after each build, because Next.js on Windows gives the prefetch files wrong names. Without it, a page can stay blank after a click.
 

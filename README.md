@@ -101,10 +101,11 @@ Rough estimate: 6 months for ML and deep learning alone. Revisit after the first
 ## Product decisions
 
 - Free to start with.
-- Accounts are needed, to save progress and code. For now `lib/place.ts` keeps progress in the browser; when sign-in is added, move it to the account and copy over what the browser already has.
+- Accounts are needed, to save progress and code. The site works fully without one. The pages are built, and at login the progress of the browser moves into the account, but Neon isn’t connected yet, so nothing links to them.
 - Code runs in the visitor’s browser for early ML, with Pyodide served from our own site, so it is free and needs no server. Deep learning is still to be decided.
 - File reading is taught in the Move on level of Python, because every ML project starts with it. The Python Deep dive centers on classes and objects, and ends with a small PyTorch, to prepare for the real one.
-- Hosting: Cloudflare Workers (static pages). Accounts and database: Neon, with Google sign-in.
+- Hosting: Cloudflare Workers (static pages). Accounts and database: Neon, with Google, GitHub and email.
+- The tutor in the lessons is free for everybody: a small language model runs in the browser and is downloaded from Hugging Face. The download asks first, and can be paused or cancelled.
 
 ## First lesson
 
@@ -127,4 +128,3 @@ Later, use AI to judge each learner's level from how they are doing, and give di
 - How are the hardest exercises graded?
 - Where do LLMs go: inside Deep learning, or a section of their own?
 - Where does code run for larger deep learning models?
-- Can people try a lesson before signing in?

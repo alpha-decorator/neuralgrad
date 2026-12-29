@@ -1,8 +1,8 @@
 /** The language model of the tutor. There is no smaller one, because it gave wrong answers. */
 export type Model = { id: string; /** The download in MB. */ size: number };
 export const model: Model = { id: "NeuralGrad-1.7B", size: 916 };
-/** Where the files are: a folder for each model. `chat-test/trim.mjs` makes them. */
-export const home = "/models/";
+/** Where the files are: our public account at Hugging Face, which costs nothing. `chat-test/trim.mjs` makes them. For a model that isn’t there yet, “/models/” takes them from this computer (npm run chat-test). */
+export const home = "https://huggingface.co/neuralgrad/";
 
 /** What the browser tells about the device. Unknown values (Firefox and Safari hide some) stay undefined. */
 export type Device = { phone: boolean; memory?: number; buffer: number; slow: boolean; free?: number };

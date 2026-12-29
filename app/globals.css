@@ -1737,5 +1737,4 @@ body:has(#tutor) .tutor-load { display: none; }
   .nav.with-menu .who.who { display: none; } .menu .menu-home[href^="/login"], .menu .menu-home[href="/account"] { display: flex; }
 }
 
-/* The model of the tutor isn’t hosted yet, so its download would fail on the live site. Remove this rule, and data-live in lib/theme.ts, when it is. */
-[data-live] .tutor-open { display: none; }
+.entry-form h1 { padding-bottom: 1px; }

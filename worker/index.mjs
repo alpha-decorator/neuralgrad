@@ -86,4 +86,11 @@ export async function api(request, env) {
   } catch { return wrong(503, "BUSY"); }
 }
 
-export default { fetch: (request, env) => (new URL(request.url).pathname.startsWith("/api/") ? api(request, env) : env.ASSETS.fetch(request)) };
+/** A file that isn’t there. While a new version spreads, its files can be missing for a moment, and public/_headers tells browsers to keep files for a year. Once, a browser kept a 404 in place of the styles, and the site stayed broken there. */
+async function missing(request, env) {
+  const page = await env.ASSETS.fetch(new Request(new URL("/404", request.url))), h = new Headers(page.headers);
+  h.set("Cache-Control", "no-store"); h.delete("ETag");
+  return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers: h });
+}
+
+export default { fetch: (request, env) => (new URL(request.url).pathname.startsWith("/api/") ? api(request, env) : missing(request, env)) };

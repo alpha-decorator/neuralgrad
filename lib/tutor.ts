@@ -1,5 +1,5 @@
 /** The tutor: a language model that runs in the learner’s browser. This file holds the conversation, so it goes on when the lesson changes. */
-import { home, model, pick, type Risk } from "./tutor-model";
+import { discard, home, model, pick, type Risk } from "./tutor-model";
 import { about, choose, hint, see, tokens, type Screen } from "./screen";
 
 /** In tokens: all that the model can hold, and the parts kept free for its thoughts and its answer. */
@@ -59,17 +59,26 @@ function wake() { if (worker) return; put({ phase: "wake" }); start("wake"); }
 export function load() {
   if (worker) return;
   if (here()) return wake();
-  store(WANT, "1"); began = 0; put({ phase: "load", at: Number(stored(PART)) || 0, left: null, stuck: false, fresh: false }); start("download");
+  store(WANT, "1"); began = 0; put({ phase: "load", at: Number(stored(PART)) || 0, left: null, stuck: false, fresh: false });
+  // After a cancel, the old parts have to be gone first.
+  void gone.then(() => { if (!worker && now.phase === "load") start("download"); });
 }
 /** After a reload or on the next visit, a download goes on by itself, unless the learner paused it. */
 export function resume() {
   if (stored(WANT) && !here()) load();
   // Another tab paused the download, so this one stops as well.
-  const heard = (e: StorageEvent) => { if (e.key === WANT && !e.newValue && now.phase === "load" && !here()) { drop(); put({ phase: "ask", stuck: false }); } };
+  const heard = (e: StorageEvent) => { if (e.key === PART && !e.newValue && !here() && now.at < 1) return empty(); if (e.key === WANT && !e.newValue && now.phase === "load" && !here()) { drop(); put({ phase: "ask", stuck: false }); } };
   addEventListener("storage", heard); return () => removeEventListener("storage", heard);
 }
 /** Stops the download. The parts that have arrived stay, so it goes on from there. */
 export function pause() { store(WANT, null); drop(); put({ phase: "ask", stuck: false }); }
+let gone: Promise<void> = Promise.resolve();
+function empty() {
+  drop(); put({ phase: "ask", at: 0, left: null, stuck: false, known: false, turns: now.turns.filter((t) => t.state !== "wait") });
+  gone = discard().catch(() => {}); void gone.then(look);
+}
+/** Ends the download and gives its space back. Other tabs hear it, too. */
+export function cancel() { if (here()) return; store(WANT, null); store(PART, null); empty(); }
 /** Doesn’t wait for the next try. */
 export const retry = () => worker?.postMessage({ type: "now" });
 export const seenIt = () => put({ fresh: false });

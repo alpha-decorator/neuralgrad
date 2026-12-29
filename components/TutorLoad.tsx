@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useSyncExternalStore } from "react";
-import { load, pause, read, readFirst, resume, seenIt, watch } from "@/lib/tutor";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { cancel, load, pause, read, readFirst, resume, seenIt, watch } from "@/lib/tutor";
 import { model } from "@/lib/tutor-model";
 import { f } from "./TutorBanner";
 
@@ -22,7 +22,7 @@ export function Digits({ n }: { n: number }) {
 
 /** Keeps a download going on every page, and shows it where no lesson does. The lessons show it in the button of the tutor. */
 export function TutorLoad() {
-  const { phase, at, left, stuck, fresh } = useTutor(), loads = phase === "load", half = at > 0 && at < 1, paused = phase === "ask" && half, failed = (phase === "failed" || phase === "space") && half, part = Math.floor(at * 100);
+  const { phase, at, left, stuck, fresh } = useTutor(), loads = phase === "load", half = at > 0 && at < 1, paused = phase === "ask" && half, failed = (phase === "failed" || phase === "space") && half, part = Math.floor(at * 100), [sure, setSure] = useState(false);
   useEffect(resume, []);
   useEffect(() => { if (!fresh) return; const t = setTimeout(seenIt, 12_000); return () => clearTimeout(t); }, [fresh]);
   // A hidden tab tells the progress in its title.
@@ -35,6 +35,12 @@ export function TutorLoad() {
   }, [loads, fresh, stuck, part]);
   if (!loads && !paused && !failed && !fresh) return null;
   const again = paused || failed;
+  if (sure && !fresh) return (
+    <aside className="tutor-load sure" role="group" aria-label="Cancel the download of the tutor">
+      <p><strong>Cancel the download?</strong><span>It deletes {Math.floor(at * model.size)} MB</span></p>
+      <button autoFocus onClick={() => setSure(false)}>No</button><button onClick={() => { setSure(false); cancel(); }}>Delete</button>
+    </aside>
+  );
   return (
     <aside className={`tutor-load${failed || stuck ? " bad" : ""}`} aria-label="Download of the tutor">
       <Slope at={fresh ? 0.6273 : at} state={fresh ? "done" : failed ? "failed" : paused ? "held" : stuck ? "stuck" : ""} />
@@ -42,6 +48,7 @@ export function TutorLoad() {
       <button onClick={fresh ? seenIt : again ? load : pause} aria-label={fresh ? "Close" : again ? "Go on with the download" : "Pause the download"}>
         <svg viewBox="0 0 20 20" aria-hidden><path d={fresh ? "M5 5l10 10M15 5 5 15" : failed ? "M15.500 8A6 6 0 1 0 16 11M16 4v4h-4" : paused ? "M7 4.500v11l8.500-5.500Z" : "M7 5v10M13 5v10"} /></svg>
       </button>
+      {!fresh && <button className="plain" onClick={() => setSure(true)} aria-label="Cancel the download"><svg viewBox="0 0 20 20" aria-hidden><path d="M5 5l10 10M15 5 5 15" /></svg></button>}
     </aside>
   );
 }

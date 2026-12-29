@@ -18,6 +18,13 @@ async function tidy() {
   for (const name of ["webllm/model", "webllm/config", "webllm/wasm"]) if (await caches.has(name)) { const c = await caches.open(name); for (const r of await c.keys()) if (!r.url.startsWith(mine)) await c.delete(r); }
 }
 
+/** Deletes everything that a download has saved: the parts, and the files that are finished. */
+export async function discard() {
+  const mine = new URL(`${home}${model.id}/`, location.origin).href;
+  await caches.delete("tutor-parts");
+  for (const name of ["webllm/model", "webllm/config", "webllm/wasm"]) if (await caches.has(name)) { const c = await caches.open(name); for (const r of await c.keys()) if (r.url.startsWith(mine)) await c.delete(r); }
+}
+
 type Gpu = { requestAdapter(o?: object): Promise<{ limits: { maxBufferSize: number }; features: { has(f: string): boolean }; info?: { isFallbackAdapter?: boolean } } | null> };
 /** null: this browser can’t run a language model at all. */
 export async function pick(/** MB that are here already. */ have = 0): Promise<Risk | null> {

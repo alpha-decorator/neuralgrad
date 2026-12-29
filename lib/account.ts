@@ -4,6 +4,8 @@ import { restore, snapshot, wipe } from "./place";
 /** Sign-in and saved progress. Neon keeps both; the browser talks only to /api/ on this site (worker/index.mjs). Learners without an account never cause a request. */
 export type User = { id: string; name: string; email: string };
 type State = { user: User | null; /** saved: everything is in the account. */ sync: "saved" | "saving" | "waiting" };
+/** Shows “Log in” in the header and in the contents. Off until Neon is connected (the user asked for this). */
+export const linked = false;
 /** Google needs our own credentials first (README.md). */
 export const google = false;
 

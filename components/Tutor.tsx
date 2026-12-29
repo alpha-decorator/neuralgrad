@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, 
 import { HINT, ideas, next, type Ideas } from "@/lib/ideas";
 import { rich, settle, type Tex } from "@/lib/rich";
 import { marked as pickMarked, openTopic } from "@/lib/screen";
-import { again, ask, clear, close, load, open, pause, retry, stop, type Turn } from "@/lib/tutor";
+import { again, ask, cancel, clear, close, load, open, pause, retry, stop, type Turn } from "@/lib/tutor";
 import { model } from "@/lib/tutor-model";
 import { Arrow } from "./Arrow";
 import { TutorBanner, type Mood } from "./TutorBanner";
@@ -69,7 +69,7 @@ function Answer({ t, tex, last, waits, topic, onAsk, onVisit }: { t: Turn; tex?:
 
 /** The state of the model: not here yet, on its way, or not possible. */
 function Setup({ hint, onAsk, onHide }: { hint?: string; onAsk: (q: string) => void; onHide: () => void }) {
-  const { phase, at, left, stuck, known, risk } = useTutor();
+  const { phase, at, left, stuck, known, risk } = useTutor(), [sure, setSure] = useState(false);
   if (phase === "unable") return (
     <div className="tutor-setup">
       <h3>This browser can’t run the chat</h3>
@@ -90,8 +90,12 @@ function Setup({ hint, onAsk, onHide }: { hint?: string; onAsk: (q: string) => v
       <div key={state} className="swap-in"><h3>{head}</h3><p>{text}</p></div>
       {state === "load" && stops > 0 && <p key={`stop${stops}`} className="tutor-stop swap-in"><i />{stops === 10 ? "Every checkpoint is saved" : `Checkpoint ${stops} of 10 is saved`}</p>}
       {phase === "load" ? <div className="tutor-two"><button className="btn" onClick={stuck ? retry : onHide}>{stuck ? "Try now" : "Keep learning"}</button><button className="btn quiet" onClick={stuck ? onHide : pause}>{stuck ? "Keep learning" : "Pause"}</button></div>
-        : <button className="btn" onClick={load} disabled={!known && state === "far"}>{state === "failed" || state === "full" ? half ? "Go on from here" : "Try again" : state === "held" ? "Go on" : "Download the tutor"}</button>}
-      {state === "far" && <p className="tutor-fine">{known ? `${model.size} MB, once. After that it starts in seconds.` : "Checking this device…"}</p>}
+        : sure && state === "far" ? <div className="tutor-sure swap-in" role="group" aria-label="Start the download"><p>This downloads {model.size} MB and needs that much space on this device. On mobile data, this can cost money.</p><div className="tutor-two"><button className="btn quiet" autoFocus onClick={() => setSure(false)}>Not now</button><button className="btn" onClick={() => { setSure(false); load(); }}>Download</button></div></div>
+        : <button className="btn" onClick={() => (state === "far" ? setSure(true) : load())} disabled={!known && state === "far"}>{state === "failed" || state === "full" ? half ? "Go on from here" : "Try again" : state === "held" ? "Go on" : "Download the tutor"}</button>}
+      {trip && (sure
+        ? <div className="tutor-sure swap-in" role="group" aria-label="Cancel the download"><p>{safe ? `This deletes the ${safe} MB that are here.` : "Nothing has arrived yet."} The next download starts from zero.</p><div className="tutor-two"><button className="btn quiet" autoFocus onClick={() => setSure(false)}>Don’t cancel</button><button className="btn quiet" onClick={() => { setSure(false); cancel(); }}>{safe ? "Delete it" : "Cancel it"}</button></div></div>
+        : <button className="tutor-cancel" onClick={() => setSure(true)}>Cancel the download</button>)}
+      {state === "far" && !sure && <p className="tutor-fine">{known ? `${model.size} MB, once. After that it starts in seconds.` : "Checking this device…"}</p>}
       {state === "far" && risk && <p className="tutor-warn swap-in">{risk === "light" ? "This device looks light for the tutor. You can try it, but the answers may be slow." : "This browser reports little free space. The download may stop before the end."}</p>}
     </div>
   );

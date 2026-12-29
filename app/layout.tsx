@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "katex/dist/katex.min.css";
 import { Footer } from "@/components/Footer";
+import { TutorLoad } from "@/components/TutorLoad";
 import { Visits } from "@/components/Visits";
 import { early } from "@/lib/theme";
 import "./globals.css";
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0a0b0e" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={inter.variable} data-theme="dark" suppressHydrationWarning><body><script dangerouslySetInnerHTML={{ __html: early }} />{children}<Touch /><Footer /><Visits /></body></html>;
+  return <html lang="en" className={inter.variable} data-theme="dark" suppressHydrationWarning><body><script dangerouslySetInnerHTML={{ __html: early }} />{children}<Touch /><Footer /><Visits /><TutorLoad /></body></html>;
 }

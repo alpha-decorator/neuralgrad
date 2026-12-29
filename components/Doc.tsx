@@ -6,6 +6,7 @@ import { Menu } from "./Menu";
 import { Nav } from "./Nav";
 import { Stage } from "./Stage";
 import { Subjects } from "./Subjects";
+import { Tutor, TutorButton } from "./Tutor";
 
 export { Topic } from "./Stage";
 
@@ -23,7 +24,9 @@ export function Doc({ book = "basics", at, lead, children }: { book?: Book; at: 
       <main id="top" className={`scene doc airy air-${at % 3}`}>
         <div className="air" aria-hidden><Dust /></div>
         <Stage book={book} at={at} lead={lead}>{children}</Stage>
+        <TutorButton />
       </main>
+      <Tutor />
     </>
   );
 }

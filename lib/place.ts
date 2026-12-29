@@ -1,4 +1,6 @@
-/** Where the learner is, and what they have finished. Kept only in their own browser. */
+import type { Progress } from "./merge";
+
+/** Where the learner is, and what they have finished. Kept in their browser, and with an account also there (lib/account.ts). */
 type Spot = { step: string; y: number; at: number };
 type Store = { opens: number; spots: Record<string, Spot>; done: Record<string, string[]> };
 const KEY = "neuralgrad", KEEP = 10;
@@ -9,6 +11,7 @@ function read(): Store {
 function change(f: (s: Store) => void) {
   const s = read(); f(s);
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
+  dispatchEvent(new Event("progress"));
 }
 let last = "";
 /** Counts page openings, so an old place can be forgotten. */
@@ -31,9 +34,20 @@ export const latest = () => { const s = Object.entries(read().spots).filter(([, 
 const CODE = "neuralgrad-code";
 type Work = { text: Record<string, string>; solved: string[] };
 function work(): Work { try { return { text: {}, solved: [], ...JSON.parse(localStorage.getItem(CODE) ?? "{}") }; } catch { return { text: {}, solved: [] }; } }
-function edit(f: (w: Work) => void) { const w = work(); f(w); try { localStorage.setItem(CODE, JSON.stringify(w)); } catch {} }
+function edit(f: (w: Work) => void) { const w = work(); f(w); try { localStorage.setItem(CODE, JSON.stringify(w)); } catch {} dispatchEvent(new Event("progress")); }
 export const mine = (id: string): string | null => work().text[id] ?? null;
 export const saveMine = (id: string, text: string | null) => edit((w) => { if (text === null) delete w.text[id]; else w.text[id] = text; });
 export const solved = (id: string) => work().solved.includes(id);
 /** Saves a solved exercise, and tells the page, so that the count in the dock follows. */
 export const solve = (id: string) => { edit((w) => { w.solved = [...new Set([...w.solved, id])]; }); dispatchEvent(new Event("solved")); };
+
+/** Everything above in one piece, for the account. */
+export function snapshot(): Progress { const s = read(), w = work(); return { done: s.done, text: w.text, solved: w.solved, spots: Object.fromEntries(Object.entries(s.spots).map(([k, p]) => [k, { step: p.step, y: p.y, age: Math.max(0, s.opens - p.at) }])) }; }
+export function restore(p: Progress) {
+  const { opens } = read(), spots = Object.fromEntries(Object.entries(p.spots).map(([k, s]) => [k, { step: s.step, y: s.y, at: opens - s.age }]));
+  try { localStorage.setItem(KEY, JSON.stringify({ opens, spots, done: p.done })); localStorage.setItem(CODE, JSON.stringify({ text: p.text, solved: p.solved })); } catch {}
+  dispatchEvent(new Event("solved"));
+}
+export const wipe = () => { try { localStorage.removeItem(KEY); localStorage.removeItem(CODE); } catch {} dispatchEvent(new Event("solved")); };
+/** How much is done so far. */
+export const tally = () => { const p = snapshot(); return { topics: Object.values(p.done).reduce((n, l) => n + l.filter((t) => t !== "finish").length, 0), tasks: p.solved.length }; };

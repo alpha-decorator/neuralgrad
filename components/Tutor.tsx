@@ -1,0 +1,232 @@
+"use client";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { HINT, ideas, next, type Ideas } from "@/lib/ideas";
+import { rich, settle, type Tex } from "@/lib/rich";
+import { marked as pickMarked, openTopic } from "@/lib/screen";
+import { again, ask, clear, close, load, open, pause, retry, stop, type Turn } from "@/lib/tutor";
+import { model } from "@/lib/tutor-model";
+import { Arrow } from "./Arrow";
+import { TutorBanner, type Mood } from "./TutorBanner";
+import { Digits, Slope, time, useTutor } from "./TutorLoad";
+
+const NONE: string[] = [];
+const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 20 20" aria-hidden><path d={d} /></svg>;
+const CROSS = "M5 5l10 10M15 5 5 15", UP = "M10 16V4.500M5 9.500l5-5 5 5", COPY = "M7.500 7.500V5A1.500 1.500 0 0 1 9 3.500h6A1.500 1.500 0 0 1 16.500 5v6a1.500 1.500 0 0 1-1.500 1.500h-2.500M5 7.500h6A1.500 1.500 0 0 1 12.500 9v6a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 15V9A1.500 1.500 0 0 1 5 7.500Z", TICK = "m4.500 10.500 3.500 3.500 7.500-8", TURN = "M15.500 8A6 6 0 1 0 16 11M16 4v4h-4", BOOK = "M10 5.500C8.500 4.300 6.300 4 3.500 4v11c2.800 0 5 .3 6.500 1.500 1.500-1.200 3.700-1.500 6.500-1.500V4c-2.800 0-5 .3-6.500 1.500Zm0 0v11", PEN = "M11 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16h9a1.500 1.500 0 0 0 1.500-1.500V9M9 11l7-7";
+/** Where the lesson and the tutor stand side by side. Below it, the tutor lies above the lesson. */
+const SIDE = "(min-width: 1100px)", PHONE = "(max-width: 640px)";
+/** Goes to a section of the open topic. */
+function visit(part: string) {
+  const h = [...openTopic()?.querySelectorAll<HTMLElement>(":scope > h3") ?? []].find((x) => x.textContent?.replace(/\s+/g, " ").trim() === part); if (!h) return;
+  const root = document.documentElement; root.dataset.jump = "";
+  scrollTo({ top: scrollY + h.getBoundingClientRect().top - 100, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  h.animate({ color: ["var(--blue)", "var(--blue)", "var(--ink)"] }, { duration: 1800 }); setTimeout(() => delete root.dataset.jump, 900);
+}
+
+/** What the learner marked in the lesson, with its formulas. */
+const Quote = ({ text, tex }: { text: string; tex?: Tex }) => <q dangerouslySetInnerHTML={{ __html: rich(text, tex).join(" ").replace(/<\/?p>/g, "") }} />;
+
+/** Opens the tutor. It stands on the line of the dock and leaves with it. */
+export function TutorButton() {
+  const { open: on, phase, at, turns, fresh, stuck } = useTutor(), loads = phase === "load", busy = turns.some((t) => t.state === "think" || t.state === "write");
+  return (
+    <button id="tutor-open" className={`tutor-open${on ? " on" : ""}${busy || fresh ? " busy" : ""}${loads ? " loads" : ""}`} onClick={open} aria-expanded={on} aria-controls="tutor" aria-label={loads ? `The tutor is ${Math.floor(at * 100)}% here. Open it` : "Ask the tutor about this topic"} tabIndex={on ? -1 : 0}>
+      {loads ? <><Slope at={at} state={stuck ? "stuck" : ""} /><b><Digits n={Math.floor(at * 100)} />%</b><span>{stuck ? "Waiting for the internet" : `${model.size - Math.floor(at * model.size)} MB left`}</span></> : <><svg viewBox="0 0 24 24" aria-hidden>
+        <path d="M12 4.200c4.700 0 8.300 3 8.300 7s-3.600 7-8.300 7c-.9 0-1.800-.1-2.600-.3L5 19.800l.9-3.300C4.500 15.200 3.700 13.300 3.700 11.200c0-4 3.600-7 8.300-7Z" /><circle className="ball" cx="12" cy="11.200" r="2.300" />
+      </svg><span>{fresh ? "The tutor is here" : "Ask the tutor"}</span></>}
+    </button>
+  );
+}
+
+/** Thoughts and answer of one question. */
+function Answer({ t, tex, last, waits, topic, onAsk, onVisit }: { t: Turn; tex?: Tex; last: boolean; waits: string; topic: string; onAsk: (q: string) => void; onVisit: (part: string) => void }) {
+  const [wide, setWide] = useState(false), [copied, setCopied] = useState(false), busy = t.state === "think" || t.state === "write";
+  const blocks = useMemo(() => rich(t.state === "write" ? settle(t.a) : t.a, tex), [t.a, t.state, tex]);
+  const copy = () => navigator.clipboard.writeText(t.a).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }, () => {});
+  const secs = Math.max(1, Math.round(t.thinking / 1000));
+  return (
+    <div className="tutor-a" aria-busy={busy}>
+      {t.state === "wait" && <p className="tutor-wait">{waits}</p>}
+      {t.start > 0 && t.state !== "wait" && <div className="tutor-mind">
+        <button aria-expanded={wide} onClick={() => setWide(!wide)} disabled={!t.thought}>
+          <span className={t.state === "think" ? "shine" : ""}>{t.state === "think" ? (t.thought ? "Thinking" : "Reading the lesson") : t.a && !t.thought ? "Read the lesson" : t.a ? `Thought for ${secs} second${secs === 1 ? "" : "s"}` : "Its thoughts"}</span>
+          {t.thought && <Icon d="m5.500 8 4.500 4.500L14.500 8" />}
+        </button>
+        <div className="tutor-fold" inert={!wide}><div><p>{t.thought}</p></div></div>
+      </div>}
+      {blocks.map((h, i) => <div key={i} className="tutor-block" dangerouslySetInnerHTML={{ __html: h }} />)}
+      {t.state === "failed" && <p className="tutor-wait">{t.thought && !t.a ? "It thought for too long and found no answer. Ask again, or ask for a smaller step." : "The tutor stopped working. Ask again to restart it."}</p>}
+      {t.state === "stopped" && <p className="tutor-wait">You stopped this answer.</p>}
+      {t.state === "done" && t.part && t.topic === topic && !t.lesson && <button className="tutor-from swap-in" onClick={() => onVisit(t.part!)}><Icon d={BOOK} /><span>In the lesson: {t.part.replace(/^[\d.]+\s*/, "")}</span></button>}
+      {!busy && t.state !== "wait" && <div className="tutor-acts">
+        {t.a && <button onClick={copy}><Icon d={copied ? TICK : COPY} />{copied ? "Copied" : "Copy"}</button>}
+        {last && !t.lesson && <button onClick={() => again(t.id)}><Icon d={TURN} />Ask again</button>}
+        {t.lesson && <small>From the lesson</small>}
+      </div>}
+      {last && t.state === "done" && !t.lesson && <div className="tutor-more swap-in">{next(t.q, t.a, t.id).map((q) => <button key={q} onClick={() => onAsk(q)}>{q}</button>)}</div>}
+    </div>
+  );
+}
+
+/** The state of the model: not here yet, on its way, or not possible. */
+function Setup({ hint, onAsk, onHide }: { hint?: string; onAsk: (q: string) => void; onHide: () => void }) {
+  const { phase, at, left, stuck, known, risk } = useTutor();
+  if (phase === "unable") return (
+    <div className="tutor-setup">
+      <h3>This browser can’t run the chat</h3>
+      <p>The tutor thinks on your own computer and needs WebGPU for that. A current Chrome, Edge or Brave on a laptop usually has it.</p>
+      <p>{hint ? "The hints of the lesson work here, too." : "The lesson itself works as always, with a hint for each exercise."}</p>
+      {hint && <button className="btn" onClick={() => onAsk(hint)}>{hint}</button>}
+    </div>
+  );
+  const half = at > 0 && at < 1, trip = phase === "load" || half;
+  const state = phase === "failed" ? "failed" : phase === "space" ? "full" : phase === "ask" && half ? "held" : phase === "load" ? stuck ? "stuck" : "load" : "far";
+  const [head, text] = SAYS[state === "failed" && half ? "broken" : state], safe = Math.floor(at * model.size), stops = Math.floor(at * 10 + 0.005);
+  return (
+    <div className={`tutor-setup ${state}`} role="group" aria-label="Download">
+      {trip && <div className="tutor-trip" role="progressbar" aria-label="Download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(at * 100)}>
+        <strong><Digits n={Math.floor(at * 100)} /><small>%</small></strong>
+        <p><b><Digits n={model.size - safe} /> MB left</b><span key={state} className="swap-in">{state === "load" ? at > 0.985 ? "almost here" : left === null ? "measuring the speed" : time(left) : `${safe} MB are safe`}</span></p>
+      </div>}
+      <div key={state} className="swap-in"><h3>{head}</h3><p>{text}</p></div>
+      {state === "load" && stops > 0 && <p key={`stop${stops}`} className="tutor-stop swap-in"><i />{stops === 10 ? "Every checkpoint is saved" : `Checkpoint ${stops} of 10 is saved`}</p>}
+      {phase === "load" ? <div className="tutor-two"><button className="btn" onClick={stuck ? retry : onHide}>{stuck ? "Try now" : "Keep learning"}</button><button className="btn quiet" onClick={stuck ? onHide : pause}>{stuck ? "Keep learning" : "Pause"}</button></div>
+        : <button className="btn" onClick={load} disabled={!known && state === "far"}>{state === "failed" || state === "full" ? half ? "Go on from here" : "Try again" : state === "held" ? "Go on" : "Download the tutor"}</button>}
+      {state === "far" && <p className="tutor-fine">{known ? `${model.size} MB, once. After that it starts in seconds.` : "Checking this device…"}</p>}
+      {state === "far" && risk && <p className="tutor-warn swap-in">{risk === "light" ? "This device looks light for the tutor. You can try it, but the answers may be slow." : "This browser reports little free space. The download may stop before the end."}</p>}
+    </div>
+  );
+}
+const SAYS: Record<string, [string, string]> = {
+  far: ["A tutor that reads along", "It sees the topic that is open and answers from it. It runs on your own computer, so nothing you write is sent away."],
+  load: ["The tutor is on its way", "Go anywhere on the site, or to another tab. You can already write your question."],
+  stuck: ["The connection is gone", "Nothing is lost. The download goes on by itself, as soon as the internet is back."],
+  held: ["The download is paused", "Everything up to here is saved. It goes on from exactly this place."],
+  full: ["The storage is full", "The browser has no room for the rest. Free some space on your device, and then go on. What was already downloaded is kept."],
+  broken: ["The download stopped", "Something went wrong on the way. Everything up to here is saved, so it can go on from this place."],
+  failed: ["The tutor didn’t start", "Check your internet connection and close other heavy tabs. Then try again."],
+};
+
+export function Tutor() {
+  const { open: on, phase, turns, at, stuck } = useTutor();
+  const [starts, setStarts] = useState<Ideas>({ part: "", list: [], words: [], task: false }), visits = useRef(0), asked = useRef<string[]>([]), [text, setText] = useState(""), [topic, setTopic] = useState(""), [marked, setMarked] = useState(""), [tex, setTex] = useState<Tex>();
+  const box = useRef<HTMLElement>(null), log = useRef<HTMLDivElement>(null), field = useRef<HTMLTextAreaElement>(null), stick = useRef(true), was = useRef(on);
+  const busy = turns.some((t) => t.state === "wait" || t.state === "think" || t.state === "write"), said = turns[turns.length - 1], formula = /\$|\\\(|\\\[/.test(marked + turns.map((t) => t.marked + t.a).join());
+
+  // The lesson makes room. It is measured before and after, so that it glides there and the line being read stays where it is.
+  useLayoutEffect(() => {
+    const root = document.documentElement, side = matchMedia(SIDE), first = was.current === on; was.current = on;
+    const set = () => { if (on) root.dataset.tutor = side.matches ? "side" : "over"; else delete root.dataset.tutor; };
+    const moves = [...document.querySelectorAll<HTMLElement>(".doc > .wrap > article, .dock, .nav > :not(.mark)")], left = moves.map((m) => m.getBoundingClientRect().left);
+    const line = [...openTopic()?.children ?? []].find((e) => e.getBoundingClientRect().bottom > 110), top = line?.getBoundingClientRect().top ?? 0;
+    set();
+    if (!first && side.matches) {
+      const jump = scrollY > 0 && line ? line.getBoundingClientRect().top - top : 0;
+      if (Math.abs(jump) > 1) { root.dataset.jump = ""; scrollBy({ top: jump, behavior: "instant" }); setTimeout(() => delete root.dataset.jump, 200); }
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) moves.forEach((m, i) => {
+        const r = m.getBoundingClientRect(), by = left[i] - r.left;
+        if (r.width && left[i] && Math.abs(by) > 1) m.animate({ transform: [`translateX(${by}px)`, "none"] }, { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+        if (m.matches("article")) m.animate({ opacity: [0.35, 1] }, { duration: 420, easing: "ease-out" });
+      });
+    }
+    side.addEventListener("change", set);
+    return () => { side.removeEventListener("change", set); delete root.dataset.tutor; };
+  }, [on]);
+
+  // Focus goes where the learner acts. A phone would open its keyboard over the sheet, so there it waits for a tap.
+  useEffect(() => {
+    if (!on) return;
+    if (matchMedia("(pointer: fine)").matches) field.current?.focus({ preventScroll: true });
+    const key = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(":popover-open")) shut(); };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [on]);
+  const shut = () => { const inside = box.current?.contains(document.activeElement); close(); if (inside) document.getElementById("tutor-open")?.focus({ preventScroll: true }); };
+
+  // The open topic, and the words that the learner marked in it.
+  useEffect(() => {
+    if (!on) return;
+    const article = document.querySelector(".doc article")!, look = () => { visits.current ||= Math.floor(Math.random() * 12); visits.current++; setTopic(openTopic()?.querySelector("h2")?.textContent ?? ""); setStarts(ideas(visits.current, asked.current)); };
+    // The questions follow the section on the screen. They change only when the section does, so that nobody loses a line while reading it.
+    let late = 0; const follow = () => { clearTimeout(late); late = window.setTimeout(() => setStarts((old) => { const now = ideas(visits.current, asked.current); return now.part === old.part && (now.list[0] === HINT) === (old.list[0] === HINT) ? old : now; }), 260); };
+    addEventListener("scroll", follow, { passive: true });
+    const spy = new MutationObserver(() => { look(); setMarked(""); });
+    look(); spy.observe(article, { attributes: true, attributeFilter: ["hidden"], subtree: false, childList: true });
+    article.querySelectorAll(":scope > section").forEach((s) => spy.observe(s, { attributes: true, attributeFilter: ["hidden"] }));
+    const pick = () => { const s = getSelection(); if (s?.anchorNode && article.contains(s.anchorNode)) setMarked(pickMarked(s)); };
+    pick(); document.addEventListener("selectionchange", pick);
+    return () => { clearTimeout(late); removeEventListener("scroll", follow); spy.disconnect(); document.removeEventListener("selectionchange", pick); };
+  }, [on]);
+
+  // KaTeX is loaded with the first formula.
+  useEffect(() => { if (formula && !tex) import("katex").then((k) => setTex(() => (s: string, block: boolean) => k.default.renderToString(s, { throwOnError: false, displayMode: block }))); }, [formula, tex]);
+
+  // The newest line stays in view, unless the learner has scrolled up to read.
+  // A new question glides to the top, because its turn is as high as the window of the chat.
+  const glides = useRef(0), count = useRef(turns.length);
+  useLayoutEffect(() => {
+    const l = log.current, more = turns.length > count.current; count.current = turns.length; if (!l || !stick.current) return;
+    const end = () => { if (stick.current) l.scrollTop = l.scrollHeight; };
+    if (more && !matchMedia("(prefers-reduced-motion: reduce)").matches) { glides.current = performance.now() + 700; l.scrollTo({ top: l.scrollHeight, behavior: "smooth" }); setTimeout(end, 720); }
+    else if (performance.now() > glides.current) end();
+  }, [turns, tex, on]);
+  // The field grows with the text.
+  useLayoutEffect(() => { const f = field.current; if (f) { f.style.height = "0"; f.style.height = `${Math.min(140, f.scrollHeight)}px`; } }, [text]);
+  // On a phone, the keyboard covers a part of the page. The sheet stays above it.
+  useEffect(() => {
+    const v = visualViewport; if (!v || !on) return;
+    const fit = () => { box.current?.style.setProperty("--keys", `${Math.max(0, innerHeight - v.height - v.offsetTop)}px`); };
+    fit(); v.addEventListener("resize", fit); v.addEventListener("scroll", fit);
+    return () => { v.removeEventListener("resize", fit); v.removeEventListener("scroll", fit); };
+  }, [on]);
+
+  const put = (q: string) => { if (!q.trim() || busy) return; asked.current = [...asked.current, q].slice(-12); setStarts(ideas(++visits.current, asked.current)); stick.current = true; void ask(q.trim(), marked); setText(""); setMarked(""); };
+  const send = (e: FormEvent) => { e.preventDefault(); if (busy) stop(); else put(text); };
+  const enter = (e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); put(text); } };
+
+  // On a phone, the sheet follows the finger, and closes after a quarter of its height or a quick flick.
+  const drag = useRef<{ y: number; at: number; last: number; speed: number } | null>(null);
+  const grab = (e: PointerEvent<HTMLElement>) => { if (!matchMedia(PHONE).matches || (e.target as Element).closest("button")) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, at: e.timeStamp, last: e.clientY, speed: 0 }; box.current!.style.transition = "none"; };
+  const pull = (e: PointerEvent) => { const d = drag.current; if (!d) return; const dt = e.timeStamp - d.at; if (dt > 0) d.speed = 0.6 * d.speed + 0.4 * ((e.clientY - d.last) / dt); d.at = e.timeStamp; d.last = e.clientY; box.current!.style.transform = `translateY(${Math.max(0, e.clientY - d.y)}px)`; };
+  const drop = (e: PointerEvent) => { const d = drag.current; if (!d) return; drag.current = null; const s = box.current!; s.style.transition = ""; s.offsetHeight; s.style.transform = ""; if (e.type === "pointerup" && (d.last - d.y > s.offsetHeight / 4 || d.speed > 0.4)) shut(); };
+
+  const waits = phase === "ready" ? "Your question is next." : phase === "wake" ? "The tutor is waking up. Your question is next." : phase === "load" ? "Your question is answered as soon as the tutor is here." : "Your question waits until the tutor is downloaded.";
+  const half = at > 0 && at < 1, scene = phase !== "unable";
+  const mood: Mood = phase === "load" ? stuck ? "stuck" : "load" : phase === "failed" || phase === "space" ? "failed" : phase === "ask" && half ? "held" : phase === "ready" || phase === "wake" ? "rest" : "far";
+  const state = phase === "load" ? stuck ? "Waiting for the internet" : "On its way" : phase === "failed" || phase === "space" ? "Stopped" : phase === "ask" && half ? "Paused" : phase === "wake" ? "Waking up" : said?.state === "think" ? "Thinking" : said?.state === "write" ? "Answering" : phase === "unable" ? "Hints from the lesson" : topic ? `Reads “${topic}”` : "Open a topic to ask about it";
+  return (
+    <>
+      <div className="tutor-dim" data-on={on || undefined} onClick={shut} aria-hidden />
+      <aside id="tutor" ref={box} className="tutor airy" data-on={on || undefined} data-scene={scene ? (phase === "ready" || phase === "wake" ? "idle" : "way") : undefined} inert={!on} aria-label="Tutor">
+        <header onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}>
+          <i className="tutor-grip" aria-hidden />
+          <div><strong>Tutor</strong><span key={state} className="swap-in">{state}</span></div>
+          {turns.length > 0 && <button className="tutor-tool" onClick={() => { clear(); field.current?.focus(); }} aria-label="New chat" title="New chat"><Icon d={PEN} /></button>}
+          <button className="tutor-tool" onClick={shut} aria-label="Close the tutor" title="Close"><Icon d={CROSS} /></button>
+        </header>
+        <div className="tutor-log" ref={log} onScroll={(e) => { const l = e.currentTarget; if (performance.now() > glides.current) stick.current = l.scrollHeight - l.scrollTop - l.clientHeight < 60; }} tabIndex={-1}>
+          {/* The top of the conversation: it scrolls away with the first question, and comes back to whoever scrolls up. */}
+          <TutorBanner mood={mood} at={at} words={on ? starts.words : NONE} />
+          {(phase === "ready" || phase === "wake") && !turns.length && <div className="tutor-hello swap-in">
+            <h3 key={starts.part || "none"} className="swap-in">{starts.part ? `Stuck on “${starts.part}”?` : starts.list[0] === HINT ? "Stuck on an exercise?" : "What is unclear?"}</h3>
+            <p>Ask anything, or mark a sentence in the lesson.</p>
+            <ul key={starts.list.join()}>{starts.list.map((s, i) => <li key={s} style={{ animationDelay: `${i * 60}ms` }}><button onClick={() => put(s)}>{s}<Arrow /></button></li>)}</ul>
+          </div>}
+          {turns.map((t, i) => <div key={t.id} className="tutor-turn">
+            <div className="tutor-q">{t.marked && <Quote text={t.marked} tex={tex} />}<p>{t.q}</p></div>
+            <Answer t={t} tex={tex} last={i === turns.length - 1} waits={waits} topic={topic} onAsk={put} onVisit={(p) => { if (matchMedia(PHONE).matches) shut(); visit(p); }} />
+          </div>)}
+          {phase !== "ready" && phase !== "wake" && <Setup hint={starts.task ? HINT : undefined} onAsk={put} onHide={shut} />}
+        </div>
+        {phase !== "unable" && <form onSubmit={send}>
+          {marked && <div className="tutor-mark swap-in"><Quote text={marked} tex={tex} /><button type="button" onClick={() => setMarked("")} aria-label="Remove the marked text"><Icon d={CROSS} /></button></div>}
+          <div className="tutor-in">
+            <textarea ref={field} rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter} placeholder={marked ? "Ask about the marked text" : "Ask about this topic"} aria-label="Your question" enterKeyHint="send" maxLength={1200} />
+            <button className="btn" disabled={!busy && !text.trim()} aria-label={busy ? "Stop" : "Send"}><Icon d={UP} /><i className={busy ? "on" : ""} aria-hidden /></button>
+          </div>
+          <p className="tutor-fine">{"The tutor can be wrong. Compare it with the lesson."}</p>
+        </form>}
+        <p className="tutor-say" role="status">{said?.state === "think" ? "The tutor is thinking." : said?.state === "done" ? `The tutor answered: ${said.a.slice(0, 600)}` : ""}</p>
+      </aside>
+    </>
+  );
+}

@@ -6,6 +6,7 @@ import { finished, resume } from "@/lib/place";
 import { nextSubject, subjectOf } from "@/lib/subjects";
 import { Arrow } from "./Arrow";
 import { SubjectList } from "./Subjects";
+import { WhoRow } from "./Who";
 
 /** The contents of a book on phones and tablets, where the header has no room for its links and the list beside the lesson is gone. A popover closes by itself on Escape or a tap outside. */
 export function Menu({ book, at }: { book: Book; at: number }) {
@@ -26,6 +27,7 @@ export function Menu({ book, at }: { book: Book; at: number }) {
         ))}</ol>}
         {next && !other && <Link className="menu-home" href={next.href}><span>Next: {next.name}</span><Arrow /></Link>}
         <Link className="menu-home" href={home}>Curriculum<Arrow /></Link>
+        <WhoRow />
       </div>
     </>
   );

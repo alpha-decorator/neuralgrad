@@ -2,9 +2,17 @@
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "neuralgrad",
   "compatibility_date": "2026-12-24",
-  // Static files only: no server code runs, and requests for them are free.
+  // Pages are static files, and requests for them are free. Only /api/ runs code: sign-in and saved progress.
+  "main": "worker/index.mjs",
+  "vars": {
+    // From the Neon project NeuralGrad. Not secret. While they are empty, the site says that accounts aren’t open yet.
+    "NEON_AUTH_URL": "",
+    "NEON_DATA_URL": ""
+  },
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

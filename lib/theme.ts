@@ -2,8 +2,8 @@
 export type Theme = "light" | "dark";
 const KEY = "theme", paper = { light: "#f4f7fb", dark: "#0a0b0e" };
 
-/** Runs in the page before the first paint, so the wrong theme never flashes. */
-export const early = `try{if(localStorage.getItem("${KEY}")==="light")document.documentElement.dataset.theme="light"}catch{}`;
+/** Runs in the page before the first paint, so the wrong theme never flashes. On the live site it also marks the page, which hides the tutor (globals.css) until its model is hosted. */
+export const early = `if(/(^|\\.)neuralgrad\\.com$/.test(location.hostname))document.documentElement.dataset.live="";try{if(localStorage.getItem("${KEY}")==="light")document.documentElement.dataset.theme="light"}catch{}`;
 export const theme = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark") as Theme;
 /** Canvases can't use CSS colors directly, so they read them from here and listen for "themechange". */
 export const colors = (el: Element, ...names: string[]) => { const s = getComputedStyle(el); return names.map((n) => s.getPropertyValue(n).trim()); };

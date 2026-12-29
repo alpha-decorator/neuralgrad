@@ -1,0 +1,98 @@
+import { empty, merge, same, type Progress } from "./merge";
+import { restore, snapshot, wipe } from "./place";
+
+/** Sign-in and saved progress. Neon keeps both; the browser talks only to /api/ on this site (worker/index.mjs). Learners without an account never cause a request. */
+export type User = { id: string; name: string; email: string };
+type State = { user: User | null; /** saved: everything is in the account. */ sync: "saved" | "saving" | "waiting" };
+/** Google needs our own credentials first (README.md). */
+export const google = false;
+
+const WHO = "neuralgrad-user", OWNER = "neuralgrad-owner", SYNCED = "neuralgrad-synced";
+const get = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? "null"); } catch { return null; } };
+const put = (k: string, v: unknown) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const none: State = { user: null, sync: "saved" };
+let state = none, awake = false; const heard = new Set<() => void>();
+const set = (s: Partial<State>) => { state = { ...state, ...s }; heard.forEach((f) => f()); };
+export const read = () => state, readFirst = () => none, watch = (f: () => void) => { heard.add(f); return () => { heard.delete(f); }; };
+
+const SAYS: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: "The email or the password isn’t right.", INVALID_PASSWORD: "The email or the password isn’t right.", INVALID_EMAIL: "This doesn’t look like an email address.",
+  USER_ALREADY_EXISTS: "This email already has an account. Log in instead.", USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email already has an account. Log in instead.",
+  PASSWORD_TOO_SHORT: "The password needs at least 8 characters.", PASSWORD_TOO_LONG: "The password is too long. 128 characters are the limit.", PASSWORD_COMPROMISED: "This password appears in a known leak. Choose another one.",
+  INVALID_OTP: "This code isn’t right. Look at the newest email.", OTP_EXPIRED: "This code is too old. Ask for a new one.", TOO_MANY_ATTEMPTS: "Too many tries with this code. Ask for a new one.",
+  NOT_READY: "Accounts aren’t open yet. Everything on the site works without one.", OFFLINE: "There is no connection. Check your internet and try again.", BUSY: "The server didn’t answer. Try again in a moment.", TOO_MANY: "Too many tries. Wait a minute, and then try again.",
+};
+export class Trouble extends Error { constructor(public code: string) { super(SAYS[code] ?? "Something went wrong. Try again."); } }
+
+async function send<T = { user: User | null; signed: boolean; url?: string }>(path: string, body?: unknown, method = body ? "POST" : "GET"): Promise<T> {
+  let r: Response; try { r = await fetch(`/api/${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); } catch { throw new Trouble("OFFLINE"); }
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Trouble(r.status === 429 ? "TOO_MANY" : d.code ?? "BUSY"); return d;
+}
+
+/** The learner is in. What this browser already has moves into the account, unless it belongs to somebody else. */
+async function enter(user: User) {
+  const owner = get<string>(OWNER); if (owner && owner !== user.id) wipe(); if (owner !== user.id) put(SYNCED, null);
+  put(OWNER, user.id); put(WHO, user); set({ user }); await sync(true);
+}
+const arrive = async () => { const d = await send("auth/get-session"); if (d.signed && d.user) { await enter(d.user); return true; } return false; };
+
+/** Each of these returns true when the learner is in, and false when a code from the email is still missing. */
+export const signUp = async (name: string, email: string, password: string) => (await send("auth/sign-up/email", { name, email, password })).signed && arrive();
+export async function logIn(email: string, password: string) {
+  try { await send("auth/sign-in/email", { email, password }); } catch (e) { if (e instanceof Trouble && e.code === "EMAIL_NOT_VERIFIED") { await sendCode(email); return false; } throw e; }
+  if (!(await arrive())) throw new Trouble("BUSY"); return true;
+}
+export const sendCode = (email: string, reset = false) => send("auth/email-otp/send-verification-otp", { email, type: reset ? "forget-password" : "email-verification" });
+export async function confirm(email: string, otp: string, password: string) { const d = await send("auth/email-otp/verify-email", { email, otp }); if (!d.signed || !(await arrive())) await logIn(email, password); }
+export async function newPassword(email: string, otp: string, password: string) { await send("auth/email-otp/reset-password", { email, otp, password }); await logIn(email, password); }
+export async function withGoogle() { const d = await send("auth/sign-in/social", { provider: "google" }); if (!d.url || new URL(d.url).protocol !== "https:") throw new Trouble("BUSY"); location.assign(d.url); }
+/** Google sends the learner back with a word in the address that opens the session once. */
+export async function back() {
+  const q = new URLSearchParams(location.search), v = q.get("neon_auth_session_verifier"); if (!v) return;
+  history.replaceState(null, "", location.pathname); const d = await send(`auth/get-session?neon_auth_session_verifier=${encodeURIComponent(v)}`); if (d.signed && d.user) await enter(d.user);
+}
+/** Saves everything first. Afterwards the browser forgets it, because the next person here may be someone else. */
+export async function logOut(anyway = false) {
+  if (!anyway) { await sync(); if (state.sync !== "saved" || !state.user) throw new Trouble("BUSY"); }
+  try { await send("auth/sign-out", {}); } catch (e) { if (!anyway) throw e; }
+  clearTimeout(soon); wipe(); for (const k of [WHO, OWNER, SYNCED]) put(k, null); set(none);
+}
+
+let soon = 0, running: Promise<void> | null = null, pulled = 0;
+/** Brings this browser and the account to the same state. */
+export function sync(pull = false): Promise<void> {
+  clearTimeout(soon); if (!state.user) return Promise.resolve();
+  if (running) return running.then(() => sync(pull));
+  const work = async () => {
+    set({ sync: "saving" });
+    try {
+      let known = get<{ rev: number; data: Progress }>(SYNCED), fresh = pull || !known;
+      for (let i = 0; i < 4; i++) {
+        let there = known?.data ?? empty(), rev = known?.rev ?? 0;
+        if (fresh) { const d = await send<{ data: Progress | null; rev: number }>("progress"); there = { ...empty(), ...d.data }; rev = d.rev; pulled = Date.now(); }
+        // Between reading and writing here nothing can change, because no step waits.
+        const mine = snapshot(), all = merge(known?.data ?? empty(), mine, there); if (!same(all, mine)) restore(all);
+        if (!same(all, there)) { try { rev = (await send<{ rev: number }>("progress", { data: all, rev }, "PUT")).rev; } catch (e) { if (e instanceof Trouble && e.code === "CHANGED") { fresh = true; continue; } throw e; } }
+        put(SYNCED, { rev, data: all }); set({ sync: "saved" }); return;
+      }
+      throw new Trouble("BUSY");
+    } catch (e) {
+      // The session has ended. The progress stays here, and goes on into the account after the next login.
+      if (e instanceof Trouble && e.code === "SIGNED_OUT") { put(WHO, null); set(none); } else { set({ sync: "waiting" }); soon = window.setTimeout(() => sync(), 60_000); }
+    }
+  };
+  const turn = async () => { if (navigator.locks) await navigator.locks.request("neuralgrad-progress", work); else await work(); };
+  return (running = turn().finally(() => { running = null; }));
+}
+
+/** Called once, by the layout. */
+export function wake() {
+  if (awake) return; awake = true;
+  const user = get<User>(WHO); if (user) { set({ user }); void sync(true); }
+  addEventListener("progress", () => { if (state.user) { clearTimeout(soon); soon = window.setTimeout(() => sync(), 8000); } });
+  document.addEventListener("visibilitychange", () => { if (state.user) void sync(document.visibilityState === "visible" && Date.now() - pulled > 60_000); });
+  addEventListener("online", () => { if (state.sync === "waiting") void sync(true); });
+  // Another tab logged in or out.
+  addEventListener("storage", (e) => { if (e.key === WHO) set({ user: get<User>(WHO) }); });
+}

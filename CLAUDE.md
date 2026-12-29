@@ -22,6 +22,7 @@ npm run check-code -- math                 # only the math problems, in seconds
 npm run check-code -- matplotlib 1/4       # a quarter of it, so that parts can run side by side
 npm run wants -- pandas --show             # work out the expected results again, and print them
 npm run build                              # static export to out/
+npm run chat-test                          # chatbot experiment (chat-test/, not on the site): http://localhost:4317/chat-test/
 
 # Publish. Build first: wrangler uploads whatever is already in out/.
 npx wrangler deploy                          # neuralgrad.com
@@ -35,7 +36,7 @@ There is no linter or unit test suite. `check-code` tests the lesson code, and i
 
 ## Architecture
 
-**Static only.** Next.js App Router with `output: "export"`, served as Cloudflare static assets. There is no server at runtime, so route handlers, middleware, server actions and Next.js redirects are unavailable. Response headers live in `public/_headers`.
+**Static only.** Next.js App Router with `output: "export"`, served as Cloudflare static assets. The only server code is `worker/index.mjs`, which answers `/api/` (see Accounts), so route handlers, middleware, server actions and Next.js redirects are unavailable. Response headers live in `public/_headers`.
 
 **Two kinds of lesson page.** New lessons follow the first.
 
@@ -119,11 +120,32 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 - One story: a newspaper prints a misleading chart about the queue at the Station, and the town council will vote. `lib/queue-data.ts` makes the data from a seed, so check the text after a change there. When and why people wait long comes out in “Showing spread”. Don’t say it in `lib/matplotlib.ts`, because the home page shows it.
 - `look` in the harness must describe everything that an exercise asks for, or a wrong chart passes. If `check-code` says “this mistake passes every test”, extend `look`, and then run `wants` for both Matplotlib books.
 
+**Tutor.** Every stepped lesson has a chat (`Doc` renders `Tutor` and `TutorButton`). A language model runs in the learner’s browser with WebGPU, so it needs no server and no API: `public/tutor/worker.js` runs it with WebLLM from a CDN, and the model is downloaded only after a click. `lib/tutor.ts` holds the conversation outside React, so it goes on when the lesson changes. `lib/screen.ts` turns the open topic into text, `lib/rich.ts` formats the answers.
+
+- There is one model (the user asked for this). A smaller one (Qwen3.5 0.8B) was removed, because it gave wrong answers. Only a browser without WebGPU or `shader-f16` can’t download it, and then the hints of the lesson are left. For a light device or little space, `risk` in `lib/tutor-model.ts` gives a warning, never a ban (the user asked for this, because a strong laptop was refused). `tidy` deletes other models before it looks at the space.
+- The model is Qwen3 1.7B with a smaller vocabulary. It did better on our questions than Qwen3.5 2B. `node chat-test/trim.mjs <from> <to> 98304 .` makes it from the official MLC files plus the matching `lib.wasm`. It keeps every English and code piece; a deeper cut (65,536) changed the answers. The files are in `models/` (not in git), and `npm run chat-test` serves them. Neither `npm run dev` nor the live site has them yet: where to host them is still open. Until then, `data-live` (`early` in `lib/theme.ts`) hides the button of the tutor on neuralgrad.com.
+- Chain of thought is on (the user asked for this). If the thoughts end without an answer, `lib/tutor.ts` asks once more without them. Keep the prompt short: longer rules made this small model worse. Hints for exercises come from the lesson, never from the model, because it gives answers away and gets them wrong.
+- The download goes on while the learner uses the site, hides the chat or changes the tab, and after a broken connection or a reload it continues where it stopped (the user asked for this). `public/tutor/download.js` saves every 4 MB in the cache `tutor-parts` and puts finished files where WebLLM looks for them, so check it after a WebLLM update. One tab downloads (a Web Lock), the others watch. The model wakes up only when somebody waits for it. `components/TutorLoad.tsx` is in the layout: it shows the progress on pages without a lesson and in the title of a hidden tab, and in a lesson the button of the tutor shows it.
+- `components/TutorBanner.tsx` is the banner of the chat, and the scene of the download (the user asked for a dynamic and unique style): the dots stream into the ball, as fast as the data comes, and become the line behind it, with ten checkpoints as stops. Without a connection the stream falls and the way breaks, after a failure the ball falls, too, and at the end a wave runs through the line. The ball belongs only to the download: the banner is the first thing inside the scrolling conversation, so a question pushes it out of sight, and scrolling up brings it back (the user asked for this). It stops drawing when nothing moves.
+- An empty chat is alive (the user asked for this): the dots write the words of the section (`words` in `lib/ideas.ts`), one after the other. A dot far from its place is orange, and blue when it has arrived, as a model turns errors into a fit. They avoid the pointer, a tap scatters them, and after three rounds they rest. A rolling ball in pictures of the subject was tried before, and the user didn’t want it.
+- The suggestions come from the section on the screen (`lib/ideas.ts`: headings, terms, formulas, programs, pictures, tables), change only with the section, and leave out what was asked. Try a new kind of suggestion with the real model first: “Quiz me” was removed, because it gave the answer away at once.
+- From 1100px, `data-tutor="side"` on `html` moves the lesson aside. Between 1100 and 1619px the lesson then stands in the middle of the space that is left, at most 800px wide (the user asked for this). The browser of the user is 1411 × 758, so check that size, too. Below 1400px the chat is 368px and the lesson 720px (`--chat` and `--room`), because the lesson needs a margin on both sides. Below 1620px the lesson then takes its one-column shape, so a new rule for wide screens in a lesson needs a look with the tutor open. Test it with the contents list folded, too (`.toc.shut`, saved in the browser): its `:has` rules are stronger than plain ones, and once squeezed the whole lesson into 24px.
+- `chat-test/` compares models and prompts with fixed questions (`questions.js`). `npm run chat-test` also serves the last build.
+
 **Data.** `lib/stats.ts` has the pure math and the seeded random generator. Datasets are seeded, so every visitor sees the same points and the lesson text can make claims about them. If you change a seed or generator, check that the text is still true.
 
 **Home page.** `components/Paint.tsx` is the cover, a small live classifier. `Curriculum` opens one section at a time; `/#<section id>` opens it from a link. `Outline` starts at Math, the first track, with every part closed (the user asked for this). An open part stays small, so that the next ones remain in sight (the user asked for this): one level at a time and three lessons, the next ones for this learner. One button (“4 more lessons”) brings the others with their topics. Each part of the outline has its own `Grain` picture, found by the part’s name (an unknown name gets the picture of Classification); the lessons inside it have none (the user asked for this).
 
-**Progress.** `lib/place.ts` stores finished topics and the last place in each lesson in localStorage; accounts, when added, connect there. A place is kept for ten later page openings. Next.js can scroll to the top late, so `Stage` holds the restored position briefly. Do not add `scroll-behavior: smooth` to `html`: it made new pages open near the bottom.
+**Accounts.** `/login`, `/signup` (`components/Entry.tsx`) and `/account`, with Neon Auth and a Neon database. The site stays fully usable without an account.
+
+- The Neon project doesn’t exist yet: `NEON_AUTH_URL` and `NEON_DATA_URL` in `wrangler.jsonc` are empty, and the pages then say that accounts aren’t open yet. So far, everything was tested only with an imitation of Neon. `db/progress.sql` makes the table. Email verification must use codes, not links.
+- The browser never talks to Neon. The Worker passes on a short list of requests and puts the session cookie on our own domain, because Safari blocks foreign ones. A new auth request needs an entry in `PATHS`.
+- `lib/merge.ts` joins the browser and the account by comparing both with their last common state, so that something removed doesn’t come back. `rev` stops two devices from overwriting each other. Logging out saves first and then clears the browser, and a different learner never gets the progress of the one before.
+- For local tests, put the two addresses in `.dev.vars`: `npm run chat-test` answers `/api/`, too, but `npm run dev` doesn’t. `wrangler dev` needs `--host localhost:<port>`, or it refuses the origin.
+- Google is written but off (`google` in `lib/account.ts`) until we have our own Google credentials.
+- `scripts/name-pages.mjs` runs after each build, because Next.js on Windows gives the prefetch files wrong names. Without it, a page can stay blank after a click.
+
+**Progress.** `lib/place.ts` stores finished topics and the last place in each lesson in localStorage; with an account, `lib/account.ts` saves it there, too. A place is kept for ten later page openings. Next.js can scroll to the top late, so `Stage` holds the restored position briefly. Do not add `scroll-behavior: smooth` to `html`: it made new pages open near the bottom.
 
 **Plots.** Every chart goes through `Plot` in `components/Plot.tsx`. It measures its width, so one SVG unit is one pixel, and passes a `Scale` to a render function. `s.x`/`s.y` convert data to pixels, `s.ix`/`s.iy` convert back. Use `Handle` for anything draggable: it covers pointer capture, touch and arrow keys. `useEased` animates numbers and respects reduced motion.
 

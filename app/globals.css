@@ -565,7 +565,7 @@ body:has(.airy) .progress { display: none; }
    :where() keeps this rule weak, so an element’s own shape always wins over it. */
 .airy .panel, .keep, .facts, .develop, .tray, .dock, .theme, .airy .pick, .airy .btn.quiet, .paint .btn.quiet { position: relative; }
 .palette { position: absolute !important; } .dock { position: sticky !important; }
-:where(.airy .panel, .keep, .facts, .develop, .tray, .dock, .theme, .airy .pick, .outline .pick, .airy .btn.quiet, .paint .btn.quiet)::after { content: ""; position: absolute; inset: 0; z-index: 2; padding: 1px; border-radius: inherit; pointer-events: none; background: var(--rim); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+:where(.airy .panel, .keep, .facts, .develop, .tray, .dock, .entry-box, .tutor, .tutor-open, .tutor-load, .theme, .airy .pick, .outline .pick, .airy .btn.quiet, .paint .btn.quiet)::after { content: ""; position: absolute; inset: 0; z-index: 2; padding: 1px; border-radius: inherit; pointer-events: none; background: var(--rim); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 :is(.theme, .airy .btn.quiet, .paint .btn.quiet)::after { background: var(--rim-on); }
 
 /* Structure: the interactive, tables and the takeaway get a frame. Text sits on the page, lists get hairlines. */
@@ -1547,3 +1547,195 @@ button.stop:hover i { scale: 1.7; }
 .mat.net-mat button[aria-pressed="false"] { font-weight: 400; color: var(--soft); }
 .net-less { fill: var(--green); }
 .net-arc { fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; } .net-tip { fill: var(--soft); }
+
+/* The tutor: components/Tutor.tsx. Its button stands on the line of the dock. The panel grows out of it, and on wide screens the lesson makes room. */
+.tutor-open { position: sticky; bottom: 16px; z-index: 4; align-self: flex-end; flex: none; height: 56px; margin: -56px 24px 0 0; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 99px; color: var(--ink); font-weight: 500; cursor: pointer; background: var(--bar); backdrop-filter: blur(24px) saturate(1.7); box-shadow: var(--depth); transition: opacity 0.3s, scale 0.5s var(--glide), translate 0.5s var(--glide), background 0.3s; }
+.tutor-open::after { background: var(--rim-on); }
+.tutor-open svg { width: 26px; height: 26px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.tutor-open .ball { fill: var(--brand-orange); stroke: none; transform-origin: 12px 11.2px; transition: scale 0.5s var(--glide); }
+.tutor-open.loads { padding-left: 18px; gap: 11px; font-variant-numeric: tabular-nums; } .tutor-open.loads b { font-weight: 600; } .tutor-open.loads span { font-weight: 400; color: var(--soft); }
+/* The curve of the tutor in small, for a download. */
+svg.slope { width: 56px; height: 24px; flex: none; overflow: visible; fill: none; stroke: var(--brand-blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.slope .all { stroke: var(--track); } svg.slope path { transition: clip-path 0.5s linear; }
+svg.slope .ball { fill: var(--brand-orange); stroke: none; scale: none; transform-origin: 0 0; transition: transform 0.5s linear; }
+.tutor-load { position: fixed; z-index: 6; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); height: 60px; padding: 0 8px 0 18px; display: flex; align-items: center; gap: 14px; border-radius: 99px; color: var(--ink); background: var(--shine), var(--surface); box-shadow: var(--depth); }
+.tutor-load p { line-height: 1.25; font-variant-numeric: tabular-nums; } .tutor-load strong { display: block; font-size: 16px; font-weight: 600; } .tutor-load span { font-size: 14px; color: var(--soft); white-space: nowrap; }
+.tutor-load button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--quiet); color: var(--ink); cursor: pointer; transition: background 0.3s, opacity 0.3s, scale 0.5s var(--glide); } .tutor-load button:active { scale: 0.92; opacity: 0.7; transition-duration: 0.12s; }
+@media (hover: hover) { .tutor-load button:hover { background: var(--quiet-hover); } }
+.tutor-load button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* One light runs along the way that is done. It stops with the download. */
+svg.slope .run { stroke: #fff; stroke-dasharray: 7 200; stroke-dashoffset: 8; opacity: 0.85; animation: slope-run 2.4s cubic-bezier(0.5, 0, 0.5, 1) infinite; } @keyframes slope-run { to { stroke-dashoffset: -100; } }
+svg.slope:is(.stuck, .held, .failed, .done) .run { display: none; }
+svg.slope:is(.stuck, .failed) .all { stroke-dasharray: 3 4; } svg.slope.stuck .ball { animation: slope-seek 1.5s ease-in-out infinite alternate; } @keyframes slope-seek { from { opacity: 0.35; } }
+svg.slope.failed .ball { translate: 2px 9px; } svg.slope.held { opacity: 0.6; } svg.slope .ball { transition: transform 0.5s linear, translate 0.5s cubic-bezier(0.5, 0, 0.8, 1.4); }
+.tutor-load { animation: load-in 0.6s cubic-bezier(0.3, 1.35, 0.5, 1); } @keyframes load-in { from { opacity: 0; transform: translateY(28px) scale(0.94); } }
+.tutor-load p span.swap-in { display: block; } .tutor-load strong { display: flex; }
+/* The digits look like the text around them. */
+:is(.tutor-load, .tutor-open.loads) .digits, :is(.tutor-load, .tutor-open.loads) .digits span { font-size: inherit; font-weight: inherit; color: inherit; } .tutor-open.loads .digits { display: inline-flex; } .tutor-open.loads .digits > span[aria-hidden] { display: block; }
+body:has(#tutor) .tutor-load { display: none; }
+/* On the cover, it stands above the colors to pick. */
+@media (max-width: 1599px) { body:has(.cover, .paint) .tutor-load { bottom: calc(104px + env(safe-area-inset-bottom)); } }
+@media (max-width: 800px) { body:has(.cover, .paint) .tutor-load { bottom: calc(148px + env(safe-area-inset-bottom)); } }
+.tutor-open.busy .ball { animation: breathe 0.9s ease-in-out infinite alternate; }
+.tutor-open.on { opacity: 0; scale: 0.7; pointer-events: none; }
+.tutor-open:active { scale: 0.95; opacity: 0.86; transition-duration: 0.12s; }
+@media (hover: hover) { .tutor-open:hover:not(:active, .on) { scale: 1.035; } .tutor-open:hover .ball { scale: 1.35; } }
+
+/* The width of the chat, and of the lesson beside it. On a laptop both are narrower, so that the lesson keeps a margin on each side. */
+:root { --chat: 400px; --room: 800px; }
+@media (min-width: 1100px) and (max-width: 1399px) { :root { --chat: 368px; --room: min(720px, 100vw - 540px); } }
+.tutor { position: fixed; z-index: 8; inset: 12px 12px 12px auto; width: var(--chat); display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; color: var(--ink); background: var(--shine), var(--surface); box-shadow: var(--depth); visibility: hidden; opacity: 0; transform: translate(14px, 26px) scale(0.93); transform-origin: calc(100% - 60px) 100%; transition: transform 0.28s cubic-bezier(0.4, 0, 0.8, 0.4), opacity 0.2s, visibility 0s 0.28s; }
+.tutor[data-on] { visibility: visible; opacity: 1; transform: none; transition: transform 0.52s var(--glide), opacity 0.26s, visibility 0s; }
+.tutor > header { flex: none; display: flex; align-items: center; gap: 4px; padding: 16px 12px 12px 22px; }
+.tutor > header > div { flex: 1; min-width: 0; }
+.tutor > header strong { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.tutor > header span { display: block; font-size: 14px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tutor-tool { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--soft); cursor: pointer; transition: color 0.3s, background 0.3s, scale 0.5s var(--glide), opacity 0.3s; }
+.tutor svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tutor :is(.tutor-tool, .tutor-acts button, .tutor-mark button):active { scale: 0.92; opacity: 0.7; transition-duration: 0.12s; }
+@media (hover: hover) { .tutor-tool:hover { color: var(--ink); background: var(--quiet); } }
+.tutor-grip { display: none; }
+/* The banner is large as a welcome, and a low strip beside a conversation. */
+.tutor-banner { flex: none; display: block; width: calc(100% + 44px); margin: -10px -22px 0; height: clamp(120px, 27dvh, 250px); cursor: pointer; transition: height 0.6s var(--glide); mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
+/* The last question stands at the top of the chat, with room for its answer. */
+.tutor-turn:last-child { min-height: 100%; }
+.tutor-from { max-width: 100%; margin-top: 12px; padding: 0 12px 0 9px; min-height: 36px; display: flex; align-items: center; gap: 7px; border: 0; border-radius: 99px; background: var(--lit); color: var(--ink); font-size: 14px; cursor: pointer; transition: opacity 0.3s, scale 0.5s var(--glide); }
+.tutor-from span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tutor-from svg { width: 17px; height: 17px; color: var(--blue); }
+.tutor-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tutor-more button { min-height: 40px; padding: 0 13px; border: 0; border-radius: 99px; background: var(--quiet); font-size: 14.5px; cursor: pointer; transition: background 0.3s, opacity 0.3s, scale 0.5s var(--glide); }
+.tutor :is(.tutor-from, .tutor-more button):active { scale: 0.95; opacity: 0.75; transition-duration: 0.12s; }
+@media (hover: hover) { .tutor-more button:hover { background: var(--quiet-hover); } .tutor-from:hover { opacity: 0.82; } }
+.tutor-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 22px 26px; display: flex; flex-direction: column; gap: 28px; scrollbar-width: thin; scrollbar-color: var(--track) transparent; mask-image: linear-gradient(transparent, #000 14px calc(100% - 22px), transparent); }
+.tutor h3 { font-size: 21px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.25; }
+
+.tutor-hello, .tutor-setup { margin-top: auto; }
+.tutor-hello > p, .tutor-setup > p { margin-top: 8px; color: var(--soft); text-wrap: pretty; }
+.tutor-hello ul { list-style: none; margin: 18px -12px 0; padding: 0; }
+.tutor-hello li { background: linear-gradient(90deg, transparent, var(--rule) 5% 95%, transparent) top / 100% 1px no-repeat; }
+.tutor-hello li { animation: swap-in 0.5s var(--glide) backwards; }
+.tutor-hello li button { width: 100%; min-height: 50px; padding: 8px 14px 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: 14px; background: none; text-align: left; cursor: pointer; transition: background 0.3s, opacity 0.3s; }
+.tutor-hello li button:active { opacity: 0.55; } .tutor-hello .arrow { width: 16px; height: 16px; margin: 0; color: var(--soft); }
+@media (hover: hover) { .tutor-hello li button:hover { background: var(--quiet); } .tutor-hello li button:hover .arrow { transform: translateX(4px); } }
+.tutor-setup .btn { margin-top: 18px; width: 100%; }
+.tutor-setup .tutor-fine { margin-top: 12px; }
+.tutor-two { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; } .tutor-two .btn { padding-inline: 10px; white-space: nowrap; } .stuck .tutor-two { grid-template-columns: 1fr 1fr; }
+/* The download: a large number whose digits roll, and a scene above it that has the space it needs. */
+.tutor[data-scene] .tutor-banner { height: clamp(84px, 100dvh - 590px, 340px); cursor: default; }
+.tutor[data-scene="idle"] .tutor-banner { height: clamp(84px, 100dvh - 505px, 340px); cursor: pointer; }
+@media (max-width: 1099px) { .tutor[data-scene="idle"] .tutor-banner { height: clamp(84px, 88dvh - 515px, 300px); } }
+.digits { display: inline-flex; font-variant-numeric: tabular-nums; } .digits > span[aria-hidden] { height: 1.1em; line-height: 1.1; overflow: hidden; animation: swap-in 0.4s var(--glide); } .digits i { display: block; font-style: normal; transition: transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1); } .digits b { display: block; font-weight: inherit; }
+.tutor-trip { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+.tutor-trip strong { display: flex; align-items: baseline; font-size: 66px; font-weight: 300; line-height: 1; letter-spacing: -0.045em; transition: opacity 0.5s; } .tutor-trip small { margin-left: 4px; font-size: 28px; color: var(--soft); letter-spacing: 0; }
+.tutor-trip p { padding-bottom: 7px; text-align: right; font-size: 15px; line-height: 1.4; } .tutor-trip p b { display: flex; justify-content: flex-end; align-items: baseline; gap: 0.28em; font-weight: 600; } .tutor-trip p .digits b { display: block; } .tutor-trip p > span { display: block; color: var(--soft); }
+.tutor-setup:is(.stuck, .failed, .full, .held) .tutor-trip strong { opacity: 0.55; }
+.tutor-setup h3 + p { margin-top: 8px; color: var(--soft); text-wrap: pretty; }
+.tutor-setup .tutor-stop { display: flex; align-items: center; gap: 9px; margin-top: 12px; font-size: 14px; color: var(--ink); } .tutor-stop i { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-blue); animation: stop-in 0.6s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.tutor-setup .tutor-warn { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--brand-orange); font-size: 14px; color: var(--soft); }
+@keyframes stop-in { from { scale: 0; } }
+
+.tutor-turn { display: grid; align-content: start; flex: none; gap: 14px; }
+.tutor-q { justify-self: end; max-width: 88%; padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: var(--quiet); overflow-wrap: anywhere; white-space: pre-wrap; animation: tutor-send 0.45s var(--glide); transform-origin: 100% 100%; }
+@keyframes tutor-send { from { opacity: 0; transform: translateY(22px) scale(0.94); } }
+.tutor q { quotes: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-left: 11px; border-left: 2px solid var(--brand-orange); color: var(--soft); font-size: 14px; line-height: 1.45; }
+.tutor-q q { margin: 2px 0 7px; white-space: normal; }
+.tutor-a { min-width: 0; overflow-wrap: break-word; }
+.tutor-block { animation: swap-in 0.5s var(--glide); } .tutor-block + .tutor-block { margin-top: 10px; }
+.tutor-block > :is(ul, ol) { padding-left: 20px; } .tutor-block li + li { margin-top: 5px; } .tutor-block li::marker { color: var(--soft); }
+.tutor-block pre { overflow-x: auto; padding: 13px 16px; border-radius: 14px; background: var(--quiet); font-size: 13.5px; line-height: 1.6; }
+.tutor-block :not(pre) > code { font-size: 0.88em; padding: 0.14em 0.4em; border-radius: 7px; background: var(--quiet); }
+.tutor-block .katex-display { margin: 4px 0; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.tutor-wait { color: var(--soft); animation: swap-in 0.45s var(--glide); }
+.tutor-mind { margin-bottom: 8px; font-size: 14px; color: var(--soft); }
+.tutor-mind > button { display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: color 0.3s; } .tutor-mind > button:disabled { cursor: default; }
+.tutor-mind svg { width: 16px; height: 16px; transition: rotate 0.45s var(--glide); } .tutor-mind [aria-expanded="true"] svg { rotate: 180deg; }
+@media (hover: hover) { .tutor-mind > button:hover:enabled { color: var(--ink); } }
+.tutor-mind .shine { color: transparent; background: linear-gradient(100deg, var(--soft) 40%, var(--ink) 50%, var(--soft) 60%) 100% 0 / 300% 100%; background-clip: text; -webkit-background-clip: text; animation: tutor-shine 2.2s linear infinite; }
+@keyframes tutor-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.tutor-fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s var(--glide), opacity 0.3s; } .tutor-mind [aria-expanded="true"] + .tutor-fold { grid-template-rows: 1fr; opacity: 1; }
+.tutor-fold > div { overflow: hidden; } .tutor-fold p { margin: 4px 0 8px; padding-left: 13px; border-left: 1px solid var(--edge); white-space: pre-wrap; line-height: 1.5; }
+.tutor-acts { display: flex; align-items: center; gap: 4px; margin: 8px 0 0 -10px; animation: swap-in 0.5s var(--glide); }
+.tutor-acts button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 99px; background: none; color: var(--soft); font-size: 14px; cursor: pointer; transition: color 0.3s, background 0.3s, scale 0.5s var(--glide), opacity 0.3s; } .tutor-acts svg { width: 17px; height: 17px; }
+.tutor-acts small { margin-left: 6px; font-size: 14px; color: var(--soft); }
+@media (hover: hover) { .tutor-acts button:hover { color: var(--ink); background: var(--quiet); } }
+
+.tutor > form { flex: none; padding: 0 14px 12px; }
+.tutor-in { display: flex; align-items: flex-end; gap: 6px; padding: 6px; border-radius: 26px; background: var(--quiet); transition: background 0.3s, box-shadow 0.3s; }
+.tutor-in:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 60%, transparent); }
+.tutor textarea { flex: 1; min-width: 0; min-height: 44px; padding: 10px 6px 10px 14px; border: 0; outline: none; resize: none; background: none; color: inherit; font: inherit; line-height: 24px; letter-spacing: inherit; } .tutor textarea::placeholder { color: var(--soft); opacity: 1; }
+.tutor-in .btn { width: 44px; min-height: 44px; padding: 0; } .tutor-in .btn:disabled { opacity: 0.3; }
+.tutor-in .btn svg { stroke-width: 2; transition: opacity 0.25s, scale 0.45s var(--glide); } .tutor-in .btn:has(.on) svg { opacity: 0; scale: 0.4; }
+.tutor-in .btn i { position: absolute; width: 13px; height: 13px; border-radius: 3.5px; background: currentColor; opacity: 0; scale: 0.4; transition: opacity 0.25s, scale 0.45s var(--glide); } .tutor-in .btn i.on { opacity: 1; scale: 1; }
+.tutor-mark { display: flex; align-items: center; gap: 6px; padding: 0 2px 8px 8px; } .tutor-mark q { flex: 1; -webkit-line-clamp: 1; }
+.tutor-mark button { width: 40px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--soft); cursor: pointer; } .tutor-mark svg { width: 16px; height: 16px; }
+.tutor-fine { font-size: 13px; color: var(--soft); text-align: center; } .tutor > form .tutor-fine { margin-top: 9px; }
+.tutor-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tutor-dim { display: none; }
+
+/* Side by side. The lesson keeps its full text, and takes the one-column shape of a tablet until the screen is wide enough for both. */
+@media (min-width: 1100px) {
+  [data-tutor="side"] body { padding-right: calc(var(--chat) + 12px); }
+  .nav > nav, .doc > .wrap > .toc { transition: opacity 0.3s; }
+}
+@media (min-width: 1100px) and (max-width: 1619px) {
+  [data-tutor="side"] .doc > .wrap, [data-tutor="side"] .doc > .wrap:has(.toc.shut) { grid-template-columns: minmax(0, 1fr); }
+  /* The lesson stands in the middle of the space that is left, and everything in it has the same width. */
+  [data-tutor="side"] .doc article { width: 100%; max-width: var(--room); margin-inline: auto; }
+  [data-tutor="side"] .doc :is(.lead, section > p, section > h3) { max-width: none; }
+  [data-tutor="side"] :is(.toc, .nav.with-menu > nav) { display: none; }
+  [data-tutor="side"] .menu-open { display: flex; width: auto; padding: 0 17px 0 13px; }
+  [data-tutor="side"] .nav.with-menu { gap: 10px; }
+  [data-tutor="side"] #menu { right: calc(var(--chat) + 36px); }
+  [data-tutor="side"] .doc article > section:not([hidden], .end) { grid-template-columns: minmax(0, 1fr); }
+  [data-tutor="side"] .doc article > section > *, [data-tutor="side"] .doc article > section > h3 ~ :is(p, .points, .steps, .facts, .cells, .shown, .aside, .terms, .args, .eq, .fig) { grid-column: 1; }
+  [data-tutor="side"] .doc article > section > h3 + p { margin-top: 12px; }
+  [data-tutor="side"] .doc article > section > h3 + :not(p) { margin-top: 16px; }
+}
+@media (max-width: 1099px) { .tutor-open, .tutor-open.loads { width: 56px; padding: 0; justify-content: center; margin-right: 18px; } .tutor-open span { display: none; }
+  .tutor-open.loads { flex-direction: column; gap: 1px; font-size: 13px; line-height: 1.1; } .tutor-open.loads .slope { width: 36px; height: 16px; } }
+@media (max-width: 800px) { .doc .dock { order: 2; } .tutor-open { order: 1; width: 52px; height: 52px; bottom: 86px; margin: -52px 14px 0 0; } .dock.away ~ .tutor-open { opacity: 0; translate: 0 80px; pointer-events: none; } }
+@media (max-width: 640px) {
+  .tutor { inset: auto 0 var(--keys, 0px); width: auto; height: min(88dvh, 100dvh - var(--keys, 0px) - 12px); border-radius: 26px 26px 0 0; opacity: 1; transform: translateY(100%); transition: transform 0.34s cubic-bezier(0.4, 0, 0.7, 0.4), visibility 0s 0.34s; padding-bottom: env(safe-area-inset-bottom); }
+  .tutor > header { position: relative; padding-top: 24px; touch-action: none; }
+  .tutor-grip { display: block; position: absolute; top: 9px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 9px; background: var(--track); }
+  .tutor textarea { font-size: 16px; }
+  .tutor-dim { display: block; position: fixed; inset: 0; z-index: 7; background: rgb(0 0 0 / 0.6); opacity: 0; pointer-events: none; transition: opacity 0.25s; } .tutor-dim[data-on] { opacity: 1; pointer-events: auto; }
+  [data-tutor="over"] body { overflow: hidden; }
+}
+@media (max-height: 640px) { .tutor-banner { height: 84px; } }
+@media (max-height: 520px) { .tutor-banner { height: 0; } .tutor-open { height: 48px; bottom: 6px; margin-top: -48px; } .tutor { inset-block: 6px; } }
+
+/* Log in, sign up and the account: components/Entry.tsx, Account.tsx and Fit.tsx. */
+.entry { min-height: 100svh; display: grid; align-items: center; padding: 96px max(24px, 50% - 580px) 72px; }
+.entry-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(32px, 7vw, 110px); align-items: center; min-height: 560px; }
+.entry-side { align-self: stretch; min-height: 420px; position: relative; } .entry-fit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.entry-form h1 { font-size: clamp(32px, 3.4vw, 44px); font-weight: 400; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
+.entry-lead { margin: 14px 0 26px; color: var(--soft); font-size: 17px; text-wrap: pretty; overflow-wrap: anywhere; } .entry-lead b { color: var(--ink); font-weight: 500; }
+.entry-field label { display: block; margin-bottom: 7px; font-size: 15px; }
+.entry-field p { min-height: 22px; margin: 5px 0 9px; font-size: 14px; color: var(--soft); } .entry-field p.good { color: var(--good); } .entry-field p.bad, .entry-trouble { color: var(--bad); }
+.entry-box { position: relative; display: flex; border-radius: 14px; background: var(--pane); transition: background 0.3s; }
+.entry-box:focus-within { background: var(--pane-on); outline: 2px solid color-mix(in srgb, var(--blue) 70%, transparent); outline-offset: 1px; } .entry-box.bad:not(:focus-within) { outline: 1px solid var(--bad); }
+.entry-box input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: 14px; background: none; font-size: 17px; outline: 0; }
+.entry-box input:-webkit-autofill { -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 99999s; }
+.entry-code { letter-spacing: 0.22em; font-variant-numeric: tabular-nums; }
+.entry-show { position: relative; z-index: 3; min-width: 62px; border: 0; background: none; color: var(--soft); font-size: 15px; cursor: pointer; }
+.entry-trouble { margin: 0 0 12px; font-size: 15px; } .entry-trouble:empty { margin: 0; } .entry-note { min-height: 24px; margin-top: 10px; font-size: 14px; color: var(--soft); text-align: center; }
+.entry-form > .btn { width: 100%; }
+.entry-google { width: 100%; } .entry-or { margin: 14px 0; text-align: center; font-size: 14px; color: var(--soft); }
+.entry-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; align-items: center; font-size: 15px; color: var(--soft); }
+.entry-links a, .entry-links button, .entry-facts button { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--ink); font-size: 15px; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; transition: text-decoration-color 0.3s; }
+.entry-links button:disabled { color: var(--soft); text-decoration: none; cursor: default; font-variant-numeric: tabular-nums; }
+.entry-facts { margin: 26px 0 18px; font-size: 15px; } .entry-facts div { display: grid; grid-template-columns: 96px 1fr; min-height: 48px; align-items: center; border-bottom: 1px solid var(--line); } .entry-facts dt { color: var(--soft); } .entry-facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; overflow-wrap: anywhere; min-width: 0; }
+.entry-step { animation: entry-in 0.45s var(--glide); } @keyframes entry-in { from { opacity: 0; } }
+.nav a.who { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; white-space: nowrap; }
+.who.on span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--quiet); color: var(--ink); font-size: 14px; font-weight: 500; transition: background 0.3s; }
+.menu .menu-home[href^="/login"], .menu .menu-home[href="/account"] { display: none; }
+@media (hover: hover) { .entry-links a:hover, .entry-links button:hover:not(:disabled), .entry-facts button:hover { text-decoration-color: currentColor; } .entry-show:hover { color: var(--ink); } .who.on:hover span { background: var(--quiet-hover); } }
+@media (prefers-reduced-motion: reduce) { .entry-step { animation: none; } }
+@media (max-width: 900px) {
+  .entry { padding: 84px 24px 56px; } .entry-in { grid-template-columns: minmax(0, 440px); justify-content: center; gap: 18px; min-height: 0; } .entry-side { min-height: 120px; }
+  .nav:has(+ .entry) > nav { display: none; }
+  .nav.with-menu .who.who { display: none; } .menu .menu-home[href^="/login"], .menu .menu-home[href="/account"] { display: flex; }
+}
+
+/* The model of the tutor isn’t hosted yet, so its download would fail on the live site. Remove this rule, and data-live in lib/theme.ts, when it is. */
+[data-live] .tutor-open { display: none; }

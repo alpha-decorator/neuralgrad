@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Arrow } from "./Arrow";
 import { Logo } from "./Logo";
 import { ThemeButton } from "./Theme";
+import { Who } from "./Who";
 
 type Props = {
   /** Sections of this page ("#draw") or other pages ("/basics/..."). */
@@ -70,6 +71,7 @@ export function Nav({ links, here: page, action, subject, more, next, menu }: Pr
           {more && <button className="nav-more" popoverTarget="menu">More<svg viewBox="0 0 16 16" aria-hidden><path d="M4 6.5l4 4 4-4" /></svg></button>}
         </nav>}
         {menu}
+        <Who />
         <ThemeButton />
         {action && <Link className="btn" href={action.href}>{action.name}</Link>}
       </header>

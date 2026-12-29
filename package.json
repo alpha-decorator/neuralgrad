@@ -7,10 +7,12 @@
     "dev": "next dev",
     "prebuild": "node scripts/copy-python.mjs",
     "build": "next build",
+    "postbuild": "node scripts/name-pages.mjs",
     "typecheck": "tsc --noEmit",
     "precheck-code": "node scripts/copy-python.mjs",
     "prewants": "node scripts/copy-python.mjs",
     "wants": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/wants.mjs",
+    "chat-test": "node chat-test/server.mjs",
     "check-code": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-code.mjs"
   },
   "dependencies": {

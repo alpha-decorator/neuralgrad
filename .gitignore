@@ -4,5 +4,8 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .env*
+.dev.vars
 .wrangler
 public/pyodide
+
+models

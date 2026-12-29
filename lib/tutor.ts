@@ -1,0 +1,156 @@
+/** The tutor: a language model that runs in the learner’s browser. This file holds the conversation, so it goes on when the lesson changes. */
+import { home, model, pick, type Risk } from "./tutor-model";
+import { about, choose, hint, see, tokens, type Screen } from "./screen";
+
+/** In tokens: all that the model can hold, and the parts kept free for its thoughts and its answer. */
+const ROOM = 3072, THINK = 1000, ANSWER = 450, KEY = "tutor-here", WANT = "tutor-want", PART = "tutor-at", REST = 10 * 60_000;
+
+export type Turn = { id: number; q: string; marked: string; topic: string; thought: string; a: string; state: "wait" | "think" | "write" | "done" | "stopped" | "failed"; start: number; thinking: number; /** The hint of an exercise comes from the lesson, not from the model. */ lesson?: boolean; /** The section of the lesson that the question is about. */ part?: string };
+/** unable: the browser can’t run a model, so only the hints of the lesson are left. space: the storage was full during the download. ask: the model isn’t here yet. load: it comes from the internet. wake: it is here and gets ready. */
+export type Phase = "ask" | "load" | "wake" | "ready" | "unable" | "space" | "failed";
+export type Tutor = { open: boolean; phase: Phase; at: number; left: number | null; turns: Turn[]; /** The first look at the device is done. */ known: boolean; /** What could go wrong on this device. */ risk: Risk; /** The download waits for the connection. It goes on by itself. */ stuck: boolean; /** The download has ended, and nobody has opened the tutor since. */ fresh: boolean };
+
+const first: Tutor = { open: false, phase: "ask", at: 0, left: null, turns: [], known: false, risk: "", stuck: false, fresh: false };
+let now = first, worker: Worker | null = null, count = 0, began = 0, from = 0, rest = 0, frame = 0;
+let job: { id: number; screen: Screen | null; room: number; raw: string; think: boolean } | null = null;
+const seen = new Map<number, Screen | null>(), all = new Set<() => void>();
+export const watch = (f: () => void) => { all.add(f); return () => { all.delete(f); }; };
+export const read = () => now;
+export const readFirst = () => first;
+const put = (next: Partial<Tutor>) => { now = { ...now, ...next }; all.forEach((f) => f()); };
+const edit = (id: number, next: Partial<Turn>) => put({ turns: now.turns.map((t) => (t.id === id ? { ...t, ...next } : t)) });
+const live = (t: Turn) => t.state === "wait" || t.state === "think" || t.state === "write";
+/** This browser has the model already. */
+const here = () => { try { return localStorage.getItem(KEY) === model.id; } catch { return false; } };
+const store = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} };
+const stored = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const mark = (is: boolean) => { try { if (is) localStorage.setItem(KEY, model.id); else localStorage.removeItem(KEY); } catch {} };
+
+export function open() {
+  clearTimeout(rest); put({ open: true, fresh: false, ...(now.phase === "ask" && !here() ? { at: Number(stored(PART)) || 0 } : {}) });
+  // Once downloaded, it wakes up by itself. The download itself always waits for a click.
+  if (!worker && now.phase !== "unable") { if (here()) wake(); else void look(); }
+}
+/** Looks at the device and warns if the model could be too much for it. */
+async function look() {
+  const m = await pick(now.at * model.size);
+  if (worker || here()) return;
+  if (m === null) put({ phase: "unable" }); else put({ known: true, risk: m, ...(now.phase === "space" ? { phase: "ask" as const } : {}) });
+}
+export function close() {
+  put({ open: false }); clearTimeout(rest);
+  // A model that nobody uses gives its memory back.
+  rest = window.setTimeout(() => { if (now.phase === "ready" && !now.turns.some(live)) { drop(); put({ phase: "ask" }); } }, REST);
+}
+function drop() {
+  worker?.terminate(); worker = null; job = null;
+  if (now.turns.some((t) => t.state === "think" || t.state === "write")) put({ turns: now.turns.map((t) => (t.state === "think" || t.state === "write" ? { ...t, state: "failed" } : t)) });
+}
+
+function start(type: "download" | "wake") {
+  void navigator.storage?.persist?.(); // Asks the browser not to delete the model by itself.
+  worker = new Worker("/tutor/worker.js", { type: "module" });
+  worker.onmessage = ({ data }) => hear(data);
+  worker.onerror = () => { drop(); put({ phase: "failed" }); };
+  worker.postMessage({ type, id: model.id, home, room: ROOM });
+}
+function wake() { if (worker) return; put({ phase: "wake" }); start("wake"); }
+/** Downloads the model, or goes on where the last download stopped. */
+export function load() {
+  if (worker) return;
+  if (here()) return wake();
+  store(WANT, "1"); began = 0; put({ phase: "load", at: Number(stored(PART)) || 0, left: null, stuck: false, fresh: false }); start("download");
+}
+/** After a reload or on the next visit, a download goes on by itself, unless the learner paused it. */
+export function resume() {
+  if (stored(WANT) && !here()) load();
+  // Another tab paused the download, so this one stops as well.
+  const heard = (e: StorageEvent) => { if (e.key === WANT && !e.newValue && now.phase === "load" && !here()) { drop(); put({ phase: "ask", stuck: false }); } };
+  addEventListener("storage", heard); return () => removeEventListener("storage", heard);
+}
+/** Stops the download. The parts that have arrived stay, so it goes on from there. */
+export function pause() { store(WANT, null); drop(); put({ phase: "ask", stuck: false }); }
+/** Doesn’t wait for the next try. */
+export const retry = () => worker?.postMessage({ type: "now" });
+export const seenIt = () => put({ fresh: false });
+/** The download has ended. The model wakes up only if somebody waits for it, because it takes a lot of memory. */
+function arrived() {
+  mark(true); store(WANT, null); store(PART, null); drop();
+  const asked = now.open || now.turns.some((t) => t.state === "wait"); put({ phase: "ask", at: 1, stuck: false, fresh: !asked }); if (asked) wake();
+}
+
+function hear(m: { type: string; id?: number; at?: number; got?: number; all?: number; stuck?: boolean; full?: boolean; text?: string; end?: string; long?: boolean }) {
+  if (m.type === "progress") {
+    if (m.stuck !== undefined) { began = 0; return put({ stuck: m.stuck, left: null }); }
+    const at = m.got! / m.all!; store(PART, at.toFixed(4));
+    if (!began) { began = performance.now(); from = at; }
+    const gone = (performance.now() - began) / 1000, speed = (at - from) / gone;
+    put({ at, left: gone > 4 && speed > 0 ? (1 - at) / speed : null });
+  } else if (m.type === "here") arrived();
+  else if (m.type === "ready") { put({ phase: "ready" }); next(); }
+  else if (m.type === "missing") { mark(false); store(PART, null); drop(); put({ phase: "ask", at: 0, known: false }); void look(); }
+  else if (m.type === "failed") { console.warn("Tutor:", m.text); drop(); store(WANT, null); put({ phase: m.full ? "space" : "failed", stuck: false }); }
+  else if (!job || m.id !== job.id) return;
+  else if (m.type === "text") { job.raw += m.text; frame ||= requestAnimationFrame(show); }
+  else if (m.type === "end") { cancelAnimationFrame(frame); show(); const t = now.turns.find((x) => x.id === m.id);
+    // It got lost in its thoughts. Once more, without them.
+    if (t && live(t) && !t.a && job.think) { job.think = false; job.raw = ""; return send(); }
+    if (t && live(t)) edit(t.id, { state: t.a ? "done" : "failed" }); job = null; next(); }
+  // The count of tokens is an estimate. If it was too low, send less of the lesson.
+  else if (m.type === "error" && m.long && !job.raw && job.room > 200) { job.room /= 2; send(); }
+  else if (m.type === "error") { console.warn("Tutor:", m.text); edit(job.id, { state: "failed" }); job = null; next(); }
+}
+/** Splits what has arrived into the thoughts and the answer, once per frame. */
+function show() {
+  frame = 0; if (!job) return;
+  const t = now.turns.find((x) => x.id === job!.id); if (!t || !live(t)) return;
+  const m = job.raw.match(/<think>([\s\S]*?)(<\/think>|$)/), thought = (m?.[1] ?? "").trim(), a = job.raw.replace(/<think>[\s\S]*?(<\/think>|$)/, "").trim();
+  const partial = !m && "<think>".startsWith(job.raw.trim());
+  if (partial) return;
+  edit(t.id, { thought, a, state: a ? "write" : "think", thinking: a && t.thinking ? t.thinking : performance.now() - t.start });
+}
+
+const rules = (s: Screen | null, text: string, marked: string) => `You are the tutor of NeuralGrad, a course for complete beginners. ${s ? `The learner is reading the lesson "${s.lesson}", topic "${s.topic}". The text of the screen is below.` : "The learner has finished a lesson."}
+Answer the learner's question from this text, with its example and its numbers. Use short sentences and simple words, at most 120 words. If the text doesn't answer the question, say so first, and then answer briefly. If you aren't sure, say that. Write formulas between $ signs.${text && `\n\n=== SCREEN ===\n${text}`}${marked && `\n\n=== THE LEARNER MARKED THIS ===\n${marked}`}`;
+/** Beside the question, a small model follows a rule best. Longer rules made the answers worse. */
+const remind = "\n\n(Reply in simple English.)", steps = "\n\n(Reply in simple English. If there is something to calculate, write the formula first, then put the numbers in, step by step.)";
+
+function next() {
+  const t = now.phase === "ready" && !job && now.turns.find((x) => x.state === "wait");
+  if (!t) return;
+  job = { id: t.id, screen: seen.get(t.id) ?? null, room: 1100, raw: "", think: true }; seen.delete(t.id);
+  edit(t.id, { state: "think", start: performance.now() }); send();
+}
+function send() {
+  const { id, screen, room, think } = job!, end = think ? remind : steps, spare = ANSWER + (think ? THINK : 0), at = now.turns.findIndex((x) => x.id === id), t = now.turns[at], old = now.turns[at - 1];
+  const past = old?.topic === t.topic && old.a ? [{ role: "user", content: old.q.slice(0, 300) }, { role: "assistant", content: old.a.slice(0, 700) }] : [];
+  const fixed = tokens(rules(screen, "", t.marked) + t.q + end + past.map((m) => m.content).join("")) + 40;
+  const text = screen ? choose(screen, `${t.q} ${t.marked}`, Math.min(room, ROOM - spare - fixed)) : "";
+  worker!.postMessage({ type: "ask", id, think, tokens: spare, messages: [{ role: "system", content: rules(screen, text, t.marked) }, ...past, { role: "user", content: t.q + end }] });
+}
+
+/** No prompt keeps a small model from giving an exercise away, often with wrong numbers. So the hint comes from the lesson. */
+const wantsAnswer = (q: string) => /\bexercise|(final|right|correct) answer|(give|tell|show) me the (answer|solution)|solve (this|it|the)|homework/i.test(q);
+
+export async function ask(q: string, marked = "") {
+  const screen = see(), t: Turn = { id: ++count, q: q.slice(0, 1200), marked: marked.slice(0, 600), topic: screen?.topic ?? "", thought: "", a: "", state: "wait", start: 0, thinking: 0, part: screen ? about(screen, `${q} ${marked}`) : "" };
+  if (wantsAnswer(q)) {
+    const h = await hint();
+    if (h) return put({ turns: [...now.turns, { ...t, state: "done", lesson: true, a: `I won’t give the answer away, but this hint for **${h.name}** helps:\n${h.text}\nTry it. If it isn’t right yet, the exercise shows you what went wrong.` }] });
+  }
+  if (now.phase === "unable") return put({ turns: [...now.turns, { ...t, state: "done", lesson: true, a: "This exercise has no hint. Try it, and it shows you what went wrong." }] });
+  seen.set(t.id, screen); put({ turns: [...now.turns, t] });
+  if (now.phase === "ask" && here()) wake();
+  next();
+}
+export function stop() {
+  const t = now.turns.find(live); if (!t) return;
+  if (job?.id === t.id) { worker?.postMessage({ type: "stop" }); }
+  edit(t.id, { state: "stopped" });
+}
+/** Asks the last question once more, about what is on the screen now. */
+export function again(id: number) {
+  const t = now.turns.find((x) => x.id === id); if (!t || now.turns.some(live)) return;
+  put({ turns: now.turns.filter((x) => x.id !== id) }); void ask(t.q, t.marked);
+}
+export function clear() { stop(); seen.clear(); put({ turns: [] }); }

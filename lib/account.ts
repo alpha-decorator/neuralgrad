@@ -5,11 +5,11 @@ import { restore, snapshot, wipe } from "./place";
 export type User = { id: string; name: string; email: string };
 type State = { user: User | null; /** saved: everything is in the account. */ sync: "saved" | "saving" | "waiting" };
 /** Shows “Log in” in the header and in the contents, and “Sign up” on the main page. */
-export const linked: boolean = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_SOCIAL === "1";
-/** The buttons of Google and GitHub. Both need our own credentials first (README.md), so only the development site shows them, and a build made with NEXT_PUBLIC_SOCIAL=1. */
+export const linked: boolean = true;
+/** The buttons of Google and GitHub. GitHub has our own credentials. Google still uses the shared app of Neon, so only the development site shows it, and a build made with NEXT_PUBLIC_SOCIAL=1. */
 const trial = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_SOCIAL === "1";
 export type Social = "google" | "github";
-export const socials: { id: Social; name: string; on: boolean }[] = [{ id: "google", name: "Google", on: trial }, { id: "github", name: "GitHub", on: trial }];
+export const socials: { id: Social; name: string; on: boolean }[] = [{ id: "google", name: "Google", on: trial }, { id: "github", name: "GitHub", on: true }];
 
 const WHO = "neuralgrad-user", OWNER = "neuralgrad-owner", SYNCED = "neuralgrad-synced";
 const get = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? "null"); } catch { return null; } };

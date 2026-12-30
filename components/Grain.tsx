@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { clock, sharp } from "@/lib/power";
 import { random } from "@/lib/stats";
 import { colors } from "@/lib/theme";
 
@@ -99,8 +100,10 @@ export function Grain({ of, on = false }: { of: string; on?: boolean }) {
   useEffect(() => {
     const el = box.current!, c = el.getContext("2d")!, pts = make(of), host = el.closest("a, button")!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(hover: none)").matches && host.matches("a, .part");
-    let near = false, seen = false, v = LOOSE, id = 0, before = 0, size = 0.6, tone = colors(el, "--p0", "--p1", "--p2");
-    const draw = (t: number) => {
+    let near = false, seen = false, v = LOOSE, id = 0, float = 0, before = 0, size = 0.6, tone = colors(el, "--p0", "--p1", "--p2");
+    // It floats for some seconds after it comes into view or is touched, and then rests.
+    const air = clock(3500);
+    const draw = (t = float) => {
       const swirl = Math.sin(Math.min(1, v / LOOSE) * Math.PI) * 9;
       c.clearRect(0, 0, W, H);
       tone.forEach((color, k) => {
@@ -112,13 +115,13 @@ export function Grain({ of, on = false }: { of: string; on?: boolean }) {
     const loop = (t: number) => {
       id = 0; if (!seen) return;
       const to = near || want.current ? SHARP : LOOSE;
-      if (t - before > 28 || calm) { v = calm ? to : v + (to - v) * Math.min(1, (t - before) / 190); before = t; draw(calm ? 0 : t); }
-      if (!calm) id = requestAnimationFrame(loop);
+      if (t - before > 28 || calm) { v = calm ? to : v + (to - v) * Math.min(1, (t - before) / 190); if (Math.abs(to - v) < 0.001) v = to; before = t; if (!calm) float = air.tick(t); draw(); }
+      if (!calm && (v !== to || !air.resting())) id = requestAnimationFrame(loop);
     };
-    kick.current = () => { if (!id && seen) { before = Math.max(before, performance.now() - 40); id = requestAnimationFrame(loop); } };
-    const fit = () => { const w = el.clientWidth || W, r = (w / W) * Math.min(2, devicePixelRatio); el.width = W * r; el.height = H * r; c.setTransform(r, 0, 0, r, 0, 0); size = Math.max(0.75, Math.min(1.5, 200 / w)); draw(performance.now()); };
+    kick.current = () => { air.wake(); if (!id && seen) { before = Math.max(before, performance.now() - 40); id = requestAnimationFrame(loop); } };
+    const fit = () => { const w = el.clientWidth || W, r = (w / W) * sharp(); el.width = W * r; el.height = H * r; c.setTransform(r, 0, 0, r, 0, 0); size = Math.max(0.75, Math.min(1.5, 200 / w)); draw(); };
     const enter = () => { near = true; kick.current(); }, leave = () => { near = false; kick.current(); };
-    const paint = () => { tone = colors(el, "--p0", "--p1", "--p2"); draw(performance.now()); };
+    const paint = () => { tone = colors(el, "--p0", "--p1", "--p2"); draw(); };
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; kick.current(); }), mid = new IntersectionObserver(([e]) => { if (e.isIntersecting) enter(); else leave(); }, { rootMargin: "-28% 0px -28% 0px" }), ro = new ResizeObserver(fit);
     io.observe(el); ro.observe(el); if (touch) mid.observe(host);
     const on: [string, () => void][] = [["pointerenter", enter], ["focus", enter], ["blur", leave]]; if (!touch) on.push(["pointerleave", leave]);

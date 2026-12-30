@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import type { Snippet } from "@/lib/python-code";
 import { examples, hide, PUBLIC } from "@/lib/show-examples";
-import { mine, saveMine, solve, solved } from "@/lib/place";
+import { answered, mine, saveAnswer, saveMine, solve, solved } from "@/lib/place";
 import { current, libraries, run, stop, warm, watch, type Fault, type Library, type Reply, type Step } from "@/lib/run";
 import { Picture } from "./Picture";
 import type { Editor } from "./editor";
@@ -83,6 +83,7 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
   // Python starts loading with the page, while the learner is still reading. The editor waits until it is first seen.
   useEffect(() => {
     const kept = mine(id); if (kept !== null) { latest.current = kept; setText(kept); }
+    const guessed = answered(`guess-${id}`); if (guessed !== null) { setSaid(guessed); setTold(true); }
     setDone(solved(id)); setCanGrow("showPopover" in HTMLElement.prototype); warm(libraries(code));
     let gone = false;
     const see = new IntersectionObserver(([e]) => {
@@ -118,8 +119,8 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
   /** Back to the beginning. The learner’s code is kept, in case they want it back. A solved task stays solved. */
   const reset = () => { setOld(latest.current === code ? null : latest.current); put(code); setReply(null); setOut(""); setWalk(null); setWrote({}); setHelp(""); setTab(file); ed.current?.mark(null); if (task) setPane("cases"); };
   const back = () => { if (old !== null) put(old); setOld(null); };
-  const guessAgain = () => { setTold(false); setSaid(""); requestAnimationFrame(() => document.getElementById(`say-${id}`)?.focus({ preventScroll: true })); };
-  const predict = (e: FormEvent) => { e.preventDefault(); if (!said.trim()) return; setTold(true); start("run"); };
+  const guessAgain = () => { setTold(false); setSaid(""); saveAnswer(`guess-${id}`, null); requestAnimationFrame(() => document.getElementById(`say-${id}`)?.focus({ preventScroll: true })); };
+  const predict = (e: FormEvent) => { e.preventDefault(); if (!said.trim()) return; setTold(true); saveAnswer(`guess-${id}`, said); start("run"); };
   const grow = () => setBig(!big);
   const tabs = { ...files, ...wrote }, names = [file, ...Object.keys(tabs)], shown = tab !== file && tab in tabs ? tab : file;
   const e = reply?.error, screen = step ? step.out : out, waiting = busy && python !== "ready";

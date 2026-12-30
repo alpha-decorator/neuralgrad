@@ -8,15 +8,16 @@ const KEY = "neuralgrad", KEEP = 10;
 function read(): Store {
   try { return { opens: 0, spots: {}, done: {}, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return { opens: 0, spots: {}, done: {} }; }
 }
-function change(f: (s: Store) => void) {
+/** `small` is only a place in a text. It goes into the account together with the next real work, and not on its own. */
+function change(f: (s: Store) => void, small = false) {
   const s = read(); f(s);
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
-  dispatchEvent(new Event("progress"));
+  dispatchEvent(new CustomEvent("progress", { detail: { small } }));
 }
 let last = "";
 /** Counts page openings, so an old place can be forgotten. */
-export const opened = (path: string) => { if (path !== last) { last = path; change((s) => { s.opens++; }); } };
-export const keep = (path: string, step: string, y: number) => change((s) => { s.spots[path] = { step, y: Math.round(y), at: s.opens }; });
+export const opened = (path: string) => { if (path !== last) { last = path; change((s) => { s.opens++; }, true); } };
+export const keep = (path: string, step: string, y: number) => change((s) => { s.spots[path] = { step, y: Math.round(y), at: s.opens }; }, true);
 /** The place to return to, unless more than ten pages have been opened since. */
 export const resume = (path: string): Spot | null => { const s = read(), p = s.spots[path]; return p && s.opens - p.at <= KEEP ? p : null; };
 export const finish = (path: string, step: string) => change((s) => { s.done[path] = [...new Set([...(s.done[path] ?? []), step])]; });
@@ -30,22 +31,27 @@ export const place = (paths: string[]): number | null => {
 /** The lesson that was open most recently, if any. */
 export const latest = () => { const s = Object.entries(read().spots).filter(([, p]) => p.step !== "finish").sort((a, b) => b[1].at - a[1].at)[0]; return s ? s[0] : null; };
 
-/** The learner’s own version of each code sample, and the tasks they have solved. */
+/** The learner’s own version of each code sample, the tasks they have solved, and what they answered. */
 const CODE = "neuralgrad-code";
-type Work = { text: Record<string, string>; solved: string[] };
-function work(): Work { try { return { text: {}, solved: [], ...JSON.parse(localStorage.getItem(CODE) ?? "{}") }; } catch { return { text: {}, solved: [] }; } }
+type Work = { text: Record<string, string>; solved: string[]; said: Record<string, string> };
+function work(): Work { try { return { text: {}, solved: [], said: {}, ...JSON.parse(localStorage.getItem(CODE) ?? "{}") }; } catch { return { text: {}, solved: [], said: {} }; } }
 function edit(f: (w: Work) => void) { const w = work(); f(w); try { localStorage.setItem(CODE, JSON.stringify(w)); } catch {} dispatchEvent(new Event("progress")); }
 export const mine = (id: string): string | null => work().text[id] ?? null;
 export const saveMine = (id: string, text: string | null) => edit((w) => { if (text === null) delete w.text[id]; else w.text[id] = text; });
+/** An answer to an exercise, a guess or a question. It stays until the learner clears it with “Try again”. */
+export const answered = (id: string): string | null => work().said[id] ?? null;
+export const saveAnswer = (id: string, answer: string | null) => edit((w) => { if (answer) w.said[id] = answer.slice(0, 2000); else delete w.said[id]; });
+/** A short key for a question that has no id: made from its text, so a changed question starts fresh. */
+export const keyOf = (kind: string, text: string) => { let h = 5381; for (const c of text) h = ((h * 33) ^ c.codePointAt(0)!) >>> 0; return `${kind}-${h.toString(36)}`; };
 export const solved = (id: string) => work().solved.includes(id);
 /** Saves a solved exercise, and tells the page, so that the count in the dock follows. */
 export const solve = (id: string) => { edit((w) => { w.solved = [...new Set([...w.solved, id])]; }); dispatchEvent(new Event("solved")); };
 
 /** Everything above in one piece, for the account. */
-export function snapshot(): Progress { const s = read(), w = work(); return { done: s.done, text: w.text, solved: w.solved, spots: Object.fromEntries(Object.entries(s.spots).map(([k, p]) => [k, { step: p.step, y: p.y, age: Math.max(0, s.opens - p.at) }])) }; }
+export function snapshot(): Progress { const s = read(), w = work(); return { done: s.done, text: w.text, solved: w.solved, said: w.said, spots: Object.fromEntries(Object.entries(s.spots).map(([k, p]) => [k, { step: p.step, y: p.y, age: Math.max(0, s.opens - p.at) }])) }; }
 export function restore(p: Progress) {
   const { opens } = read(), spots = Object.fromEntries(Object.entries(p.spots).map(([k, s]) => [k, { step: s.step, y: s.y, at: opens - s.age }]));
-  try { localStorage.setItem(KEY, JSON.stringify({ opens, spots, done: p.done })); localStorage.setItem(CODE, JSON.stringify({ text: p.text, solved: p.solved })); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({ opens, spots, done: p.done })); localStorage.setItem(CODE, JSON.stringify({ text: p.text, solved: p.solved, said: p.said ?? {} })); } catch {}
   dispatchEvent(new Event("solved"));
 }
 export const wipe = () => { try { localStorage.removeItem(KEY); localStorage.removeItem(CODE); } catch {} dispatchEvent(new Event("solved")); };

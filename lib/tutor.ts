@@ -1,16 +1,17 @@
 /** The tutor: a language model that runs in the learner’s browser. This file holds the conversation, so it goes on when the lesson changes. */
-import { discard, home, model, pick, type Risk } from "./tutor-model";
+import { discard, forget, home, model, pick, refuse, type No } from "./tutor-model";
+import { phone } from "./power";
 import { about, choose, hint, see, tokens, type Screen } from "./screen";
 
 /** In tokens: all that the model can hold, and the parts kept free for its thoughts and its answer. */
-const ROOM = 3072, THINK = 1000, ANSWER = 450, KEY = "tutor-here", WANT = "tutor-want", PART = "tutor-at", REST = 10 * 60_000;
+const ROOM = 3072, THINK = 1000, ANSWER = 450, KEY = "tutor-here", WANT = "tutor-want", PART = "tutor-at", RUN = "tutor-run", REST = 10 * 60_000;
 
 export type Turn = { id: number; q: string; marked: string; topic: string; thought: string; a: string; state: "wait" | "think" | "write" | "done" | "stopped" | "failed"; start: number; thinking: number; /** The hint of an exercise comes from the lesson, not from the model. */ lesson?: boolean; /** The section of the lesson that the question is about. */ part?: string };
-/** unable: the browser can’t run a model, so only the hints of the lesson are left. space: the storage was full during the download. ask: the model isn’t here yet. load: it comes from the internet. wake: it is here and gets ready. */
+/** unable: this device can’t run the model smoothly (`no` says why), so only the hints of the lesson are left. space: the storage was full during the download. ask: the model isn’t here yet. load: it comes from the internet. wake: it is here and gets ready. */
 export type Phase = "ask" | "load" | "wake" | "ready" | "unable" | "space" | "failed";
-export type Tutor = { open: boolean; phase: Phase; at: number; left: number | null; turns: Turn[]; /** The first look at the device is done. */ known: boolean; /** What could go wrong on this device. */ risk: Risk; /** The download waits for the connection. It goes on by itself. */ stuck: boolean; /** The download has ended, and nobody has opened the tutor since. */ fresh: boolean };
+export type Tutor = { open: boolean; phase: Phase; at: number; left: number | null; turns: Turn[]; /** The first look at the device is done. */ known: boolean; /** Why this device doesn’t get the tutor. */ no: No | null; /** The browser reports little free space. */ tight: boolean; /** A model or a part of it lies here. */ kept: boolean; /** The download waits for the connection. It goes on by itself. */ stuck: boolean; /** The download has ended, and nobody has opened the tutor since. */ fresh: boolean };
 
-const first: Tutor = { open: false, phase: "ask", at: 0, left: null, turns: [], known: false, risk: "", stuck: false, fresh: false };
+const first: Tutor = { open: false, phase: "ask", at: 0, left: null, turns: [], known: false, no: null, tight: false, kept: false, stuck: false, fresh: false };
 let now = first, worker: Worker | null = null, count = 0, began = 0, from = 0, rest = 0, frame = 0;
 let job: { id: number; screen: Screen | null; room: number; raw: string; think: boolean } | null = null;
 const seen = new Map<number, Screen | null>(), all = new Set<() => void>();
@@ -31,19 +32,52 @@ export function open() {
   // Once downloaded, it wakes up by itself. The download itself always waits for a click.
   if (!worker && now.phase !== "unable") { if (here()) wake(); else void look(); }
 }
-/** Looks at the device and warns if the model could be too much for it. */
-async function look() {
-  const m = await pick(now.at * model.size);
-  if (worker || here()) return;
-  if (m === null) put({ phase: "unable" }); else put({ known: true, risk: m, ...(now.phase === "space" ? { phase: "ask" as const } : {}) });
+/** Whether the model runs smoothly here. If not, nothing is downloaded and nothing wakes up. */
+async function able() {
+  if (phone()) return false;
+  // The page ended while the model was running, and no other tab has it: the browser crashed, or it was frozen until somebody closed it.
+  if (stored(RUN) && !(await navigator.locks?.query().catch(() => null))?.held?.some((l) => l.name === RUN)) { store(RUN, null); refuse("crash"); }
+  const { no, space } = await pick(now.at * model.size);
+  if (no) { off(no); return false; }
+  put({ known: true, tight: !!space }); return true;
 }
+const off = (no: No) => { store(WANT, null); drop(); put({ phase: "unable", no, known: true, stuck: false, kept: here() || !!stored(PART), turns: now.turns.filter((t) => t.state !== "wait") }); };
+async function look() { if ((await able()) && !worker && now.phase === "space") put({ phase: "ask" }); }
+/** Measures the device again, for example with the charger connected or without a heavy game beside it. */
+export function recheck() { forget(); put({ phase: "ask", no: null, known: false }); if (here()) wake(); else void look(); }
+/** Gives the space of the model back on a device that can’t use it. */
+export function free() { mark(false); store(WANT, null); store(PART, null); put({ kept: false, at: 0 }); gone = discard().catch(() => {}); }
+
+/** Notes that the model is running, until it rests. If the note is still there on the next visit, it brought the browser down. */
+let rests: (() => void) | null = null;
+function runs(on: boolean) {
+  if (on === !!rests) return;
+  if (!on) { rests!(); rests = null; store(RUN, null); return; }
+  store(RUN, "1"); let end = () => {}; const over = new Promise<void>((r) => { end = r; }); rests = end;
+  void navigator.locks?.request(RUN, { mode: "shared" }, () => over).catch(() => {});
+}
+
+/** While the model answers, this watches the page. A page that hardly moves for ten seconds, or a wait of 75 seconds for the first word, ends the tutor on this device. */
+let eye = 0;
+function guard() {
+  cancelAnimationFrame(eye); let last = 0, span = 0, slow = 0, bad = 0, wait = 0;
+  const see = (t: number) => {
+    if (!job) return; eye = requestAnimationFrame(see);
+    const gap = t - last; last = t; if (gap === t || gap > 15_000 || document.hidden) return; // The computer slept, or the tab was away.
+    span += gap; if (gap > 100) slow += gap; if (!job.raw) wait += gap;
+    if (wait > 75_000) return tooMuch("slow");
+    if (span > 5000) { bad = slow > span * 0.6 ? bad + 1 : 0; span = slow = 0; if (bad === 2) tooMuch("lag"); }
+  };
+  eye = requestAnimationFrame(see);
+}
+const tooMuch = (no: No) => { refuse(no); off(no); };
 export function close() {
   put({ open: false }); clearTimeout(rest);
   // A model that nobody uses gives its memory back.
   rest = window.setTimeout(() => { if (now.phase === "ready" && !now.turns.some(live)) { drop(); put({ phase: "ask" }); } }, REST);
 }
 function drop() {
-  worker?.terminate(); worker = null; job = null;
+  worker?.terminate(); worker = null; job = null; runs(false); cancelAnimationFrame(eye);
   if (now.turns.some((t) => t.state === "think" || t.state === "write")) put({ turns: now.turns.map((t) => (t.state === "think" || t.state === "write" ? { ...t, state: "failed" } : t)) });
 }
 
@@ -54,17 +88,23 @@ function start(type: "download" | "wake") {
   worker.onerror = () => { drop(); put({ phase: "failed" }); };
   worker.postMessage({ type, id: model.id, home, room: ROOM });
 }
-function wake() { if (worker) return; put({ phase: "wake" }); start("wake"); }
+function wake() {
+  if (worker || now.phase === "wake") return; put({ phase: "wake" });
+  void able().then((ok) => { if (ok && !worker && now.phase === "wake") { runs(true); start("wake"); } });
+}
 /** Downloads the model, or goes on where the last download stopped. */
 export function load() {
   if (worker) return;
   if (here()) return wake();
   store(WANT, "1"); began = 0; put({ phase: "load", at: Number(stored(PART)) || 0, left: null, stuck: false, fresh: false });
   // After a cancel, the old parts have to be gone first.
-  void gone.then(() => { if (!worker && now.phase === "load") start("download"); });
+  void gone.then(able).then((ok) => { if (ok && !worker && now.phase === "load") start("download"); });
 }
 /** After a reload or on the next visit, a download goes on by itself, unless the learner paused it. */
 export function resume() {
+  // What an earlier version of the site has downloaded to a phone only takes its space.
+  if (phone()) { if (here() || stored(WANT) || stored(PART)) free(); return; }
+  addEventListener("pagehide", () => runs(false));
   if (stored(WANT) && !here()) load();
   // Another tab paused the download, so this one stops as well.
   const heard = (e: StorageEvent) => { if (e.key === PART && !e.newValue && !here() && now.at < 1) return empty(); if (e.key === WANT && !e.newValue && now.phase === "load" && !here()) { drop(); put({ phase: "ask", stuck: false }); } };
@@ -88,7 +128,7 @@ function arrived() {
   const asked = now.open || now.turns.some((t) => t.state === "wait"); put({ phase: "ask", at: 1, stuck: false, fresh: !asked }); if (asked) wake();
 }
 
-function hear(m: { type: string; id?: number; at?: number; got?: number; all?: number; stuck?: boolean; full?: boolean; text?: string; end?: string; long?: boolean }) {
+function hear(m: { type: string; id?: number; at?: number; got?: number; all?: number; stuck?: boolean; full?: boolean; text?: string; end?: string; long?: boolean; first?: number; rate?: number }) {
   if (m.type === "progress") {
     if (m.stuck !== undefined) { began = 0; return put({ stuck: m.stuck, left: null }); }
     const at = m.got! / m.all!; store(PART, at.toFixed(4));
@@ -96,19 +136,22 @@ function hear(m: { type: string; id?: number; at?: number; got?: number; all?: n
     const gone = (performance.now() - began) / 1000, speed = (at - from) / gone;
     put({ at, left: gone > 4 && speed > 0 ? (1 - at) / speed : null });
   } else if (m.type === "here") arrived();
-  else if (m.type === "ready") { put({ phase: "ready" }); next(); }
+  else if (m.type === "ready") { runs(false); put({ phase: "ready" }); next(); }
   else if (m.type === "missing") { mark(false); store(PART, null); drop(); put({ phase: "ask", at: 0, known: false }); void look(); }
   else if (m.type === "failed") { console.warn("Tutor:", m.text); drop(); store(WANT, null); put({ phase: m.full ? "space" : "failed", stuck: false }); }
   else if (!job || m.id !== job.id) return;
   else if (m.type === "text") { job.raw += m.text; frame ||= requestAnimationFrame(show); }
-  else if (m.type === "end") { cancelAnimationFrame(frame); show(); const t = now.turns.find((x) => x.id === m.id);
+  else if (m.type === "end") { cancelAnimationFrame(frame); show(); weak = m.rate && (m.rate < 4 || m.first! > 45_000) ? weak + 1 : 0; const t = now.turns.find((x) => x.id === m.id);
     // It got lost in its thoughts. Once more, without them.
     if (t && live(t) && !t.a && job.think) { job.think = false; job.raw = ""; return send(); }
-    if (t && live(t)) edit(t.id, { state: t.a ? "done" : "failed" }); job = null; next(); }
+    if (t && live(t)) edit(t.id, { state: t.a ? "done" : "failed" }); job = null; runs(false);
+    // One slow answer can have another reason. Two in a row mean that it is the device.
+    if (weak === 2) { weak = 0; tooMuch("slow"); } else next(); }
   // The count of tokens is an estimate. If it was too low, send less of the lesson.
   else if (m.type === "error" && m.long && !job.raw && job.room > 200) { job.room /= 2; send(); }
-  else if (m.type === "error") { console.warn("Tutor:", m.text); edit(job.id, { state: "failed" }); job = null; next(); }
+  else if (m.type === "error") { console.warn("Tutor:", m.text); edit(job.id, { state: "failed" }); job = null; runs(false); next(); }
 }
+let weak = 0;
 /** Splits what has arrived into the thoughts and the answer, once per frame. */
 function show() {
   frame = 0; if (!job) return;
@@ -128,7 +171,7 @@ function next() {
   const t = now.phase === "ready" && !job && now.turns.find((x) => x.state === "wait");
   if (!t) return;
   job = { id: t.id, screen: seen.get(t.id) ?? null, room: 1100, raw: "", think: true }; seen.delete(t.id);
-  edit(t.id, { state: "think", start: performance.now() }); send();
+  edit(t.id, { state: "think", start: performance.now() }); runs(true); guard(); send();
 }
 function send() {
   const { id, screen, room, think } = job!, end = think ? remind : steps, spare = ANSWER + (think ? THINK : 0), at = now.turns.findIndex((x) => x.id === id), t = now.turns[at], old = now.turns[at - 1];

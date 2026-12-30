@@ -3,8 +3,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, 
 import { HINT, ideas, next, type Ideas } from "@/lib/ideas";
 import { rich, settle, type Tex } from "@/lib/rich";
 import { marked as pickMarked, openTopic } from "@/lib/screen";
-import { again, ask, cancel, clear, close, load, open, pause, retry, stop, type Turn } from "@/lib/tutor";
-import { model } from "@/lib/tutor-model";
+import { again, ask, cancel, clear, close, free, load, open, pause, recheck, retry, stop, type Turn } from "@/lib/tutor";
+import { model, type No } from "@/lib/tutor-model";
 import { Arrow } from "./Arrow";
 import { TutorBanner, type Mood } from "./TutorBanner";
 import { Digits, Slope, time, useTutor } from "./TutorLoad";
@@ -38,7 +38,7 @@ export function TutorButton() {
 }
 
 /** Thoughts and answer of one question. */
-function Answer({ t, tex, last, waits, topic, onAsk, onVisit }: { t: Turn; tex?: Tex; last: boolean; waits: string; topic: string; onAsk: (q: string) => void; onVisit: (part: string) => void }) {
+function Answer({ t, tex, last, able, waits, topic, onAsk, onVisit }: { t: Turn; tex?: Tex; last: boolean; able: boolean; waits: string; topic: string; onAsk: (q: string) => void; onVisit: (part: string) => void }) {
   const [wide, setWide] = useState(false), [copied, setCopied] = useState(false), busy = t.state === "think" || t.state === "write";
   const blocks = useMemo(() => rich(t.state === "write" ? settle(t.a) : t.a, tex), [t.a, t.state, tex]);
   const copy = () => navigator.clipboard.writeText(t.a).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }, () => {});
@@ -54,28 +54,29 @@ function Answer({ t, tex, last, waits, topic, onAsk, onVisit }: { t: Turn; tex?:
         <div className="tutor-fold" inert={!wide}><div><p>{t.thought}</p></div></div>
       </div>}
       {blocks.map((h, i) => <div key={i} className="tutor-block" dangerouslySetInnerHTML={{ __html: h }} />)}
-      {t.state === "failed" && <p className="tutor-wait">{t.thought && !t.a ? "It thought for too long and found no answer. Ask again, or ask for a smaller step." : "The tutor stopped working. Ask again to restart it."}</p>}
+      {t.state === "failed" && <p className="tutor-wait">{t.thought && !t.a ? "It thought for too long and found no answer. Ask again, or ask for a smaller step." : able ? "The tutor stopped working. Ask again to restart it." : "The tutor was stopped."}</p>}
       {t.state === "stopped" && <p className="tutor-wait">You stopped this answer.</p>}
       {t.state === "done" && t.part && t.topic === topic && !t.lesson && <button className="tutor-from swap-in" onClick={() => onVisit(t.part!)}><Icon d={BOOK} /><span>In the lesson: {t.part.replace(/^[\d.]+\s*/, "")}</span></button>}
       {!busy && t.state !== "wait" && <div className="tutor-acts">
         {t.a && <button onClick={copy}><Icon d={copied ? TICK : COPY} />{copied ? "Copied" : "Copy"}</button>}
-        {last && !t.lesson && <button onClick={() => again(t.id)}><Icon d={TURN} />Ask again</button>}
+        {last && able && !t.lesson && <button onClick={() => again(t.id)}><Icon d={TURN} />Ask again</button>}
         {t.lesson && <small>From the lesson</small>}
       </div>}
-      {last && t.state === "done" && !t.lesson && <div className="tutor-more swap-in">{next(t.q, t.a, t.id).map((q) => <button key={q} onClick={() => onAsk(q)}>{q}</button>)}</div>}
+      {last && able && t.state === "done" && !t.lesson && <div className="tutor-more swap-in">{next(t.q, t.a, t.id).map((q) => <button key={q} onClick={() => onAsk(q)}>{q}</button>)}</div>}
     </div>
   );
 }
 
 /** The state of the model: not here yet, on its way, or not possible. */
 function Setup({ hint, onAsk, onHide }: { hint?: string; onAsk: (q: string) => void; onHide: () => void }) {
-  const { phase, at, left, stuck, known, risk } = useTutor(), [sure, setSure] = useState(false);
+  const { phase, at, left, stuck, known, no, tight, kept } = useTutor(), [sure, setSure] = useState(false);
   if (phase === "unable") return (
     <div className="tutor-setup">
-      <h3>This browser can’t run the chat</h3>
-      <p>The tutor thinks on your own computer and needs WebGPU for that. A current Chrome, Edge or Brave on a laptop usually has it.</p>
+      <h3>{NO[no ?? "gpu"][0]}</h3>
+      <p>{NO[no ?? "gpu"][1]}</p>
       <p>{hint ? "The hints of the lesson work here, too." : "The lesson itself works as always, with a hint for each exercise."}</p>
       {hint && <button className="btn" onClick={() => onAsk(hint)}>{hint}</button>}
+      {(no !== "memory" || kept) && <div className="tutor-two">{no !== "memory" && <button className="btn quiet" onClick={recheck}>Check again</button>}{kept && <button className="btn quiet" onClick={free}>Free its space</button>}</div>}
     </div>
   );
   const half = at > 0 && at < 1, trip = phase === "load" || half;
@@ -96,10 +97,17 @@ function Setup({ hint, onAsk, onHide }: { hint?: string; onAsk: (q: string) => v
         ? <div className="tutor-sure swap-in" role="group" aria-label="Cancel the download"><p>{safe ? `This deletes the ${safe} MB that are here.` : "Nothing has arrived yet."} The next download starts from zero.</p><div className="tutor-two"><button className="btn quiet" autoFocus onClick={() => setSure(false)}>Don’t cancel</button><button className="btn quiet" onClick={() => { setSure(false); cancel(); }}>{safe ? "Delete it" : "Cancel it"}</button></div></div>
         : <button className="tutor-cancel" onClick={() => setSure(true)}>Cancel the download</button>)}
       {state === "far" && !sure && <p className="tutor-fine">{known ? `${model.size} MB, once. After that it starts in seconds.` : "Checking this device…"}</p>}
-      {state === "far" && risk && <p className="tutor-warn swap-in">{risk === "light" ? "This device looks light for the tutor. You can try it, but the answers may be slow." : "This browser reports little free space. The download may stop before the end."}</p>}
+      {state === "far" && tight && <p className="tutor-warn swap-in">This browser reports little free space. The download may stop before the end.</p>}
     </div>
   );
 }
+const NO: Record<No, [string, string]> = {
+  gpu: ["This browser can’t run the chat", "The tutor thinks on your own computer and needs WebGPU for that. A current Chrome, Edge or Brave on a laptop usually has it."],
+  memory: ["This computer is too small for the chat", "The tutor thinks on your own computer and needs more than 4 GB of memory. Here it would slow down everything else."],
+  slow: ["This computer is too slow for the chat", "The tutor thinks on your own graphics chip. On this one, you would wait too long for each answer, and other programs could lag."],
+  lag: ["The chat was too heavy for this computer", "The page began to lag while the tutor was answering, so it was turned off here."],
+  crash: ["The chat was too heavy for this computer", "The page closed while the tutor was running the last time, so it was turned off here."],
+};
 const SAYS: Record<string, [string, string]> = {
   far: ["A tutor that reads along", "It sees the topic that is open and answers from it. It runs on your own computer, so nothing you write is sent away."],
   load: ["The tutor is on its way", "Go anywhere on the site, or to another tab. You can already write your question."],
@@ -217,7 +225,7 @@ export function Tutor() {
           </div>}
           {turns.map((t, i) => <div key={t.id} className="tutor-turn">
             <div className="tutor-q">{t.marked && <Quote text={t.marked} tex={tex} />}<p>{t.q}</p></div>
-            <Answer t={t} tex={tex} last={i === turns.length - 1} waits={waits} topic={topic} onAsk={put} onVisit={(p) => { if (matchMedia(PHONE).matches) shut(); visit(p); }} />
+            <Answer t={t} tex={tex} last={i === turns.length - 1} able={phase !== "unable"} waits={waits} topic={topic} onAsk={put} onVisit={(p) => { if (matchMedia(PHONE).matches) shut(); visit(p); }} />
           </div>)}
           {phase !== "ready" && phase !== "wake" && <Setup hint={starts.task ? HINT : undefined} onAsk={put} onHide={shut} />}
         </div>

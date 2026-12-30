@@ -1,3 +1,5 @@
+import { lite } from "./power";
+
 /** Light and dark. The page starts dark, like the home page, and remembers what the visitor picks. */
 export type Theme = "light" | "dark";
 const KEY = "theme", paper = { light: "#f4f7fb", dark: "#0a0b0e" };
@@ -37,7 +39,7 @@ function dust(x: number, y: number, far: number, band: number) {
 export function flip(x: number, y: number) {
   const root = document.documentElement;
   const set = () => { const t = theme() === "dark" ? "light" : "dark"; root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch {} tintBrowser(); dispatchEvent(new Event("themechange")); };
-  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return set();
+  if (!document.startViewTransition || lite() || matchMedia("(prefers-reduced-motion: reduce)").matches) return set();
   if (root.classList.contains("diffusing")) return;
   const band = Math.max(innerWidth, innerHeight) * 0.26, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + band * 1.2;
   const vars: Record<string, string> = { "--x": `${x}px`, "--y": `${y}px`, "--band": `${band}px`, "--far": `${far}px`, "--wave": `${TIME}ms` };

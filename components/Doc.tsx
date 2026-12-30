@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { books, type Book } from "@/lib/course";
+import { glossary } from "@/lib/glossary";
 import { nextSubject } from "@/lib/subjects";
 import { Dust } from "./Dust";
 import { Menu } from "./Menu";
@@ -23,7 +24,7 @@ export function Doc({ book = "basics", at, lead, children }: { book?: Book; at: 
       <Nav subject={<Subjects path={lessons[at].href} home={home} />} menu={<Menu book={book} at={at} />} here={lessons[at].href} more={near.length < lessons.length} next={next} links={near.map((l) => ({ href: l.href, name: l.short }))} />
       <main id="top" className={`scene doc airy air-${at % 3}`}>
         <div className="air" aria-hidden><Dust /></div>
-        <Stage book={book} at={at} lead={lead}>{children}</Stage>
+        <Stage book={book} at={at} lead={lead} glossary={glossary(book, lessons[at].href)}>{children}</Stage>
         <TutorButton />
       </main>
       <Tutor />

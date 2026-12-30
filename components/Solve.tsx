@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { solve, solved } from "@/lib/place";
+import { answered, saveAnswer, solve, solved } from "@/lib/place";
 
 /** A math problem, with every text already turned into HTML by lib/say.ts. */
 export type Shown = { id: string; title: string; level: string; ask: string; fields: { label?: string; answer: number }[]; slips: { got: number[]; teach: string }[]; hint: string; steps: string[]; /** A diagram that belongs to the question. */ fig?: ReactNode };
@@ -37,7 +37,15 @@ function guess(got: number[], want: number[], names: string[]): string {
 export function Solve({ id, title, level, ask, fields, slips, hint, steps, fig }: Shown) {
   const [text, setText] = useState(fields.map(() => "")), [teach, setTeach] = useState(""), [right, setRight] = useState(false), [done, setDone] = useState(false);
   const [tries, setTries] = useState(0), [open, setOpen] = useState(0), [help, setHelp] = useState(false);
-  useEffect(() => setDone(solved(`math-${id}`)), [id]);
+  // The learner’s last answer is still there. If it was right, so is the whole way below it.
+  useEffect(() => {
+    const was = solved(`math-${id}`); setDone(was);
+    let kept: unknown = null; try { kept = JSON.parse(answered(`math-${id}`) ?? "null"); } catch {}
+    if (!Array.isArray(kept) || kept.length !== fields.length) return;
+    const old = kept.map(String); setText(old);
+    if (was && old.every((t, i) => { const v = pick(t, fields[i].answer, slips.map((s) => s.got[i])); return v !== null && near(v, fields[i].answer); })) setRight(true);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const write = (all: string[]) => { setText(all); saveAnswer(`math-${id}`, all.some((t) => t.trim()) ? JSON.stringify(all) : null); };
   const names = fields.map((f, i) => (f.label ?? `number ${i + 1}`).replace(/<annotation.*?<\/annotation>/g, "").replace(/<span class="katex-html".*$/, "").replace(/<[^>]+>/g, "").toLowerCase());
   const check = (e: FormEvent) => {
     e.preventDefault();
@@ -50,7 +58,7 @@ export function Solve({ id, title, level, ask, fields, slips, hint, steps, fig }
     // An unknown mistake gets the first step, and so does a second wrong answer. The last step holds the answer, so it opens only on a click.
     setOpen((n) => Math.min(steps.length - 1, Math.max(n, known ? tries : tries + 1)));
   };
-  const again = () => { setText(fields.map(() => "")); setTeach(""); setRight(false); setTries(0); setOpen(0); setHelp(false); };
+  const again = () => { write(fields.map(() => "")); setTeach(""); setRight(false); setTries(0); setOpen(0); setHelp(false); };
   const shown = right ? steps.length : open;
   return (
     <figure className="panel code task solve" data-task={`math-${id}`}>
@@ -59,7 +67,7 @@ export function Solve({ id, title, level, ask, fields, slips, hint, steps, fig }
       <form onSubmit={check}>
         <div className={fields.length === 4 ? "solve-in four" : "solve-in"}>{fields.map((f, i) => (
           <label key={i}><span dangerouslySetInnerHTML={{ __html: f.label ?? "Your answer" }} />
-            <input value={text[i]} inputMode="text" autoComplete="off" onChange={(e) => { setText(text.map((t, k) => (k === i ? e.target.value : t))); setRight(false); }} /></label>
+            <input value={text[i]} inputMode="text" autoComplete="off" onChange={(e) => { write(text.map((t, k) => (k === i ? e.target.value : t))); setRight(false); }} /></label>
         ))}</div>
         <div className="code-do">
           <button className="btn">Check</button>

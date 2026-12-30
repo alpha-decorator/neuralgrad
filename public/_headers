@@ -8,5 +8,8 @@
 /_next/static/*
   Cache-Control: public, max-age=31556952, immutable
 
+/history/*
+  Cache-Control: public, max-age=604800
+
 /pyodide/*
   Cache-Control: public, max-age=31556952, immutable

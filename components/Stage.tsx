@@ -3,34 +3,19 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { books, type Book } from "@/lib/course";
 import type { Args } from "@/lib/args";
-import { args as matplotlibArgs } from "@/lib/matplotlib-args";
-import { args as matplotlibDeepArgs } from "@/lib/matplotlib-deep-args";
-import { args as numpyArgs } from "@/lib/numpy-args";
-import { args as numpyDeepArgs } from "@/lib/numpy-deep-args";
-import { terms as numpyDeep } from "@/lib/numpy-deep-terms";
-import { args as pandasArgs } from "@/lib/pandas-args";
-import { args as pandasDeepArgs } from "@/lib/pandas-deep-args";
-import { args as pythonArgs } from "@/lib/python-args";
-import { args as deepArgs } from "@/lib/python-deep-args";
-import { terms as matplotlibDeep } from "@/lib/matplotlib-deep-terms";
-import { terms as matplotlib } from "@/lib/matplotlib-terms";
-import { terms as numpy } from "@/lib/numpy-terms";
-import { terms as pandasDeep } from "@/lib/pandas-deep-terms";
-import { terms as pandas } from "@/lib/pandas-terms";
-import { terms as pythonDeep } from "@/lib/python-deep-terms";
-import { terms as python } from "@/lib/python-terms";
 import { finish, finished, forget, keep, resume, solved } from "@/lib/place";
 import { Arrow } from "./Arrow";
 import { Toc } from "./Toc";
 import { Trail } from "./Trail";
 
-const functions: Partial<Record<Book, Args>> = { python: pythonArgs, pythonDeep: deepArgs, numpy: numpyArgs, numpyDeep: numpyDeepArgs, pandas: pandasArgs, pandasDeep: pandasDeepArgs, matplotlib: matplotlibArgs, matplotlibDeep: matplotlibDeepArgs };
+/** The functions and the key terms of the open lesson, from lib/glossary.ts. */
+export type Glossary = { args: Args; terms: Record<string, [string, string][] | undefined> };
 /** Text in which code stands between ` signs. */
 const Said = ({ text }: { text: string }) => text.split("`").map((t, i) => (i % 2 ? <code key={i}>{t}</code> : t));
-const END = "finish", Now = createContext<{ cur: string; book: Book }>({ cur: "", book: "basics" });
+const END = "finish", Now = createContext<{ cur: string; book: Book; glossary: Glossary }>({ cur: "", book: "basics", glossary: { args: {}, terms: {} } });
 
 /** One lesson, one topic on screen at a time. The address keeps the topic, so links and the Back button work. */
-export function Stage({ book, at, lead, children }: { book: Book; at: number; lead: string; children: ReactNode }) {
+export function Stage({ book, at, lead, glossary, children }: { book: Book; at: number; lead: string; glossary: Glossary; children: ReactNode }) {
   const { lessons, home } = books[book], lesson = lessons[at], next = lessons[at + 1], path = lesson.href;
   const steps = [...lesson.topics.map((t) => t.id), END], names = [...lesson.topics.map((t) => t.name), "Finish"];
   const [cur, setCur] = useState(steps[0]);
@@ -109,7 +94,7 @@ export function Stage({ book, at, lead, children }: { book: Book; at: number; le
   const again = () => { forget(path); setDone([]); setBack(false); if (i) go(0); else scrollTo({ top: 0, behavior: "instant" }); };
 
   return (
-    <Now.Provider value={{ cur, book }}>
+    <Now.Provider value={{ cur, book, glossary }}>
       <div className="wrap">
         <Toc book={book} at={at} cur={cur} done={done} go={(id) => go(steps.indexOf(id))} />
         <article ref={box} tabIndex={-1} className={dir} aria-label={names[i]}>
@@ -137,9 +122,8 @@ export function Stage({ book, at, lead, children }: { book: Book; at: number; le
 
 /** One topic. Its heading comes from lib/course.ts, so the contents list always matches. */
 export function Topic({ of, id, children }: { of: number; id: string; children: ReactNode }) {
-  const { cur, book } = useContext(Now), all = books[book].lessons[of].topics, n = all.findIndex((t) => t.id === id), topic = all[n];
-  const key = `${books[book].lessons[of].href.split("/").pop()}/${id}`, calls = functions[book]?.[key];
-  const words = ({ python, pythonDeep, numpy, numpyDeep, pandas, pandasDeep, matplotlib, matplotlibDeep } as Partial<Record<Book, typeof python>>)[book]?.[key];
+  const { cur, book, glossary } = useContext(Now), all = books[book].lessons[of].topics, n = all.findIndex((t) => t.id === id), topic = all[n];
+  const key = `${books[book].lessons[of].href.split("/").pop()}/${id}`, calls = glossary.args[key], words = glossary.terms[key];
   return <section id={id} hidden={cur !== id} style={{ counterReset: `topic ${n + 1} part` }}>
     <p className="step-at">Step {n + 1} of {all.length}</p><h2>{topic.name}</h2>
     {children}

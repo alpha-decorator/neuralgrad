@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { basics } from "@/lib/course";
 import { latest } from "@/lib/place";
+import { clock, lite, sharp, slow } from "@/lib/power";
 import { colors } from "@/lib/theme";
 
 type Dot = { x: number; y: number; k: number; born: number };
@@ -42,7 +43,9 @@ export function Paint({ start }: { start: string }) {
     const el = box.current!, c = view.current!.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const kind = new Uint8Array(W * H), sure = new Float32Array(W * H);
     let [back, ...tone] = colors(el, "--paper", "--t0", "--t1", "--t2");
-    let grains: { x: number; y: number; a: number; b: number }[] = [], id = 0, seen = true, before = 0, w = 0, h = 0;
+    let grains: { x: number; y: number; a: number; b: number }[] = [], id = 0, seen = true, before = 0, w = 0, h = 0, float = 0, drawn = -10, spent = 0, late = 0;
+    // The grains float while somebody is here and for some seconds longer. Then they rest until the pointer moves again.
+    const air = clock(6000);
     const draw = (t: number) => {
       if (!w) return;
       // A frame can carry a time from just before the tap, so an age is never below zero.
@@ -54,11 +57,11 @@ export function Paint({ start }: { start: string }) {
       const rings = now.filter((d) => old(d) < 1500).map((d) => ({ x: d.x * w, y: d.y * h, r: (old(d) / 1500) * 420, s: 1 - old(d) / 1500 }));
       const paths = Array.from({ length: 3 * STEPS }, () => new Path2D());
       for (const g of grains) {
-        const x = g.x + (calm ? 0 : Math.sin(t / 2400 + g.a) * 5), y = g.y + (calm ? 0 : Math.cos(t / 2900 + g.b) * 5);
+        const x = g.x + (calm ? 0 : Math.sin(float / 2400 + g.a) * 5), y = g.y + (calm ? 0 : Math.cos(float / 2900 + g.b) * 5);
         const q = Math.min(H - 1, Math.max(0, (y / h * H) | 0)) * W + Math.min(W - 1, Math.max(0, (x / w * W) | 0));
         // Quiet behind the headline, so it stays easy to read.
         const hush = 1 - 0.86 * Math.exp(-(((x / w - 0.5) / 0.3) ** 4) - (((y / h - 0.42) / 0.24) ** 4));
-        let light = (0.1 + 0.8 * sure[q] * (0.55 + 0.45 * Math.sin(g.a * 7 + t / 1700))) * hush;
+        let light = (0.1 + 0.8 * sure[q] * (0.55 + 0.45 * Math.sin(g.a * 7 + float / 1700))) * hush;
         for (const r of rings) light += r.s * 0.8 * Math.exp(-(((Math.hypot(x - r.x, y - r.y) - r.r) / 26) ** 2));
         const step = Math.min(STEPS - 1, Math.max(0, Math.floor(light * STEPS))), size = 0.9 + step * 0.2, p = paths[kind[q] * STEPS + step];
         // Faint grains are too small for their shape to show, so only the bright ones are drawn round.
@@ -69,20 +72,28 @@ export function Paint({ start }: { start: string }) {
       c.globalAlpha = 1;
       for (const d of now) { shape(c, d.k, d.x * w, d.y * h, 5 * (d.s < 1 ? d.s * (1 + 0.6 * (1 - d.s)) : 1)); c.lineWidth = 5; c.strokeStyle = back; c.stroke(); c.fillStyle = tone[d.k]; c.fill(); }
     };
-    const loop = (t: number) => { if (seen && !document.hidden && t - before > 30) { before = t; draw(t); } id = requestAnimationFrame(loop); };
+    const loop = (t: number) => {
+      id = 0; if (!seen) return;
+      if (t - before > 30) {
+        before = t; float = air.tick(t); const s = performance.now(); draw(t); if (drawn >= 0) spent += performance.now() - s;
+        // Too slow for this device, twice in a row of 30 pictures: fewer grains from now on. The first pictures are always slow, because the page still loads.
+        if (++drawn === 30) { if (spent / drawn > 11 && ++late === 2 && !lite()) { slow(); fit(); } drawn = spent = 0; }
+      }
+      if (!air.resting() || dots.current.some((d) => t - d.born < 1600)) id = requestAnimationFrame(loop);
+    };
+    const go = () => { if (calm) return; air.wake(); if (!id && seen) id = requestAnimationFrame(loop); };
     const fit = () => {
-      const r = Math.min(2, devicePixelRatio), q = el.getBoundingClientRect(); w = q.width; h = q.height;
+      const r = sharp(), q = el.getBoundingClientRect(); w = q.width; h = q.height;
       view.current!.width = w * r; view.current!.height = h * r; c.setTransform(r, 0, 0, r, 0, 0);
-      const gap = w < 700 ? 9.5 : Math.max(12, Math.sqrt((w * h) / 14000)); grains = [];
+      const gap = (w < 700 ? 9.5 : Math.max(12, Math.sqrt((w * h) / 14000))) * (lite() ? 1.35 : 1); grains = [];
       for (let y = 0; y < h; y += gap) for (let x = 0; x < w; x += gap) grains.push({ x: x + Math.random() * gap, y: y + Math.random() * gap, a: Math.random() * 6.3, b: Math.random() * 6.3 });
       draw(performance.now());
     };
-    const ro = new ResizeObserver(fit), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
-    ro.observe(el); io.observe(el); wake.current = () => draw(performance.now());
+    const ro = new ResizeObserver(fit), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); });
+    ro.observe(el); io.observe(el); wake.current = () => { draw(performance.now()); go(); }; el.addEventListener("pointermove", go, { passive: true });
     const paint = () => { [back, ...tone] = colors(el, "--paper", "--t0", "--t1", "--t2"); draw(performance.now()); };
     addEventListener("themechange", paint);
-    if (!calm) id = requestAnimationFrame(loop);
-    return () => { removeEventListener("themechange", paint); cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); };
+    return () => { removeEventListener("themechange", paint); el.removeEventListener("pointermove", go); cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); };
   }, []);
 
   const ask = (x: number, y: number) => {

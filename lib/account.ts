@@ -4,10 +4,12 @@ import { restore, snapshot, wipe } from "./place";
 /** Sign-in and saved progress. Neon keeps both; the browser talks only to /api/ on this site (worker/index.mjs). Learners without an account never cause a request. */
 export type User = { id: string; name: string; email: string };
 type State = { user: User | null; /** saved: everything is in the account. */ sync: "saved" | "saving" | "waiting" };
-/** Shows “Log in” in the header and in the contents. Off until Neon is connected (the user asked for this). */
-export const linked = false;
-/** Google needs our own credentials first (README.md). */
-export const google = false;
+/** Shows “Log in” in the header and in the contents, and “Sign up” on the main page. */
+export const linked: boolean = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_SOCIAL === "1";
+/** The buttons of Google and GitHub. Both need our own credentials first (README.md), so only the development site shows them, and a build made with NEXT_PUBLIC_SOCIAL=1. */
+const trial = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_SOCIAL === "1";
+export type Social = "google" | "github";
+export const socials: { id: Social; name: string; on: boolean }[] = [{ id: "google", name: "Google", on: trial }, { id: "github", name: "GitHub", on: trial }];
 
 const WHO = "neuralgrad-user", OWNER = "neuralgrad-owner", SYNCED = "neuralgrad-synced";
 const get = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? "null"); } catch { return null; } };
@@ -15,7 +17,7 @@ const put = (k: string, v: unknown) => { try { if (v === null) localStorage.remo
 
 const none: State = { user: null, sync: "saved" };
 let state = none, awake = false; const heard = new Set<() => void>();
-const set = (s: Partial<State>) => { state = { ...state, ...s }; heard.forEach((f) => f()); };
+const set = (s: Partial<State>) => { state = { ...state, ...s }; if ("user" in s) document.documentElement.toggleAttribute("data-in", !!s.user); heard.forEach((f) => f()); };
 export const read = () => state, readFirst = () => none, watch = (f: () => void) => { heard.add(f); return () => { heard.delete(f); }; };
 
 const SAYS: Record<string, string> = {
@@ -28,8 +30,9 @@ const SAYS: Record<string, string> = {
 export class Trouble extends Error { constructor(public code: string) { super(SAYS[code] ?? "Something went wrong. Try again."); } }
 
 async function send<T = { user: User | null; signed: boolean; url?: string }>(path: string, body?: unknown, method = body ? "POST" : "GET"): Promise<T> {
-  let r: Response; try { r = await fetch(`/api/${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); } catch { throw new Trouble("OFFLINE"); }
-  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Trouble(r.status === 429 ? "TOO_MANY" : d.code ?? "BUSY"); return d;
+  const text = body ? JSON.stringify(body) : undefined;
+  let r: Response; try { r = await fetch(`/api/${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: text, /* A save also arrives when the learner closes the page, if it is small enough for that. The limit of browsers counts bytes, not letters. */ keepalive: method === "PUT" && !!text && new Blob([text]).size < 60_000 }); } catch { throw new Trouble("OFFLINE"); }
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Trouble(r.status === 429 ? "TOO_MANY" : d.code ?? (r.status === 404 ? "NOT_READY" : "BUSY")); return d;
 }
 
 /** The learner is in. What this browser already has moves into the account, unless it belongs to somebody else. */
@@ -48,8 +51,8 @@ export async function logIn(email: string, password: string) {
 export const sendCode = (email: string, reset = false) => send("auth/email-otp/send-verification-otp", { email, type: reset ? "forget-password" : "email-verification" });
 export async function confirm(email: string, otp: string, password: string) { const d = await send("auth/email-otp/verify-email", { email, otp }); if (!d.signed || !(await arrive())) await logIn(email, password); }
 export async function newPassword(email: string, otp: string, password: string) { await send("auth/email-otp/reset-password", { email, otp, password }); await logIn(email, password); }
-export async function withGoogle() { const d = await send("auth/sign-in/social", { provider: "google" }); if (!d.url || new URL(d.url).protocol !== "https:") throw new Trouble("BUSY"); location.assign(d.url); }
-/** Google sends the learner back with a word in the address that opens the session once. */
+export async function withSocial(provider: Social) { const d = await send("auth/sign-in/social", { provider }); if (!d.url || new URL(d.url).protocol !== "https:") throw new Trouble("BUSY"); location.assign(d.url); }
+/** Google or GitHub sends the learner back with a word in the address that opens the session once. */
 export async function back() {
   const q = new URLSearchParams(location.search), v = q.get("neon_auth_session_verifier"); if (!v) return;
   history.replaceState(null, "", location.pathname); const d = await send(`auth/get-session?neon_auth_session_verifier=${encodeURIComponent(v)}`); if (d.signed && d.user) await enter(d.user);
@@ -58,42 +61,51 @@ export async function back() {
 export async function logOut(anyway = false) {
   if (!anyway) { await sync(); if (state.sync !== "saved" || !state.user) throw new Trouble("BUSY"); }
   try { await send("auth/sign-out", {}); } catch (e) { if (!anyway) throw e; }
-  clearTimeout(soon); wipe(); for (const k of [WHO, OWNER, SYNCED]) put(k, null); set(none);
+  calm(); wipe(); for (const k of [WHO, OWNER, SYNCED]) put(k, null); set(none);
 }
 
-let soon = 0, running: Promise<void> | null = null, pulled = 0;
+let soon = 0, due = Infinity, running: Promise<void> | null = null, pulled = 0, failed = 0;
+/** One save for everything that happens within a minute. Leaving the page saves at once, and until then the browser has it all. */
+const WORK = 60_000, PLACE = 600_000;
+const later = (wait: number) => { const at = Date.now() + wait; if (at >= due) return; clearTimeout(soon); due = at; soon = window.setTimeout(() => sync(), wait); };
+const calm = () => { clearTimeout(soon); due = Infinity; };
 /** Brings this browser and the account to the same state. */
 export function sync(pull = false): Promise<void> {
-  clearTimeout(soon); if (!state.user) return Promise.resolve();
+  calm(); if (!state.user) return Promise.resolve();
   if (running) return running.then(() => sync(pull));
   const work = async () => {
     set({ sync: "saving" });
     try {
-      let known = get<{ rev: number; data: Progress }>(SYNCED), fresh = pull || !known;
+      let known = get<{ rev: number; data: Progress }>(SYNCED), fresh = pull || !known, full = !known;
       for (let i = 0; i < 4; i++) {
         let there = known?.data ?? empty(), rev = known?.rev ?? 0;
-        if (fresh) { const d = await send<{ data: Progress | null; rev: number }>("progress"); there = { ...empty(), ...d.data }; rev = d.rev; pulled = Date.now(); }
+        if (fresh) { // If nothing changed since the last time, the answer is only that.
+          const d = await send<{ data: Progress | null; rev: number; same?: boolean }>(full ? "progress" : `progress?known=${rev}`); if (!d.same) { /* No row: nothing was removed there, so nothing may be removed here. */ if (!d.data) known = null; there = { ...empty(), ...d.data }; rev = d.rev; } pulled = Date.now(); }
         // Between reading and writing here nothing can change, because no step waits.
         const mine = snapshot(), all = merge(known?.data ?? empty(), mine, there); if (!same(all, mine)) restore(all);
-        if (!same(all, there)) { try { rev = (await send<{ rev: number }>("progress", { data: all, rev }, "PUT")).rev; } catch (e) { if (e instanceof Trouble && e.code === "CHANGED") { fresh = true; continue; } throw e; } }
-        put(SYNCED, { rev, data: all }); set({ sync: "saved" }); return;
+        // After opening a page, a new place in a text is no reason to write. It waits for the next real work, for leaving, or for ten minutes.
+        if (pull && !same(all, there) && same({ ...all, spots: {} }, { ...there, spots: {} })) { put(SYNCED, { rev, data: there }); failed = 0; set({ sync: "saved" }); later(PLACE); return; }
+        if (!same(all, there)) { try { rev = (await send<{ rev: number }>("progress", { data: all, rev }, "PUT")).rev; } catch (e) { if (e instanceof Trouble && e.code === "CHANGED") { fresh = full = true; continue; } throw e; } }
+        put(SYNCED, { rev, data: all }); failed = 0; set({ sync: "saved" }); return;
       }
       throw new Trouble("BUSY");
     } catch (e) {
       // The session has ended. The progress stays here, and goes on into the account after the next login.
-      if (e instanceof Trouble && e.code === "SIGNED_OUT") { put(WHO, null); set(none); } else { set({ sync: "waiting" }); soon = window.setTimeout(() => sync(), 60_000); }
+      if (e instanceof Trouble && e.code === "SIGNED_OUT") { put(WHO, null); set(none); } else { set({ sync: "waiting" }); /* A server in trouble gets fewer and fewer requests, and not from everybody at the same moment. */ later(Math.min(960_000, 60_000 * 2 ** failed++) * (0.75 + Math.random() / 2)); }
     }
   };
   const turn = async () => { if (navigator.locks) await navigator.locks.request("neuralgrad-progress", work); else await work(); };
   return (running = turn().finally(() => { running = null; }));
 }
 
+/** Runs before the first paint, so a learner who is logged in never sees “Log in” flash. */
+export const earlyIn = `try{if((localStorage.getItem("${WHO}")||"null")!=="null")document.documentElement.dataset.in=""}catch{}`;
 /** Called once, by the layout. */
 export function wake() {
   if (awake) return; awake = true;
   const user = get<User>(WHO); if (user) { set({ user }); void sync(true); }
-  addEventListener("progress", () => { if (state.user) { clearTimeout(soon); soon = window.setTimeout(() => sync(), 8000); } });
-  document.addEventListener("visibilitychange", () => { if (state.user) void sync(document.visibilityState === "visible" && Date.now() - pulled > 60_000); });
+  addEventListener("progress", (e) => { if (state.user && !failed) later((e as unknown as CustomEvent<{ small?: boolean } | null>).detail?.small ? PLACE : WORK); });
+  document.addEventListener("visibilitychange", () => { if (state.user) void sync(document.visibilityState === "visible" && Date.now() - pulled > 120_000); });
   addEventListener("online", () => { if (state.sync === "waiting") void sync(true); });
   // Another tab logged in or out.
   addEventListener("storage", (e) => { if (e.key === WHO) set({ user: get<User>(WHO) }); });

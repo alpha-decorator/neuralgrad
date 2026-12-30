@@ -35,15 +35,17 @@ async function wake({ id, home, room }) {
   } catch (e) { failed(e); }
 }
 async function ask({ id, messages, tokens, think }) {
+  const began = performance.now(); let first = 0, count = 0;
   try {
     const chunks = await engine.chat.completions.create({ messages, stream: true, ...(think ? { temperature: 0.6, top_p: 0.95 } : { temperature: 0.3, top_p: 0.9 }), max_tokens: tokens, extra_body: { enable_thinking: think } });
     let end = "stop";
     for await (const c of chunks) {
       const choice = c.choices[0], text = choice?.delta?.content;
-      if (text) postMessage({ type: "text", id, text });
+      if (text) { first ||= performance.now() - began; count++; } if (text) postMessage({ type: "text", id, text });
       end = choice?.finish_reason ?? end;
     }
-    postMessage({ type: "end", id, end });
+    // How fast it really was, if the answer was long enough to tell.
+    postMessage({ type: "end", id, end, first, rate: count > 20 ? (count - 1) / ((performance.now() - began - first) / 1000) : 0 });
   } catch (e) { postMessage({ type: "error", id, long: /context.?window|exceed/i.test(`${e?.name} ${e?.message}`), text: String(e?.message ?? e) }); }
 }
 onmessage = ({ data }) => { if (data.type === "now") { now(); const air = new BroadcastChannel("tutor"); air.postMessage(data); air.close(); } else if (data.type === "download") fetchAll(data); else if (data.type === "wake") wake(data); else if (data.type === "ask") ask(data); else if (data.type === "stop") engine?.interruptGenerate(); };

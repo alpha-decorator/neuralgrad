@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { back, logOut, read, readFirst, sync, Trouble, watch } from "@/lib/account";
 import { books } from "@/lib/course";
@@ -13,13 +14,17 @@ const count = (n: number, one: string) => `${n.toLocaleString("en")} ${one}${n =
 /** The page of the learner: what is done, where to go on, and the way out. */
 export function Account() {
   const { user, sync: how } = useSyncExternalStore(watch, read, readFirst);
-  const [ready, setReady] = useState(false), [trouble, setTrouble] = useState(""), [risk, setRisk] = useState(false), [busy, setBusy] = useState(false), [seen, setSeen] = useState({ topics: 0, tasks: 0, path: null as string | null });
-  useEffect(() => { back().catch((e) => setTrouble(e instanceof Trouble ? e.message : "Something went wrong. Try again.")).finally(() => setReady(true)); }, []);
+  const router = useRouter(), [coming, setComing] = useState(false), [ready, setReady] = useState(false), [trouble, setTrouble] = useState(""), [risk, setRisk] = useState(false), [busy, setBusy] = useState(false), [seen, setSeen] = useState({ topics: 0, tasks: 0, path: null as string | null });
+  // After Google or GitHub, the learner only passes through here on the way to the main page.
+  useEffect(() => {
+    setComing(location.search.includes("neon_auth_session_verifier"));
+    back().then((came) => { if (came) router.replace("/"); else setReady(true); }, (e) => { setTrouble(e instanceof Trouble ? e.message : "Something went wrong. Try again."); setReady(true); });
+  }, [router]);
   useEffect(() => { const look = () => setSeen({ ...tally(), path: latest() }); look(); addEventListener("solved", look); return () => removeEventListener("solved", look); }, [how]);
   const leave = async (anyway: boolean) => { setBusy(true); setTrouble(""); try { await logOut(anyway); setRisk(false); } catch { setRisk(true); setTrouble("The newest progress isn’t in your account yet. If you log out now, this browser forgets it."); } setBusy(false); };
   const next = lessons.find((l) => l.href === seen.path), all = lessons.reduce((n, l) => n + l.topics.length, 0);
 
-  if (!ready) return <div className="entry-in" aria-busy />;
+  if (!ready) return <div className="entry-in" aria-busy>{coming && <><div className="entry-side" /><div className="entry-form swap-in"><h1>Logging you in…</h1><p className="entry-lead" role="status">This takes a moment.</p></div></>}</div>;
   if (!user) return (
     <div className="entry-in">
       <div className="entry-side"><Fit at={0.06} word={"See you\nsoon"} /></div>

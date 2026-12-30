@@ -22,7 +22,6 @@ const wrong: Record<Name, (v: string, fresh: boolean) => string> = {
   code: (v) => (v.length === DIGITS ? "" : `Write the ${DIGITS} numbers from the email.`),
 };
 /** Only a page of this site. */
-const inside = (to: string | null) => { try { const u = new URL(to ?? "", location.origin); return to?.startsWith("/") && u.origin === location.origin ? u.pathname : null; } catch { return null; } };
 /** The email goes along when somebody changes between the two pages. It stays in memory. */
 let typed = "";
 
@@ -31,8 +30,8 @@ export function Entry({ kind }: { kind: "login" | "signup" }) {
   const router = useRouter(), form = useRef<HTMLFormElement>(null), fresh = kind === "signup";
   const [step, setStep] = useState<Step>("form"), [v, setV] = useState<Record<Name, string>>({ name: "", email: typed, password: "", code: "" });
   const [bad, setBad] = useState<Partial<Record<Name, string>>>({}), [trouble, setTrouble] = useState(""), [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false), [show, setShow] = useState(false), [jolt, setJolt] = useState(0), [rest, setRest] = useState(0), [from, setFrom] = useState<string | null>(null);
-  useEffect(() => { const q = new URLSearchParams(location.search); setFrom(inside(q.get("from"))); const failed = socials.find((s) => s.id === q.get("failed")); if (failed) setTrouble(q.get("error") === "account_not_linked" ? "This email already has an account. Log in the way you did before." : `${failed.name} didn’t finish the login. Try again, or use your email.`); }, []);
+  const [busy, setBusy] = useState(false), [show, setShow] = useState(false), [jolt, setJolt] = useState(0), [rest, setRest] = useState(0);
+  useEffect(() => { const q = new URLSearchParams(location.search); const failed = socials.find((s) => s.id === q.get("failed")); if (failed) setTrouble(q.get("error") === "account_not_linked" ? "This email already has an account. Log in the way you did before." : `${failed.name} didn’t finish the login. Try again, or use your email.`); }, []);
   // Somebody who comes back from Google with the back button finds the page as it was, still busy.
   useEffect(() => { const again = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); }; addEventListener("pageshow", again); return () => removeEventListener("pageshow", again); }, []);
   useEffect(() => { if (step !== "form") form.current?.querySelector("input")?.focus(); }, [step]);
@@ -44,7 +43,8 @@ export function Entry({ kind }: { kind: "login" | "signup" }) {
   const turn = (s: Step) => { setStep(s); setBad({}); setTrouble(""); setNote(""); setV((o) => ({ ...o, code: "", password: s === "code" ? o.password : "" })); };
   /** A job that answers true leaves this page, and the button stays busy until the next one is there. */
   const run = async (job: () => Promise<boolean | void>) => { setBusy(true); setTrouble(""); setNote(""); try { if (await job()) return; } catch (e) { setTrouble(e instanceof Trouble ? e.message : new Trouble("BUSY").message); setJolt((n) => n + 1); } setBusy(false); };
-  const go = () => { router.push(from ?? "/account"); return true; };
+  // Every login ends on the main page (the user asked for this).
+  const go = () => { router.push("/"); return true; };
 
   const submit = (e: FormEvent) => {
     e.preventDefault(); if (busy) return;
@@ -85,7 +85,7 @@ export function Entry({ kind }: { kind: "login" | "signup" }) {
     : step === "reset" ? ["Choose a new password", <>If <b>{v.email.trim()}</b> has an account, a code is on its way there.</>, "Save the password", "Saving"]
     : fresh ? ["Start your learning curve", "Your topics and your code, saved on every device.", "Create the account", "Creating the account"]
     : ["Go on where you stopped", "Log in, and your topics and your code come with you.", "Log in", "Logging in"];
-  const other = `${fresh ? "/login" : "/signup"}${from ? `?from=${encodeURIComponent(from)}` : ""}`;
+  const other = fresh ? "/login" : "/signup";
   /** What the dots write. The name appears while it is typed. */
   const word = step === "code" || step === "reset" ? "Almost\nthere" : step === "forgot" ? "No\nworries" : fresh ? firstName(v.name) || "Hello" : "Welcome\nback";
   const right = need.filter((n) => v[n] && !check(n)).length / need.length;

@@ -51,10 +51,10 @@ export const sendCode = (email: string, reset = false) => send("auth/email-otp/s
 export async function confirm(email: string, otp: string, password: string) { const d = await send("auth/email-otp/verify-email", { email, otp }); if (!d.signed || !(await arrive())) await logIn(email, password); }
 export async function newPassword(email: string, otp: string, password: string) { await send("auth/email-otp/reset-password", { email, otp, password }); await logIn(email, password); }
 export async function withSocial(provider: Social) { const d = await send("auth/sign-in/social", { provider }); if (!d.url || new URL(d.url).protocol !== "https:") throw new Trouble("BUSY"); location.assign(d.url); }
-/** Google or GitHub sends the learner back with a word in the address that opens the session once. */
+/** Google or GitHub sends the learner back with a word in the address that opens the session once. True: this was such a way back, and the learner is in. */
 export async function back() {
-  const q = new URLSearchParams(location.search), v = q.get("neon_auth_session_verifier"); if (!v) return;
-  history.replaceState(null, "", location.pathname); const d = await send(`auth/get-session?neon_auth_session_verifier=${encodeURIComponent(v)}`); if (d.signed && d.user) await enter(d.user);
+  const q = new URLSearchParams(location.search), v = q.get("neon_auth_session_verifier"); if (!v) return false;
+  history.replaceState(null, "", location.pathname); const d = await send(`auth/get-session?neon_auth_session_verifier=${encodeURIComponent(v)}`); if (!d.signed || !d.user) return false; await enter(d.user); return true;
 }
 /** Saves everything first. Afterwards the browser forgets it, because the next person here may be someone else. */
 export async function logOut(anyway = false) {

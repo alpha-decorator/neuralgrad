@@ -20,6 +20,7 @@ r = await go("progress", { data: [], rev: 1 }, "PUT"); ok("array", r.s === 400, 
 r = await go("progress", { data: { a: "x".repeat(800000) }, rev: 2 }, "PUT"); ok("large", r.s === 413, r);
 r = await go("auth/sign-out", {}, "POST", "https://evil.example"); ok("other site", r.s === 403, r);
 r = await go("auth/admin/list-users"); ok("admin", r.s === 404, r); r = await go("auth/../../x"); ok("dots", r.s === 404, r); r = await go("auth/%2e%2e/token"); ok("dots 2", r.s === 404, r);
+r = await go("auth/update-user", { name: " New name ", email: "x@example.com" }); ok("rename", r.s === 200, r); r = await go("auth/get-session"); ok("new name", r.d.user.name === "New name" && r.d.user.email === mail, r); r = await go("auth/update-user", { name: " " }); ok("no name", r.s === 400, r);
 r = await go("auth/sign-out", {}); ok("out", r.s === 200, r); ok("pass gone", !/learner-pass/.test(jar), jar); r = await go("progress"); ok("after", r.s === 401, r);
 for (const p of ["google", "github"]) {
   r = await go("auth/sign-in/social", { provider: p, callbackURL: "https://evil.example" }); ok(`${p} address`, r.s === 200 && r.d.url.includes(`provider=${p}`) && r.d.url.includes(encodeURIComponent(`${at}/account`)) && !r.d.url.includes("evil"), r);

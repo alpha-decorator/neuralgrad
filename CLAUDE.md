@@ -10,11 +10,12 @@ Read `WRITING-BRIEF.md` before planning or writing a lesson: it holds the storyt
 
 Read `LESSON-GUIDE.md` before writing or changing a lesson: it holds the structure, writing style and formatting that all lessons share.
 
-## Where we are (2026-12-30)
+## Where we are (2026-12-31)
 
 - Live on neuralgrad.com, unannounced: Section 1, both levels of Section 2, and the tutor with its model at Hugging Face. Everything is in `main` since 2026-12-30, and the live site is this version, with accounts open (email, Google and GitHub).
 - Accounts are open since 2026-12-30, after the user tested them with a real email and GitHub. Left: our own email sender (“Accounts” below).
 - After that: Section 3. It needs a brief from the user first (tone, story, first algorithm).
+- Since 2026-12-31: the dashboard at `/account`, and the light and dark wave on every device. Open: the id `pdMerge` is used twice (a sample in Pandas, an exercise in Python Deep dive), so the two share their saved code.
 - Update this part at the end of a session.
 
 ## Commands
@@ -30,6 +31,7 @@ npm run check-code -- matplotlib 1/4       # a quarter of it, so that parts can 
 npm run wants -- pandas --show             # work out the expected results again, and print them
 npm run build                              # static export to out/
 npm run chat-test                          # serves the last build with /api/ and the tutor at http://localhost:4317, and compares models at /chat-test/
+node chat-test/neon/check.mjs <site> <imitation of Neon>   # login and saving, without the real Neon: “Accounts” has the two servers to start first
 
 # Publish. Build first: wrangler uploads whatever is already in out/.
 npx wrangler deploy                          # neuralgrad.com
@@ -37,11 +39,17 @@ npx wrangler deploy --dry-run                # check without publishing
 npx wrangler deploy -c www/wrangler.jsonc    # the www redirect, a separate Worker
 ```
 
-There is no linter or unit test suite. `check-code` tests the lesson code, and it can’t pick a single sample, so use the smallest part. The parts of a book (`1/4` to `4/4`, one digit each) don’t depend on each other: run them at the same time, and more than about five at once overload the computer. A line that begins with “check by hand” is not an error. For everything else, check changes with `typecheck`, `build` and a browser, in both themes and at phone and desktop widths. Pushing to GitHub does not update the live site. An upload with many new files can take several minutes, so don’t give `wrangler deploy` a time limit. The connection of the user is slow and sometimes breaks (“fetch failed”): run it in the background, look for “Current Version ID” in its output, and repeat it if that is missing. If it is cut off, the old site stays, and the next run continues with the files that are missing. Don’t build during an upload, because it reads `out/`. The new version then spreads for up to some minutes, and until it has, new files can be missing. The Worker answers a missing file with `no-store` (`missing` in `worker/index.mjs`), because browsers once kept such a 404 for a year in place of the styles. Don’t open the live site in a browser before `curl` finds the new styles.
+There is no linter or unit test suite. `check-code` tests the lesson code, `chat-test/neon/check.mjs` tests accounts (run it after a change in `worker/`, `lib/account.ts` or `lib/merge.ts`). `check-code` runs a whole book or a part of it, and it can’t pick a single sample, so use the smallest part. The parts of a book (`1/4` to `4/4`, one digit each) don’t depend on each other: run them at the same time, and more than about five at once overload the computer. A line that begins with “check by hand” is not an error. For everything else, check changes with `typecheck`, `build` and a browser, in both themes and at phone and desktop widths. Pushing to GitHub does not update the live site. An upload with many new files can take several minutes, so don’t give `wrangler deploy` a time limit. The connection of the user is slow and sometimes breaks (“fetch failed”): run it in the background, look for “Current Version ID” in its output, and repeat it if that is missing. If it is cut off, the old site stays, and the next run continues with the files that are missing. Don’t build during an upload, because it reads `out/`. The new version then spreads for up to some minutes, and until it has, new files can be missing. The Worker answers a missing file with `no-store` (`missing` in `worker/index.mjs`), because browsers once kept such a 404 for a year in place of the styles. Don’t open the live site in a browser before `curl` finds the new styles.
 
 `typecheck` also reads the page list that the last build wrote to `.next/types`. After removing or renaming a page, build first, or it reports missing modules. Don’t run it while a build is running: it then reports that `./routes.js` is missing.
 
 ## Architecture
+
+**The whole in short.** Almost everything happens in the browser:
+
+- Content is data in `lib/` (outlines, exercises, terms), registered in `lib/course.ts` and `lib/foundations.ts`. The pages in `app/` hold the text, and `Doc` and `Stage` show it one topic at a time.
+- Learner code runs in Pyodide in a worker (`public/py/`), and the tutor runs with WebGPU in another (`public/tutor/`).
+- Progress is in localStorage first (`lib/place.ts`). With an account, `lib/account.ts` copies it through `/api/` (`worker/index.mjs`) to Neon.
 
 **Static only.** Next.js App Router with `output: "export"`, served as Cloudflare static assets. The only server code is `worker/index.mjs`, which answers `/api/` (see Accounts), so route handlers, middleware, server actions and Next.js redirects are unavailable. Response headers live in `public/_headers`.
 
@@ -148,9 +156,10 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 **Accounts.** `/login`, `/signup` (`components/Entry.tsx`) and `/account`, with Neon Auth and a Neon database. The site stays fully usable without an account.
 
 - **To do.** (Done on 2026-12-30: Neon, email login with codes, GitHub with our own app, the user’s test, and opening accounts.) Google has our own app, too (Google Cloud project `neuralgrad`). (1) Check that Google with a known email reaches the same account. (2) Before the public launch: our own email sender (Resend was suggested: free for 100 emails a day), because the shared one of Neon is limited, and localhost off in Neon.
-- `linked` in `lib/account.ts` is on: the main page has “Log in” and “Sign up” in its header, a lesson only “Log in” (the user asked for this). If accounts ever have to close, turn it off and empty the two addresses in `wrangler.jsonc`.
+- `linked` in `lib/account.ts` is on: the main page has “Log in” and “Sign up” in its header, a lesson only “Log in” (the user asked for this). Logged in, the main page shows a button with the letter and the first name, because the letter alone was too easy to miss (the user asked for this). If accounts ever have to close, turn it off and empty the two addresses in `wrangler.jsonc`.
 - The Neon project is NeuralGrad (`ancient-art-85078852`, Singapore) in the organization `neuralgrad`. Never use the organization managed by Vercel: it holds another project. The addresses are in `wrangler.jsonc` and, for local tests, in `.dev.vars`. `npx -y neonctl neon-auth` changes the settings. `db/progress.sql` made the table. Email verification must use codes, not links.
 - The look (the user asked for catchy, professional and in our theme): in `components/Fit.tsx` the dots write a word, and the ball climbs the learning curve with each field that is filled in. On sign-up, the word is the first name while it is typed. An error shakes the dots. Near the pointer the word crumbles only a little (the user asked for this, after a strong push, a galaxy and a black hole were too much). Help and errors stand beside the label, so nothing jumps, and sign-up fits into 1411 × 694 without scrolling. The code is one unseen input above six cells, and its last number sends it.
+- `/account` is the dashboard of the learner (the user asked for this): the first letter of the name in the header opens it. `components/Board.tsx` has three tabs and shows only the open one, so nobody has to scroll (the user asked for this): Profile first, then Progress with a dial (`components/Dial.tsx`), and Tutor (downloading and deleting it). Clearing belongs to Progress (the user asked for this): “Clear progress” beside the heading turns the same list into one with “Clear everything” and a button for each subject. It asks first, always below the heading, and can be undone until the page is left. `lib/tasks.ts` says on the server which exercise ids belong to which subject, so a new subject needs a line there, or its exercises are neither counted nor cleared. Answers of quizzes (`ask-`, `sort-`) count for Section 1, because only it has quizzes.
 - Every login ends on the main page (the user asked for this). Google and GitHub come back to `/account`, which opens the session and goes on to `/`.
 - The browser never talks to Neon. The Worker passes on a short list of requests and puts the session cookie on our own domain, because Safari blocks foreign ones. A new auth request needs an entry in `PATHS`.
 - `lib/merge.ts` joins the browser and the account by comparing both with their last common state, so that something removed doesn’t come back. `rev` stops two devices from overwriting each other. Saved are finished topics, places, programs, solved exercises and answers (`said`: typed math answers, guesses, quiz choices). Not saved: positions of interactives, the index typed into `Aim`, and the chat with the tutor. Logging out saves first and then clears the browser, and a different learner never gets the progress of the one before.
@@ -177,7 +186,7 @@ The lesson data in `lib/` is therefore loaded both by Next.js and directly by No
 - A book of five or more lessons shows only three in the header, the open one and its neighbors, and “More” opens the contents (the user asked for this, because a long header is clutter). On the last lesson, the next subject takes the place of the next lesson (`nextSubject` in `lib/subjects.ts`), and “Contents” always names it at the end, so the header leads forward as well as back (the user asked for this).
 - Every page has to look professional and minimal on a phone, a tablet and a laptop (the user asked for this). Check 390, 768, 1024 and 1280px.
 - Below 900px, `components/Menu.tsx` replaces the links of the header with one “Contents” button: the lessons of the book, the topics of the open lesson, and the way back to the curriculum.
-- `flip()` in the same file runs the theme change: a View Transition with a canvas of dust on top. It switches at once where that is unsupported or motion is reduced.
+- `flip()` in the same file runs the theme change: a View Transition with a canvas of dust on top. It must work on every device (the user asked for this): a weak one (`lite`) gets less dust, a browser without View Transitions gets the wave on a canvas (`veil`), and reduced motion gets a short fade.
 - `Nav` takes section links (`#draw`) or page links, and picks its tone from the `.scene` behind it, so sections of the home page and the long pages need the `scene` class. Stepped lessons do not.
 
 ## Teaching conventions

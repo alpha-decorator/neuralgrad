@@ -5,7 +5,7 @@
 const COOKIE = "__Secure-neon-auth", BIG = 700_000;
 /** Everything that a learner needs. Other parts of Neon Auth, such as its admin functions, can’t be reached from here. */
 const PATHS = {
-  "get-session": "GET", "sign-up/email": "POST", "sign-in/email": "POST", "sign-in/social": "POST", "sign-out": "POST",
+  "get-session": "GET", "sign-up/email": "POST", "sign-in/email": "POST", "sign-in/social": "POST", "sign-out": "POST", "update-user": "POST",
   "email-otp/send-verification-otp": "POST", "email-otp/verify-email": "POST", "email-otp/reset-password": "POST",
 };
 /** The token for the database, kept for its own short life in a cookie that no script can read. So a save asks Neon once, and not twice. */
@@ -50,6 +50,8 @@ async function auth(request, env, url) {
     const asked = body?.provider;
     // Only what the forms have.
     body = Object.fromEntries(["name", "email", "password", "otp", "type"].filter((k) => typeof body?.[k] === "string").map((k) => [k, body[k]]));
+    // Of an account that exists, only the name can be changed.
+    if (path === "update-user") { const name = (body.name ?? "").trim().slice(0, 80); if (!name) return wrong(400, "BAD_REQUEST"); body = { name }; }
     // Google and GitHub send the learner back to this site, whatever the request says.
     if (path === "sign-in/social") { const provider = SOCIAL.find((p) => p === asked); if (!provider) return wrong(400, "BAD_REQUEST"); body = { provider, callbackURL: `${url.origin}/account`, errorCallbackURL: `${url.origin}/login?failed=${provider}`, disableRedirect: true }; }
   }

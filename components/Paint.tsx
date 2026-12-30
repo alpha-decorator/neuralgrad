@@ -40,7 +40,7 @@ export function Paint({ start }: { start: string }) {
     if (l) setGo({ href: l.href, name: `Continue: ${l.short}` });
   }, []);
   useEffect(() => {
-    const el = box.current!, c = view.current!.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const el = box.current!, sheet = view.current!, c = sheet.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const kind = new Uint8Array(W * H), sure = new Float32Array(W * H);
     let [back, ...tone] = colors(el, "--paper", "--t0", "--t1", "--t2");
     let grains: { x: number; y: number; a: number; b: number }[] = [], id = 0, seen = true, before = 0, w = 0, h = 0, float = 0, drawn = -10, spent = 0, late = 0;
@@ -84,7 +84,7 @@ export function Paint({ start }: { start: string }) {
     const go = () => { if (calm) return; air.wake(); if (!id && seen) id = requestAnimationFrame(loop); };
     const fit = () => {
       const r = sharp(), q = el.getBoundingClientRect(); w = q.width; h = q.height;
-      view.current!.width = w * r; view.current!.height = h * r; c.setTransform(r, 0, 0, r, 0, 0);
+      sheet.width = w * r; sheet.height = h * r; c.setTransform(r, 0, 0, r, 0, 0);
       const gap = (w < 700 ? 9.5 : Math.max(12, Math.sqrt((w * h) / 14000))) * (lite() ? 1.35 : 1); grains = [];
       for (let y = 0; y < h; y += gap) for (let x = 0; x < w; x += gap) grains.push({ x: x + Math.random() * gap, y: y + Math.random() * gap, a: Math.random() * 6.3, b: Math.random() * 6.3 });
       draw(performance.now());

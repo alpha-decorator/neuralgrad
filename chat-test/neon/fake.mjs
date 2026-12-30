@@ -23,6 +23,7 @@ createServer(async (q, r) => {
   if (path === "get-session") return me ? out(200, { session: { token: "secret" }, user: pub(me) }, { "set-auth-jwt": jwt(me.id) }) : out(200, null);
   // Google and GitHub: the address where the learner would go, and the word with which they come back.
   if (path === "sign-in/social") return out(200, { url: `https://example.com/?provider=${b.provider}&back=${encodeURIComponent(b.callbackURL)}`, redirect: false });
+  if (path === "update-user") { if (!me) return out(401, { code: "UNAUTHORIZED" }); if (Object.keys(b).join() !== "name") return out(400, {}); me.name = b.name; return out(200, { status: true }); }
   if (path === "sign-out") { sess.delete(tok); return out(200, { success: true }, { "Set-Cookie": "__Secure-neon-auth.session_token=; Max-Age=0; Path=/; Secure" }); }
   out(404, {});
 }).listen(4500, "127.0.0.1");

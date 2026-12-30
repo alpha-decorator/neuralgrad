@@ -56,6 +56,8 @@ export async function back() {
   const q = new URLSearchParams(location.search), v = q.get("neon_auth_session_verifier"); if (!v) return false;
   history.replaceState(null, "", location.pathname); const d = await send(`auth/get-session?neon_auth_session_verifier=${encodeURIComponent(v)}`); if (!d.signed || !d.user) return false; await enter(d.user); return true;
 }
+/** The name in the greeting and in the header. */
+export async function rename(name: string) { await send("auth/update-user", { name }); if (!state.user) return; const user = { ...state.user, name }; put(WHO, user); set({ user }); }
 /** Saves everything first. Afterwards the browser forgets it, because the next person here may be someone else. */
 export async function logOut(anyway = false) {
   if (!anyway) { await sync(); if (state.sync !== "saved" || !state.user) throw new Trouble("BUSY"); }

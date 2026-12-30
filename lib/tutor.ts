@@ -107,7 +107,7 @@ export function resume() {
   addEventListener("pagehide", () => runs(false));
   if (stored(WANT) && !here()) load();
   // Another tab paused the download, so this one stops as well.
-  const heard = (e: StorageEvent) => { if (e.key === PART && !e.newValue && !here() && now.at < 1) return empty(); if (e.key === WANT && !e.newValue && now.phase === "load" && !here()) { drop(); put({ phase: "ask", stuck: false }); } };
+  const heard = (e: StorageEvent) => { if (e.key === KEY && !e.newValue) return empty(); if (e.key === PART && !e.newValue && !here() && now.at < 1) return empty(); if (e.key === WANT && !e.newValue && now.phase === "load" && !here()) { drop(); put({ phase: "ask", stuck: false }); } };
   addEventListener("storage", heard); return () => removeEventListener("storage", heard);
 }
 /** Stops the download. The parts that have arrived stay, so it goes on from there. */
@@ -119,6 +119,10 @@ function empty() {
 }
 /** Ends the download and gives its space back. Other tabs hear it, too. */
 export function cancel() { if (here()) return; store(WANT, null); store(PART, null); empty(); }
+/** What lies in this browser: the whole model, or a part of it (from 0 to 1). */
+export const stands = () => ({ here: here(), at: here() ? 1 : Number(stored(PART)) || 0 });
+/** Deletes the model, or the part of it that has arrived, also while it runs. */
+export function remove() { mark(false); store(WANT, null); store(PART, null); empty(); put({ fresh: false, kept: false }); return gone; }
 /** Doesn’t wait for the next try. */
 export const retry = () => worker?.postMessage({ type: "now" });
 export const seenIt = () => put({ fresh: false });

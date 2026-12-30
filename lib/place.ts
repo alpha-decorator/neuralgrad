@@ -55,5 +55,17 @@ export function restore(p: Progress) {
   dispatchEvent(new Event("solved"));
 }
 export const wipe = () => { try { localStorage.removeItem(KEY); localStorage.removeItem(CODE); } catch {} dispatchEvent(new Event("solved")); };
+/** Everything of one subject: its pages, and what `owns` says belongs to it (an id of an exercise, a sample or a question). */
+function split(paths: string[] | null, owns: (id: string) => boolean) {
+  const p = snapshot(), cut = <T,>(r: Record<string, T>, f: (k: string) => boolean) => [true, false].map((x) => Object.fromEntries(Object.entries(r).filter(([k]) => f(k) === x))), page = (k: string) => !paths || paths.includes(k);
+  const [done, doneRest] = cut(p.done, page), [spots, spotsRest] = cut(p.spots, page), [text, textRest] = cut(p.text, owns), [said, saidRest] = cut(p.said, (k) => owns(k.replace(/^guess-/, "")));
+  return { part: { done, spots, text, said, solved: p.solved.filter(owns) } as Progress, rest: { done: doneRest, spots: spotsRest, text: textRest, said: saidRest, solved: p.solved.filter((k) => !owns(k)) } as Progress };
+}
+export const share = (paths: string[], owns: (id: string) => boolean) => split(paths, owns).part;
+/** Forgets a subject, or everything if `paths` is null. The answer brings it back, and leaves alone what was done since. */
+export function clear(paths: string[] | null, owns: (id: string) => boolean) {
+  const { part, rest } = split(paths, owns); restore(rest);
+  return () => { const now = snapshot(), done = { ...now.done }; for (const [k, l] of Object.entries(part.done)) done[k] = [...new Set([...l, ...(done[k] ?? [])])]; restore({ done, spots: { ...part.spots, ...now.spots }, text: { ...part.text, ...now.text }, said: { ...part.said, ...now.said }, solved: [...new Set([...part.solved, ...now.solved])] }); };
+}
 /** How much is done so far. */
 export const tally = () => { const p = snapshot(); return { topics: Object.values(p.done).reduce((n, l) => n + l.filter((t) => t !== "finish").length, 0), tasks: p.solved.length }; };

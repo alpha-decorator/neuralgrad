@@ -7,8 +7,8 @@ export const home = "https://huggingface.co/neuralgrad/";
 /** Why this device doesn’t get the tutor. gpu: the browser can’t run a model at all. memory and slow: known before the download. lag and crash: it was tried here, and was too much. */
 export type No = "gpu" | "memory" | "slow" | "lag" | "crash";
 /** The tutor is only for devices that run it smoothly (the user asked for this, after it froze a phone). What a browser says about a device is often wrong, so its speed is measured (public/tutor/probe.js), in gigabytes of weights per second.
- *  Measured with the real model: 195 on an RTX 5060 (first word after 1.4 seconds, then 42 tokens a second), 11 on an Intel UHD (119 seconds, 2.7 tokens). Between them, 20 is an estimated 45 seconds and 5 tokens (the user chose 20, so that more laptops get the tutor; 40 would be about 15 seconds and 9 tokens). */
-export const FAST = 20;
+ *  Measured with the real model: 195 on an RTX 5060 (first word after 1.4 seconds, then 42 tokens a second), 11 on an Intel UHD (119 seconds, 2.7 tokens). Between them, 30 is an estimated 25 seconds and 7 tokens (the user chose 30, so that more laptops get the tutor; 40 would be about 15 seconds and 9 tokens). */
+export const FAST = 30;
 const FIT = "tutor-fit";
 type Fit = { gb: number; bad?: No };
 const known = (): Fit | null => { try { return JSON.parse(localStorage.getItem(FIT) ?? "null"); } catch { return null; } };

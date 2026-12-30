@@ -141,7 +141,7 @@ function hear(m: { type: string; id?: number; at?: number; got?: number; all?: n
   else if (m.type === "failed") { console.warn("Tutor:", m.text); drop(); store(WANT, null); put({ phase: m.full ? "space" : "failed", stuck: false }); }
   else if (!job || m.id !== job.id) return;
   else if (m.type === "text") { job.raw += m.text; frame ||= requestAnimationFrame(show); }
-  else if (m.type === "end") { cancelAnimationFrame(frame); show(); weak = m.rate && (m.rate < 4 || m.first! > 60_000) ? weak + 1 : 0; const t = now.turns.find((x) => x.id === m.id);
+  else if (m.type === "end") { cancelAnimationFrame(frame); show(); weak = m.rate && (m.rate < 4 || m.first! > 45_000) ? weak + 1 : 0; const t = now.turns.find((x) => x.id === m.id);
     // It got lost in its thoughts. Once more, without them.
     if (t && live(t) && !t.a && job.think) { job.think = false; job.raw = ""; return send(); }
     if (t && live(t)) edit(t.id, { state: t.a ? "done" : "failed" }); job = null; runs(false);

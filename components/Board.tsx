@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { read, readFirst, rename, sync, Trouble, watch, type User } from "@/lib/account";
-import { clear, finished, latest, place, share, tally } from "@/lib/place";
+import { clear, finished, latest, mark, place, share, tally } from "@/lib/place";
 import { phone } from "@/lib/power";
 import { groups, has, type Subject } from "@/lib/subjects";
 import { flip, theme } from "@/lib/theme";
@@ -35,23 +35,63 @@ function useRows(tasks: Record<string, string>) {
     const mine = owns(s), p = share(paths(s), mine), of = (ls: Subject["lessons"]) => ({ n: ls.reduce((n, l) => n + l.topics.filter((t) => p.done[l.href]?.includes(t.id)).length, 0), all: ls.reduce((n, l) => n + l.topics.length, 0) });
     const main = of(s.lessons), deep = of(s.deep), level = deep.n && main.n === main.all ? s.deep : s.lessons, i = place(level.map((l) => l.href)), solved = p.solved.length;
     const says = `${main.n === main.all ? "Finished" : `${main.n} of ${count(main.all, "topic")}`}${deep.n ? `, Deep dive ${deep.n} of ${deep.all}` : ""}${solved ? `, ${count(solved, "exercise")}` : ""}`;
-    return { s, mine, main, deep, says, to: level[i ?? 0].href, on: [p.done, p.spots, p.text, p.said].some((x) => Object.keys(x).length > 0) || solved > 0 };
+    return { s, mine, main, deep, says, done: p.done, to: level[i ?? 0].href, on: [p.done, p.spots, p.text, p.said].some((x) => Object.keys(x).length > 0) || solved > 0 };
   });
+}
+
+type Lessons = Subject["lessons"];
+const Way = ({ back }: { back?: boolean }) => <svg className="board-way" viewBox="0 0 16 16" aria-hidden><path d={back ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} /></svg>;
+/** A box to tick. It is half on while only a part is done, and then a tap completes it. */
+function Tick({ n, all, name, note, onSet }: { n: number; all: number; name: string; note?: string; onSet: (on: boolean) => void }) {
+  return <label className="tick"><input type="checkbox" checked={n === all} ref={(e) => { if (e) e.indeterminate = n > 0 && n < all; }} onChange={() => onSet(n < all)} /><span><strong>{name}</strong>{note && <span>{note}</span>}</span></label>;
+}
+/** For learners who know something already (the user asked for this): first the subjects, then the lessons of one, with their topics behind a button. */
+function Known({ rows, onMark }: { rows: ReturnType<typeof useRows>; onMark: (back: () => void) => void }) {
+  const [name, setName] = useState<string | null>(null), [from, setFrom] = useState(""), [open, setOpen] = useState(""), row = rows.find((r) => r.s.name === name);
+  if (!row) return (
+    <><p className="board-text">Tick what you already know, and it counts as finished. Choose a subject first.</p>
+    <ul className="board-minis swap-in">{rows.map(({ s, main, says }) => <li key={s.name}><button type="button" autoFocus={from === s.name} onClick={() => { setName(s.name); setFrom(s.name); setOpen(""); }}><Dial small value={main.n / main.all} /><span><strong>{s.name}</strong><span>{says}</span></span><Way /></button></li>)}</ul></>
+  );
+  const ids = (l: Lessons[number]) => l.topics.map((t) => t.id), has = (l: Lessons[number], id: string) => !!row.done[l.href]?.includes(id), num = (l: Lessons[number]) => ids(l).filter((t) => has(l, t)).length;
+  const set = (ls: Lessons, on: boolean, only?: string) => onMark(mark(ls.map((l) => ({ path: l.href, ids: only ? [only] : ids(l), all: ids(l) })), on));
+  const level = (title: string, ls: Lessons, at: { n: number; all: number }) => ls.length > 0 && (
+    <section className="board-level" aria-label={title}>
+      <Tick n={at.n} all={at.all} name={title} note={`${at.n} of ${count(at.all, "topic")} done`} onSet={(on) => set(ls, on)} />
+      <ul>{ls.map((l) => { const n = num(l), all = l.topics.length, on = open === l.href; return (
+        <li key={l.href}><div><Tick n={n} all={all} name={l.name} note={n === all ? "Done" : n ? `${n} of ${count(all, "topic")} done` : count(all, "topic")} onSet={(to) => set([l], to)} /><button type="button" className="btn quiet" aria-expanded={on} aria-label={`Topics of ${l.name}`} onClick={() => setOpen(on ? "" : l.href)}>Topics<Way /></button></div>
+          {on && <ul className="swap-in">{l.topics.map((t) => <li key={t.id}><Tick n={has(l, t.id) ? 1 : 0} all={1} name={t.name} onSet={(to) => set([l], to, t.id)} /></li>)}</ul>}</li>
+      ); })}</ul>
+    </section>
+  );
+  return (
+    <div className="swap-in" key={row.s.name}>
+      <div className="board-known"><button type="button" autoFocus className="btn quiet" onClick={() => setName(null)}><Way back />All subjects</button><h3>{row.s.name}</h3></div>
+      <p className="board-text">Tick what you already know. You can still open it at any time, and its exercises stay unsolved.</p>
+      {level(row.s.deep.length ? "All of Move on" : "All lessons", row.s.lessons, row.main)}
+      {level("All of Deep dive", row.s.deep, row.deep)}
+    </div>
+  );
 }
 
 type Undo = { name: string; back: () => void } | null;
 /** The dial, the numbers and the subjects. “Clear progress” turns the same list into one where each subject can be cleared, so nothing is deleted by accident and nobody has to look elsewhere. The question and “Undo” always stand below the heading. */
 function Progress({ tasks, undo, setUndo }: { tasks: Record<string, string>; undo: Undo; setUndo: (u: Undo) => void }) {
   const rows = useRows(tasks), on = rows.filter((r) => r.on), off = rows.filter((r) => !r.on), topics = rows.reduce((n, r) => n + r.main.n + r.deep.n, 0);
-  const [edits, setEdits] = useState(false), [sure, setSure] = useState<string | null>(null), edit = edits && on.length > 0;
+  const [edits, setEdits] = useState(false), [sure, setSure] = useState<string | null>(null), edit = edits && on.length > 0, [marks, setMarks] = useState(false), [back, setBack] = useState<(() => void) | null>(null);
   const ended = lessons.filter((l) => { const d = finished(l.href); return l.topics.every((t) => d.includes(t.id)); }).length;
   const chosen = on.find((r) => r.s.name === sure), all = sure === "";
   const wipe = () => { const back = chosen ? clear(paths(chosen.s), chosen.mine) : clear(null, () => true); setSure(null); if (all) setEdits(false); setUndo({ name: chosen?.s.name ?? "All your progress", back }); void sync(); };
+  if (marks) return (
+    <>
+      <div className="board-head"><h2 id="b-head">Mark as done</h2><div className="row">{back && <button type="button" className="btn quiet swap-in" aria-label="Undo the last tick" onClick={() => { back(); setBack(null); }}>Undo</button>}<button type="button" className="btn quiet" onClick={() => { setMarks(false); setBack(null); void sync(); }}>Close</button></div></div>
+      <div className="board-sum marks"><Dial value={topics / total}><strong>{topics.toLocaleString("en")}</strong><span>of {total} topics</span></Dial><div><Known rows={rows} onMark={(f) => setBack(() => f)} /></div></div>
+    </>
+  );
   const mode = (to: boolean) => { setEdits(to); setSure(null); };
   return (
     <>
       <div className="board-head"><h2 id="b-head">{edit ? "Clear progress" : "Your progress"}</h2>
-        {on.length > 0 && <div className="row">{edit && sure === null && <button type="button" className="btn quiet bad" onClick={() => setSure("")}>Clear everything</button>}<button type="button" className="btn quiet" onClick={() => mode(!edit)}>{edit ? "Done" : "Clear progress"}</button></div>}
+        <div className="row">{!edit && <button type="button" className="btn quiet" onClick={() => { setMarks(true); setSure(null); setUndo(null); }}>Mark as done</button>}{edit && sure === null && <button type="button" className="btn quiet bad" onClick={() => setSure("")}>Clear everything</button>}{on.length > 0 && <button type="button" className="btn quiet" onClick={() => mode(!edit)}>{edit ? "Close" : "Clear progress"}</button>}</div>
       </div>
       {(chosen || all) && <Sure key={sure} ask={<><strong>{chosen ? `Clear ${chosen.s.name}?` : "Clear everything?"}</strong> This deletes the finished topics, solved exercises, answers and programs {chosen ? "of this subject" : `of ${count(on.length, "subject")}`}, here and in your account.</>} yes={chosen ? `Clear ${chosen.s.name}` : "Yes, clear everything"} no="Keep it" onNo={() => setSure(null)} onYes={wipe} />}
       <div role="status">{undo && sure === null && <p className="board-note swap-in"><span>{undo.name} is cleared.</span><button type="button" autoFocus className="btn quiet" onClick={() => { undo.back(); setUndo(null); void sync(); }}>Undo</button></p>}</div>

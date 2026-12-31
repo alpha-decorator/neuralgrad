@@ -23,10 +23,23 @@ export const resume = (path: string): Spot | null => { const s = read(), p = s.s
 export const finish = (path: string, step: string) => change((s) => { s.done[path] = [...new Set([...(s.done[path] ?? []), step])]; });
 export const finished = (path: string) => read().done[path] ?? [];
 export const forget = (path: string) => change((s) => { delete s.done[path]; delete s.spots[path]; });
-/** Which of these lessons to open next: the one that was open last, or the one after it if that was finished. Null if none was opened yet. */
+/** Marks topics as done without reading them, or takes that back (`on` false), only from the dashboard. A lesson that becomes complete also loses its place, so “Go on” doesn’t lead back into it. The answer brings back exactly what was there. */
+export function mark(list: { path: string; ids: string[]; all: string[] }[], on: boolean) {
+  const old = read(), put = (f: (s: Store) => void) => { change(f); dispatchEvent(new Event("solved")); };
+  put((s) => { for (const { path, ids, all } of list) {
+    const had = s.done[path] ?? [], now = on ? [...new Set([...had, ...ids])] : had.filter((t) => t !== "finish" && !ids.includes(t));
+    if (on && all.every((t) => now.includes(t))) { if (!now.includes("finish")) now.push("finish"); delete s.spots[path]; }
+    if (now.length) s.done[path] = now; else delete s.done[path];
+  } });
+  return () => put((s) => { for (const { path } of list) { if (old.done[path]) s.done[path] = old.done[path]; else delete s.done[path]; if (old.spots[path]) s.spots[path] = old.spots[path]; } });
+}
+/** Which of these lessons to open next: the one that was open last, or the one after it if that was finished. Lessons that were only marked as done are passed over. Null if none was opened or marked yet. */
 export const place = (paths: string[]): number | null => {
-  const { spots } = read(), i = paths.reduce((best, p, n) => spots[p] && (best < 0 || spots[p].at > spots[paths[best]].at) ? n : best, -1);
-  return i < 0 ? null : spots[paths[i]].step === "finish" ? Math.min(i + 1, paths.length - 1) : i;
+  const { spots, done } = read(), known = (p: string) => !spots[p] && !!done[p]?.includes("finish"), i = paths.reduce((best, p, n) => spots[p] && (best < 0 || spots[p].at > spots[paths[best]].at) ? n : best, -1);
+  if (i < 0 && !paths.some(known)) return null;
+  let n = i < 0 ? 0 : spots[paths[i]].step === "finish" ? Math.min(i + 1, paths.length - 1) : i;
+  while (n < paths.length - 1 && known(paths[n])) n++;
+  return n;
 };
 /** The lesson that was open most recently, if any. */
 export const latest = () => { const s = Object.entries(read().spots).filter(([, p]) => p.step !== "finish").sort((a, b) => b[1].at - a[1].at)[0]; return s ? s[0] : null; };

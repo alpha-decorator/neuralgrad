@@ -13,7 +13,7 @@ const NONE: string[] = [];
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 20 20" aria-hidden><path d={d} /></svg>;
 const CROSS = "M5 5l10 10M15 5 5 15", UP = "M10 16V4.500M5 9.500l5-5 5 5", COPY = "M7.500 7.500V5A1.500 1.500 0 0 1 9 3.500h6A1.500 1.500 0 0 1 16.500 5v6a1.500 1.500 0 0 1-1.500 1.500h-2.500M5 7.500h6A1.500 1.500 0 0 1 12.500 9v6a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 15V9A1.500 1.500 0 0 1 5 7.500Z", TICK = "m4.500 10.500 3.500 3.500 7.500-8", TURN = "M15.500 8A6 6 0 1 0 16 11M16 4v4h-4", BOOK = "M10 5.500C8.500 4.300 6.300 4 3.500 4v11c2.800 0 5 .3 6.500 1.500 1.500-1.200 3.700-1.500 6.500-1.500V4c-2.800 0-5 .3-6.500 1.500Zm0 0v11", PEN = "M11 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16h9a1.500 1.500 0 0 0 1.500-1.500V9M9 11l7-7";
 /** Where the lesson and the tutor stand side by side. Below it, the tutor lies above the lesson. */
-const SIDE = "(min-width: 1100px)", PHONE = "(max-width: 640px)";
+const SIDE = "(min-width: 960px)", PHONE = "(max-width: 640px)";
 /** Goes to a section of the open topic. */
 function visit(part: string) {
   const h = [...openTopic()?.querySelectorAll<HTMLElement>(":scope > h3") ?? []].find((x) => x.textContent?.replace(/\s+/g, " ").trim() === part); if (!h) return;

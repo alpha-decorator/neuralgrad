@@ -1580,6 +1580,7 @@ body:has(#tutor) .tutor-load { display: none; }
 /* The width of the chat, and of the lesson beside it. On a laptop both are narrower, so that the lesson keeps a margin on each side. */
 :root { --chat: 400px; --room: 800px; }
 @media (min-width: 1100px) and (max-width: 1399px) { :root { --chat: 368px; --room: min(720px, 100vw - 540px); } }
+@media (max-width: 1099px) { :root { --chat: 340px; --room: calc(100vw - 400px); } }
 .tutor { position: fixed; z-index: 8; inset: 12px 12px 12px auto; width: var(--chat); display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; color: var(--ink); background: var(--shine), var(--surface); box-shadow: var(--depth); visibility: hidden; opacity: 0; transform: translate(14px, 26px) scale(0.93); transform-origin: calc(100% - 60px) 100%; transition: transform 0.28s cubic-bezier(0.4, 0, 0.8, 0.4), opacity 0.2s, visibility 0s 0.28s; }
 .tutor[data-on] { visibility: visible; opacity: 1; transform: none; transition: transform 0.52s var(--glide), opacity 0.26s, visibility 0s; }
 .tutor > header { flex: none; display: flex; align-items: center; gap: 4px; padding: 16px 12px 12px 22px; }
@@ -1670,11 +1671,11 @@ body:has(#tutor) .tutor-load { display: none; }
 .tutor-dim { display: none; }
 
 /* Side by side. The lesson keeps its full text, and takes the one-column shape of a tablet until the screen is wide enough for both. */
-@media (min-width: 1100px) {
+@media (min-width: 960px) {
   [data-tutor="side"] body { padding-right: calc(var(--chat) + 12px); }
   .nav > nav, .doc > .wrap > .toc { transition: opacity 0.3s; }
 }
-@media (min-width: 1100px) and (max-width: 1619px) {
+@media (min-width: 960px) and (max-width: 1619px) {
   [data-tutor="side"] .doc > .wrap, [data-tutor="side"] .doc > .wrap:has(.toc.shut) { grid-template-columns: minmax(0, 1fr); }
   /* The lesson stands in the middle of the space that is left, and everything in it has the same width. */
   [data-tutor="side"] .doc article { width: 100%; max-width: var(--room); margin-inline: auto; }
@@ -1688,9 +1689,15 @@ body:has(#tutor) .tutor-load { display: none; }
   [data-tutor="side"] .doc article > section > h3 + p { margin-top: 12px; }
   [data-tutor="side"] .doc article > section > h3 + :not(p) { margin-top: 16px; }
 }
-@media (max-width: 1099px) { .tutor-open, .tutor-open.loads { width: 56px; padding: 0; justify-content: center; margin-right: 18px; } .tutor-open span { display: none; }
-  .tutor-open.loads { flex-direction: column; gap: 1px; font-size: 13px; line-height: 1.1; } .tutor-open.loads .slope { width: 36px; height: 16px; } }
-@media (max-width: 800px) { .doc .dock { order: 2; } .tutor-open { order: 1; width: 52px; height: 52px; bottom: 86px; margin: -52px 14px 0 0; } .dock.away ~ .tutor-open { opacity: 0; translate: 0 80px; pointer-events: none; } }
+/* The button never lies on the lesson (the user asked for this): it stands in the margin beside the text while that is wide enough, and otherwise at the end of the dock, which gets narrower for it and takes it along when it steps aside. */
+@media (max-width: 1659px) { .tutor-open, .tutor-open.loads { flex-direction: column; justify-content: center; gap: 3px; width: 96px; height: 64px; margin: -64px 8px 0 0; padding: 0; border-radius: 22px; font-size: 13px; line-height: 1.15; } .tutor-open.loads span:not(.digits, .digits *) { display: none; } .tutor-open.loads .slope { width: 36px; height: 16px; } }
+@media (max-width: 1399px) { .tutor-open, .tutor-open.loads { width: 44px; height: 56px; margin: -56px 4px 0 0; border-radius: 99px; } .tutor-open:not(.loads) span { display: none; } }
+@media (max-width: 1279px) {
+  .doc { --line: min(600px, 100% - 36px); } .tutor-open, .tutor-open.loads { align-self: flex-start; width: 56px; margin: -56px 0 0 calc(50% + var(--line) / 2 - 56px); }
+  html:not([data-phone]) .doc:has(.tutor-open:not(.on)) .dock { align-self: flex-start; width: calc(var(--line) - 64px); margin-left: calc(50% - var(--line) / 2); }
+  .dock.away ~ .tutor-open { opacity: 0; translate: 0 80px; pointer-events: none; }
+}
+@media (max-width: 640px) { .doc { --line: calc(100% - 24px); } }
 @media (max-width: 640px) {
   .tutor { inset: auto 0 var(--keys, 0px); width: auto; height: min(88dvh, 100dvh - var(--keys, 0px) - 12px); border-radius: 26px 26px 0 0; opacity: 1; transform: translateY(100%); transition: transform 0.34s cubic-bezier(0.4, 0, 0.7, 0.4), visibility 0s 0.34s; padding-bottom: env(safe-area-inset-bottom); }
   .tutor > header { position: relative; padding-top: 24px; touch-action: none; }
@@ -1700,7 +1707,7 @@ body:has(#tutor) .tutor-load { display: none; }
   [data-tutor="over"] body { overflow: hidden; }
 }
 @media (max-height: 640px) { .tutor-banner { height: 84px; } }
-@media (max-height: 520px) { .tutor-banner { height: 0; } .tutor-open { height: 48px; bottom: 6px; margin-top: -48px; } .tutor { inset-block: 6px; } }
+@media (max-height: 520px) { .tutor-banner { height: 0; } .tutor-open.tutor-open { height: 48px; bottom: 6px; margin-top: -48px; } .tutor { inset-block: 6px; } }
 
 /* Log in, sign up and the account: components/Entry.tsx, Account.tsx and Fit.tsx. */
 .entry { min-height: 100svh; display: grid; align-items: center; padding: 76px max(24px, 50% - 580px) 24px; }

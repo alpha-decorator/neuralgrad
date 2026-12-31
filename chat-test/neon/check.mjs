@@ -18,10 +18,22 @@ if (fake) { await fetch(`${fake}/_set`); for (let i = 0; i < 5; i++) await go("p
 r = await go("progress", { data: { a: 3 }, rev: 1 }, "PUT"); ok("old", r.s === 409, r);
 r = await go("progress", { data: [], rev: 1 }, "PUT"); ok("array", r.s === 400, r);
 r = await go("progress", { data: { a: "x".repeat(800000) }, rev: 2 }, "PUT"); ok("large", r.s === 413, r);
+{ // The learner’s own API keys: encrypted in the database, and only for their owner.
+  const add = (who, key, x = {}) => go("keys", { do: "add", who, model: "m", key, ...x });
+  r = await go("keys?have="); ok("no keys", r.s === 200 && !r.d.only && !r.d.keys.length, r);
+  r = await add("claude", "sk-ant-PLAINone"); const one = r.d.id; ok("key added", r.s === 200 && one, r); r = await add("claude", "sk-ant-PLAINone"); ok("same key once", r.d.id === one, r); r = await add("claude", "sk-ant-PLAINtwo"); ok("second key", r.s === 200 && r.d.id !== one, r);
+  await add("openrouter", "sk-or-PLAINa"); await add("openrouter", "sk-or-PLAINb"); r = await go("keys?have=" + one); ok("list", r.d.keys.length === 3 && !r.d.keys.find((k) => k.id === one).key && r.d.keys.some((k) => k.key === "sk-ant-PLAINtwo") && r.d.keys.filter((k) => k.who === "openrouter").map((k) => k.key).join() === "sk-or-PLAINb", r);
+  for (const [n, b] of [["OpenAI", { do: "add", who: "openai", model: "m", key: "sk-proj-PLAIN" }], ["Mistral", { do: "add", who: "mistral", model: "m", key: "PLAINPLAINPLAIN" }], ["prototype", { do: "add", who: "constructor", model: "m", key: "PLAINPLAIN" }], ["line break", { do: "add", who: "claude", model: "m", key: "sk-ant-PLAIN\nx" }], ["nothing", {}]]) { r = await go("keys", b); ok("refused: " + n, r.s === 400, r); }
+  r = await go("keys", { do: "drop", id: one }, "POST", "https://evil.example"); ok("keys from another site", r.s === 403, r);
+  if (fake) { const b = (await (await fetch(`${fake}/_set`)).json()).boxes, t = JSON.stringify(b); ok("only encrypted in the database", b.some(([, x]) => x.data.keys.length === 3) && !t.includes("PLAIN"), t); }
+  const both = await Promise.all([add("huggingface", "hf_PLAIN1"), add("together", "tgp_v1_PLAIN2")]); ok("two at once", both.every((x) => x.s === 200) && (await go("keys")).d.keys.length === 5, both);
+  await go("keys", { do: "drop", id: one }); r = await go("keys"); ok("key dropped", r.d.keys.length === 4 && !r.d.keys.some((k) => k.id === one), r);
+  r = await go("keys", { do: "only", is: true }); r = await go("keys"); ok("only here empties the account", r.d.only && !r.d.keys.length, r); r = await add("claude", "sk-ant-PLAINone"); ok("then nothing is added", r.s === 409, r); await go("keys", { do: "only", is: false }); r = await go("keys"); ok("on again", !r.d.only, r);
+}
 r = await go("auth/sign-out", {}, "POST", "https://evil.example"); ok("other site", r.s === 403, r);
 r = await go("auth/admin/list-users"); ok("admin", r.s === 404, r); r = await go("auth/../../x"); ok("dots", r.s === 404, r); r = await go("auth/%2e%2e/token"); ok("dots 2", r.s === 404, r);
 r = await go("auth/update-user", { name: " New name ", email: "x@example.com" }); ok("rename", r.s === 200, r); r = await go("auth/get-session"); ok("new name", r.d.user.name === "New name" && r.d.user.email === mail, r); r = await go("auth/update-user", { name: " " }); ok("no name", r.s === 400, r);
-r = await go("auth/sign-out", {}); ok("out", r.s === 200, r); ok("pass gone", !/learner-pass/.test(jar), jar); r = await go("progress"); ok("after", r.s === 401, r);
+r = await go("auth/sign-out", {}); ok("out", r.s === 200, r); ok("pass gone", !/learner-pass/.test(jar), jar); r = await go("progress"); ok("after", r.s === 401, r); r = await go("keys"); ok("keys after", r.s === 401, r);
 for (const p of ["google", "github"]) {
   r = await go("auth/sign-in/social", { provider: p, callbackURL: "https://evil.example" }); ok(`${p} address`, r.s === 200 && r.d.url.includes(`provider=${p}`) && r.d.url.includes(encodeURIComponent(`${at}/account`)) && !r.d.url.includes("evil"), r);
   jar = ""; r = await go(`auth/get-session?neon_auth_session_verifier=${p}`); ok(`${p} back`, r.d.signed && r.d.user.email === `${p}@example.com` && r.c.length === 2, r); r = await go("progress"); ok(`${p} progress`, r.s === 200, r);
@@ -29,3 +41,4 @@ for (const p of ["google", "github"]) {
 r = await go("auth/sign-in/social", { provider: "other" }); ok("other provider", r.s === 400, r); r = await go("auth/sign-in/social", {}); ok("no provider", r.s === 400, r);
 const page = await fetch(`${at}/login`); ok("page", page.status === 200 && (await page.text()).includes("Go on where you stopped"), page.status);
 console.log(at, bad ? `${bad} failed` : "all passed");
+process.exitCode = bad ? 1 : 0;

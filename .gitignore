@@ -7,5 +7,6 @@ next-env.d.ts
 .dev.vars
 .wrangler
 public/pyodide
+public/tutor/lib
 
 models

@@ -1,14 +1,14 @@
 // Imitates Neon Auth and the Data API as documented, on port 4500, for tests without the real Neon. CLAUDE.md, “Accounts”, says how to use it. Codes are always 123456. /_set?down=1|expire=1 changes its state.
 import { createServer } from "node:http"; import { randomUUID as id } from "node:crypto";
-const users = new Map(), sess = new Map(), rows = new Map(); let down = false, slow = 0, auths = 0, sent = 0; const jwt = (id) => `x.${Buffer.from(JSON.stringify({ sub: id, exp: Math.floor(Date.now() / 1000) + 900 })).toString("base64url")}.x`, sub = (t) => { try { return JSON.parse(Buffer.from(t.split(".")[1], "base64url")).sub; } catch { return null; } };
+const users = new Map(), sess = new Map(), rows = new Map(), boxes = new Map(); let down = false, slow = 0, auths = 0, sent = 0; const jwt = (id) => `x.${Buffer.from(JSON.stringify({ sub: id, exp: Math.floor(Date.now() / 1000) + 900 })).toString("base64url")}.x`, sub = (t) => { try { return JSON.parse(Buffer.from(t.split(".")[1], "base64url")).sub; } catch { return null; } };
 createServer(async (q, r) => {
   let b = ""; for await (const c of q) b += c; b = b ? JSON.parse(b) : {}; const u = new URL(q.url, "http://x"), p = u.pathname;
   const out = (s, d, h = {}) => r.writeHead(s, { "Content-Type": "application/json", ...h }).end(d === undefined ? "" : JSON.stringify(d));
-  if (p === "/_set") { if (u.searchParams.has("down")) down = u.searchParams.get("down") === "1"; if (u.searchParams.has("slow")) slow = +u.searchParams.get("slow"); if (u.searchParams.has("expire")) sess.clear(); const was = { rows: [...rows.values()], auths, sent }; auths = sent = 0; return out(200, was); }
+  if (p === "/_set") { if (u.searchParams.has("down")) down = u.searchParams.get("down") === "1"; if (u.searchParams.has("slow")) slow = +u.searchParams.get("slow"); if (u.searchParams.has("expire")) sess.clear(); const was = { rows: [...rows.values()], boxes: [...boxes], auths, sent }; auths = sent = 0; return out(200, was); }
   if (slow) await new Promise((k) => setTimeout(k, slow)); if (down) return out(500, {});
-  if (p.startsWith("/data/")) { const me = sub(q.headers.authorization?.replace("Bearer ", "") ?? ""); sent++; if (!me) return out(401, {}); const row = rows.get(me);
-    if (q.method === "GET") return out(200, row && u.searchParams.get("rev") !== `neq.${row.rev}` ? [row] : []); if (q.method === "POST") { if (row) return out(409, { code: "23505" }); rows.set(me, { data: b.data, rev: b.rev }); return out(201); }
-    const rev = +u.searchParams.get("rev").slice(3); if (!row || row.rev !== rev) return out(200, []); rows.set(me, { data: b.data, rev: b.rev }); return out(200, [{ rev: b.rev }]); }
+  if (p.startsWith("/data/")) { const me = sub(q.headers.authorization?.replace("Bearer ", "") ?? ""); sent++; if (!me) return out(401, {}); const kept = p.endsWith("/tutor_keys") ? boxes : rows, row = kept.get(me);
+    if (q.method === "GET") return out(200, row && u.searchParams.get("rev") !== `neq.${row.rev}` ? [row] : []); if (q.method === "POST") { if (row) return out(409, { code: "23505" }); kept.set(me, { data: b.data, rev: b.rev }); return out(201); }
+    const rev = +u.searchParams.get("rev").slice(3); if (!row || row.rev !== rev) return out(200, []); kept.set(me, { data: b.data, rev: b.rev }); return out(200, [{ rev: b.rev }]); }
   auths++; const path = p.replace("/neondb/auth/", ""), tok = q.headers.cookie?.match(/session_token=([^;]+)/)?.[1], me = users.get(sess.get(tok));
   if (q.method === "POST" && !/^http:\/\/(\w+\.)?localhost/.test(q.headers.origin ?? "")) return out(403, { code: "INVALID_ORIGIN" });
   const enter = (x) => { const t = id(); sess.set(t, x.email); return { "Set-Cookie": [`__Secure-neon-auth.session_token=${t}; Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=None; Partitioned`, "other=1; Path=/"] }; }, pub = (x) => ({ id: x.id, name: x.name, email: x.email, emailVerified: x.ok });

@@ -4,7 +4,7 @@
 }
 :root, .dark {
   --ink: #f4f5f7; --soft: #9ba3b2; --rule: rgb(255 255 255 / 0.11); --paper: #0a0b0e; --surface: #12151c; --tint: rgb(255 255 255 / 0.055);
-  --blue: #5b9dff; --orange: #ff7a3d; --green: #2fbf8a; --brand-blue: #4c93ff; --brand-ink: #fff;
+  --blue: #5b9dff; --orange: #ff7a3d; --green: #2fbf8a; --brand-blue: #4c93ff; --launch: rgb(70 125 225 / 0.2); --launch-ink: #f4f8ff; --launch-deep: #a9c3f7; --launch-lit: rgb(150 190 255 / 0.28); --launch-glow: rgb(60 120 255 / 0.45); --launch-line: #17326b; --brand-ink: #fff;
   --quiet: rgb(255 255 255 / 0.09); --quiet-hover: rgb(255 255 255 / 0.16); --track: rgb(255 255 255 / 0.18); --edge: rgb(255 255 255 / 0.22); --ring: #69748a; --knob: #1b202a;
   --glass: rgb(21 24 32 / 0.74); --raise: rgb(255 255 255 / 0.13); --lit: rgb(91 157 255 / 0.22); --lift: inset 0 0 0 1px rgb(255 255 255 / 0.085), inset 0 1px 0 rgb(255 255 255 / 0.05);
   --bar: rgb(24 27 34 / 0.66); --bar-line: 0 0 0 1px rgb(255 255 255 / 0.09); --btn: linear-gradient(#fff, #dde3ef); --btn-ink: #0a0b0e; --desk: rgb(6 8 13 / 0.55); --desk-bar: rgb(255 255 255 / 0.05); --desk-out: rgb(255 255 255 / 0.018); --good: #4fd3a3; --bad: #ff9566;
@@ -16,7 +16,7 @@
 }
 :root[data-theme="light"] {
   --ink: #17202e; --soft: #55607a; --rule: rgb(30 50 90 / 0.13); --paper: #f4f7fb; --surface: #fff; --tint: rgb(30 55 100 / 0.055);
-  --blue: #0b5fe8; --orange: #d9480f; --green: #0f8a5f; --brand-blue: #0b66ff; --brand-ink: #0a1737;
+  --blue: #0b5fe8; --orange: #d9480f; --green: #0f8a5f; --brand-blue: #0b66ff; --launch: rgb(60 120 235 / 0.13); --launch-ink: #4a86ee; --launch-deep: #1b4aa8; --launch-lit: rgb(255 255 255 / 0.9); --launch-glow: rgb(40 100 230 / 0.4); --launch-line: #fff; --brand-ink: #0a1737;
   --quiet: rgb(30 55 100 / 0.075); --quiet-hover: rgb(30 55 100 / 0.13); --track: rgb(30 55 100 / 0.17); --edge: rgb(30 50 90 / 0.24); --ring: #aebbd0; --knob: #fff;
   --glass: rgb(255 255 255 / 0.62); --raise: #fff; --lit: #dbe8fd; --lift: inset 0 0 0 1px rgb(255 255 255 / 0.75), 0 0 0 1px rgb(40 70 120 / 0.06), 0 22px 48px -26px rgb(40 70 120 / 0.35);
   --bar: rgb(255 255 255 / 0.72); --bar-line: 0 0 0 1px rgb(15 20 35 / 0.07), 0 10px 30px -14px rgb(15 20 35 / 0.25); --btn: linear-gradient(#323b4e, #0f131c); --btn-ink: #fff; --desk: rgb(255 255 255 / 0.72); --desk-bar: rgb(40 65 115 / 0.075); --desk-out: rgb(40 65 115 / 0.03); --good: #0b6d4b; --bad: #b3400a;
@@ -1072,7 +1072,7 @@ button.stop:hover i { scale: 1.7; }
 .toc ul::before { content: ""; position: absolute; left: 8px; top: 18px; bottom: 18px; width: 1px; background: var(--track); }
 .toc li a { display: flex; align-items: baseline; gap: 13px; padding: 8px 0 8px 6px; color: var(--soft); text-decoration: none; line-height: 1.3; transition: color 0.2s; }
 .toc li a:hover, .toc li a[aria-current] { color: var(--ink); }
-.toc li i { position: relative; top: -2px; width: 7px; height: 7px; left: -1px; flex: none; border-radius: 50%; background: var(--ring); transition: background 0.3s, box-shadow 0.3s; }
+.toc li i { position: relative; top: -2px; width: 7px; height: 7px; left: -1px; flex: none; border-radius: 50%; background: var(--ring); transition: background 0.3s; }
 .toc li .on i { background: var(--brand-blue); }
 .toc li a[aria-current] i { background: var(--brand-orange); box-shadow: 0 0 0 4px rgb(255 138 32 / 0.18); }
 .toc.shut button span, .toc.shut strong { display: none; }
@@ -1544,10 +1544,10 @@ button.stop:hover i { scale: 1.7; }
 .net-arc { fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; } .net-tip { fill: var(--soft); }
 
 /* The tutor: components/Tutor.tsx. Its button stands on the line of the dock. The panel grows out of it, and on wide screens the lesson makes room. */
-.tutor-open { position: sticky; bottom: 16px; z-index: 4; align-self: flex-end; flex: none; height: 56px; margin: -56px 24px 0 0; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 99px; color: var(--ink); font-weight: 500; cursor: pointer; background: var(--bar); backdrop-filter: blur(24px) saturate(1.7); box-shadow: var(--depth); transition: opacity 0.3s, scale 0.5s var(--glide), translate 0.5s var(--glide), background 0.3s; }
+.tutor-open { position: sticky; bottom: 16px; z-index: 4; align-self: flex-end; flex: none; height: 56px; margin: -56px 24px 0 0; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 99px; color: var(--ink); font-weight: 500; cursor: pointer; background: var(--shine), var(--surface); box-shadow: var(--depth); transition: opacity 0.3s, scale 0.5s var(--glide), translate 0.5s var(--glide), background 0.3s; }
 .tutor-open::after { background: var(--rim-on); }
-.tutor-open svg { width: 26px; height: 26px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-.tutor-open .ball { fill: var(--brand-orange); stroke: none; transform-origin: 12px 11.2px; transition: scale 0.5s var(--glide); }
+.tutor-open svg { width: 25px; height: 25px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.tutor-open .ball { fill: var(--brand-orange); stroke: none; transform-box: fill-box; transform-origin: center; transition: scale 0.5s var(--glide); }
 .tutor-open.loads { padding-left: 18px; gap: 11px; font-variant-numeric: tabular-nums; } .tutor-open.loads b { font-weight: 600; } .tutor-open.loads span { font-weight: 400; color: var(--soft); }
 /* The curve of the tutor in small, for a download. */
 svg.slope { width: 56px; height: 24px; flex: none; overflow: visible; fill: none; stroke: var(--brand-blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1572,7 +1572,9 @@ body:has(#tutor) .tutor-load { display: none; }
 /* On the cover, it stands above the colors to pick. */
 @media (max-width: 1599px) { body:has(.cover, .paint) .tutor-load { bottom: calc(104px + env(safe-area-inset-bottom)); } }
 @media (max-width: 800px) { body:has(.cover, .paint) .tutor-load { bottom: calc(148px + env(safe-area-inset-bottom)); } }
-.tutor-open.busy .ball { animation: breathe 0.9s ease-in-out infinite alternate; }
+/* The picture of the button: a blue disc with the ball of the logo. */
+.tutor-open > i { flex: none; display: grid; place-items: center; color: var(--brand-blue); }
+.tutor-open.tutor-open.busy .ball { animation: breathe 0.9s ease-in-out infinite alternate; }
 .tutor-open.on { opacity: 0; scale: 0.7; pointer-events: none; }
 .tutor-open:active { scale: 0.95; opacity: 0.86; transition-duration: 0.12s; }
 @media (hover: hover) { .tutor-open:hover:not(:active, .on) { scale: 1.035; } .tutor-open:hover .ball { scale: 1.35; } }
@@ -1658,7 +1660,7 @@ body:has(#tutor) .tutor-load { display: none; }
 @media (hover: hover) { .tutor-acts button:hover { color: var(--ink); background: var(--quiet); } }
 
 .tutor > form { flex: none; padding: 0 14px 12px; }
-.tutor-in { display: flex; align-items: flex-end; gap: 6px; padding: 6px; border-radius: 26px; background: var(--quiet); transition: background 0.3s, box-shadow 0.3s; }
+.tutor-in { display: flex; align-items: flex-end; gap: 6px; padding: 6px; border-radius: 26px; background: var(--quiet); transition: background 0.3s; }
 .tutor-in:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 60%, transparent); }
 .tutor textarea { flex: 1; min-width: 0; min-height: 44px; padding: 10px 6px 10px 14px; border: 0; outline: none; resize: none; background: none; color: inherit; font: inherit; line-height: 24px; letter-spacing: inherit; } .tutor textarea::placeholder { color: var(--soft); opacity: 1; }
 .tutor-in .btn { width: 44px; min-height: 44px; padding: 0; } .tutor-in .btn:disabled { opacity: 0.3; }
@@ -1689,12 +1691,28 @@ body:has(#tutor) .tutor-load { display: none; }
   [data-tutor="side"] .doc article > section > h3 + p { margin-top: 12px; }
   [data-tutor="side"] .doc article > section > h3 + :not(p) { margin-top: 16px; }
 }
-/* The button never lies on the lesson (the user asked for this): it stands in the margin beside the text while that is wide enough, and otherwise at the end of the dock, which gets narrower for it and takes it along when it steps aside. */
-@media (max-width: 1659px) { .tutor-open, .tutor-open.loads { flex-direction: column; justify-content: center; gap: 3px; width: 96px; height: 64px; margin: -64px 8px 0 0; padding: 0; border-radius: 22px; font-size: 13px; line-height: 1.15; } .tutor-open.loads span:not(.digits, .digits *) { display: none; } .tutor-open.loads .slope { width: 36px; height: 16px; } }
-@media (max-width: 1399px) { .tutor-open, .tutor-open.loads { width: 44px; height: 56px; margin: -56px 4px 0 0; border-radius: 99px; } .tutor-open:not(.loads) span { display: none; } }
-@media (max-width: 1279px) {
-  .doc { --line: min(600px, 100% - 36px); } .tutor-open, .tutor-open.loads { align-self: flex-start; width: 56px; margin: -56px 0 0 calc(50% + var(--line) / 2 - 56px); }
-  html:not([data-phone]) .doc:has(.tutor-open:not(.on)) .dock { align-self: flex-start; width: calc(var(--line) - 64px); margin-left: calc(50% - var(--line) / 2); }
+/* The button never lies on the lesson, and looks the same at every zoom (the user asked for both). On a computer it is a round button in the corner, as on most sites with a chat. Its name appears beside it on hover. A wide window has a margin for it; in a narrower one, the lesson leaves 84px on the right. */
+.tutor-open, .tutor-open.loads { flex-direction: column; justify-content: center; gap: 2px; bottom: 12px; width: 64px; height: 64px; margin: -64px clamp(10px, (50% - 580px - 64px) / 2, 28px) 0 0; padding: 0; border-radius: 50%; font-size: 14px; line-height: 1.15; white-space: nowrap; }
+/* Tinted glass, like the dock (the user asked for this: solid blue was too bright). */
+.tutor-open:not(.loads) { background: radial-gradient(circle at 32% 12%, var(--launch-lit), transparent 62%), var(--launch); backdrop-filter: blur(16px) saturate(1.3); box-shadow: var(--depth), 0 6px 26px -6px var(--launch-glow); }
+.tutor-open > i svg { width: 42px; height: 42px; stroke-width: 2.7; stroke-linecap: round; } .tutor-open .bubble { fill: url(#tb); stroke: none; filter: drop-shadow(0 1.5px 2px rgb(0 0 0 / 0.22)); } .tb-a { stop-color: var(--launch-ink); } .tb-b { stop-color: var(--launch-deep); }
+.tutor-open .gleam { stroke: #fff; stroke-width: 1.1; opacity: 0.55; } .tutor-open .curve { stroke: var(--launch-line); stroke-dasharray: 1 1; } .tutor-open > i .ball { fill: url(#to); filter: drop-shadow(0 0 2.5px rgb(255 140 40 / 0.55)); }
+/* The ball climbs the curve once when the page opens, and again under the pointer. At rest, nothing moves. */
+@media (prefers-reduced-motion: no-preference) { .tutor-open > i .curve { animation: ask-draw 0.9s 0.7s var(--glide) backwards; } .tutor-open > i .ball { animation: ask-climb 0.9s 0.7s var(--glide) backwards; } }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) { .tutor-open:hover > i .curve { animation: ask-draw-2 0.9s var(--glide) backwards; } .tutor-open:hover:not(.busy) > i .ball { animation: ask-climb-2 0.9s var(--glide) backwards; } }
+@keyframes ask-draw { from { stroke-dashoffset: 1; } } @keyframes ask-draw-2 { from { stroke-dashoffset: 1; } }
+@keyframes ask-climb { 0% { translate: -15.5px 10.3px; } 25% { translate: -11.5px 8.8px; } 50% { translate: -8.9px 5.4px; } 75% { translate: -6.3px 1.9px; } } @keyframes ask-climb-2 { 0% { translate: -15.5px 10.3px; } 25% { translate: -11.5px 8.8px; } 50% { translate: -8.9px 5.4px; } 75% { translate: -6.3px 1.9px; } } .tutor-open.loads .slope { width: 36px; height: 16px; }
+.tutor-open.fresh::before { content: ""; position: absolute; top: 1px; right: 1px; width: 14px; height: 14px; border: 2px solid var(--paper); border-radius: 50%; background: var(--brand-orange); }
+.tutor-open:not(.loads) > span { position: absolute; right: calc(100% + 12px); padding: 8px 13px; border-radius: 10px; color: var(--paper); background: var(--ink); opacity: 0; translate: 6px 0; pointer-events: none; transition: opacity 0.2s, translate 0.3s var(--glide); }
+.tutor-open:not(.on):focus-visible > span { opacity: 1; translate: 0; } @media (hover: hover) { .tutor-open:not(.on):hover > span { opacity: 1; translate: 0; } }
+.tutor-open.loads span:not(.digits, .digits *) { display: none; }
+@media (min-width: 900px) { .doc:has(.tutor-open:not(.on)) > .wrap { width: min(1208px, 100% - 84px); margin-inline: auto max(84px, 50% - 604px); } }
+/* Phones and tablets have no margin, so there it stands at the end of the dock, which makes place for it and takes it along. */
+@media (max-width: 899px) {
+  .doc { --line: min(600px, 100% - 36px); --ask: 56px; }
+  .tutor-open, .tutor-open.loads { align-self: flex-start; bottom: 16px; width: var(--ask); height: 56px; margin: -56px 0 0 calc(50% + var(--line) / 2 - var(--ask)); }
+  .tutor-open:not(.loads) > span { display: none; }
+  .doc:has(.tutor-open:not(.on)) .dock { align-self: flex-start; width: calc(var(--line) - var(--ask) - 8px); margin-left: calc(50% - var(--line) / 2); }
   .dock.away ~ .tutor-open { opacity: 0; translate: 0 80px; pointer-events: none; }
 }
 @media (max-width: 640px) { .doc { --line: calc(100% - 24px); } }
@@ -1707,7 +1725,8 @@ body:has(#tutor) .tutor-load { display: none; }
   [data-tutor="over"] body { overflow: hidden; }
 }
 @media (max-height: 640px) { .tutor-banner { height: 84px; } }
-@media (max-height: 520px) { .tutor-banner { height: 0; } .tutor-open.tutor-open { height: 48px; bottom: 6px; margin-top: -48px; } .tutor { inset-block: 6px; } }
+@media (max-height: 520px) { .tutor-banner { height: 0; } .tutor { inset-block: 6px; } }
+@media (max-height: 520px) and (max-width: 899px) { .tutor-open.tutor-open { height: 48px; bottom: 6px; margin-top: -48px; } }
 
 /* Log in, sign up and the account: components/Entry.tsx, Account.tsx and Fit.tsx. */
 .entry { min-height: 100svh; display: grid; align-items: center; padding: 76px max(24px, 50% - 580px) 24px; }
@@ -1738,14 +1757,16 @@ body:has(#tutor) .tutor-load { display: none; }
 [data-in] .nav .out { visibility: hidden; }
 /* The main page: the theme is only its icon there, and the account stands last, where people look for it. */
 .nav:has(.join) .theme { order: 1; width: 44px; padding: 0; justify-content: center; } .nav:has(.join) .theme span { display: none; } .nav:has(.join) .who { order: 2; } .nav .join { order: 3; }
-.nav a.who { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; white-space: nowrap; }
-.who.on span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--quiet); color: var(--ink); font-size: 14px; font-weight: 500; transition: background 0.3s; }
+.nav a.who { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 7px; white-space: nowrap; }
 /* Logged in, the main page shows the account as a button with the name (the user asked for this). */
 .nav:has(.who.main) .theme { order: 1; width: 44px; padding: 0; justify-content: center; } .nav:has(.who.main) .theme span { display: none; }
-.nav a.who.main { order: 2; min-height: 48px; padding: 0 20px 0 6px; gap: 11px; font-size: 16px; color: var(--ink); } .who.main b { max-width: 9em; overflow: hidden; text-overflow: ellipsis; font-weight: 500; line-height: 1.4; }
-.who.main span { width: 36px; height: 36px; background: var(--brand-blue); color: #fff; font-size: 16px; } .who.main:hover span { background: var(--brand-blue); }
-.menu .menu-home[href^="/login"], .menu .menu-home[href="/account"] { display: none; }
-@media (hover: hover) { .entry-links a:hover, .entry-links button:hover:not(:disabled) { text-decoration-color: currentColor; } .entry-show:hover { color: var(--ink); } .who.on:hover span { background: var(--quiet-hover); } }
+.nav a.who.main { order: 2; min-height: 48px; padding: 0 20px 0 9px; gap: 13px; font-size: 16px; color: var(--ink); } .who.main b { max-width: 9em; overflow: hidden; text-overflow: ellipsis; font-weight: 500; line-height: 1.4; }
+.face { position: relative; flex: none; display: grid; place-items: center; border-radius: 50%; width: 30px; height: 30px; background: radial-gradient(circle at 32% 18%, rgb(255 255 255 / 0.5), transparent 55%), linear-gradient(150deg, var(--launch-ink), var(--launch-deep)); color: var(--launch-line); font-size: 15px; font-weight: 600; box-shadow: 0 2px 8px -2px var(--launch-glow); }
+.who-ring { position: absolute; inset: -5px; width: 40px; height: 40px; overflow: visible; fill: none; stroke-width: 2; stroke-linecap: round; } .who-ring > circle { stroke: var(--edge); stroke-opacity: 0.45; } .who-ring .run { stroke: var(--brand-blue); stroke-opacity: 1; stroke-dasharray: var(--at) 1; stroke-dashoffset: 0; rotate: -90deg; transform-origin: 22px 22px; transition: stroke-dasharray 1.1s var(--glide); }
+.who-ring g { transform-origin: 22px 22px; rotate: calc(var(--at) * 360deg); transition: rotate 1.1s var(--glide); } .who-ring .ball { fill: var(--brand-orange); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { :is(.who, .menu-home):hover .who-ring g { animation: who-lap 1.1s var(--glide); } } @keyframes who-lap { to { rotate: calc(var(--at) * 360deg + 360deg); } }
+.menu .menu-home[href^="/login"], .menu .menu-home[href="/account"] { display: none; } .menu .menu-home[href="/account"] { align-items: center; justify-content: flex-start; gap: 14px; padding-left: 19px; }
+@media (hover: hover) { .entry-links a:hover, .entry-links button:hover:not(:disabled) { text-decoration-color: currentColor; } .entry-show:hover { color: var(--ink); } }
 @media (prefers-reduced-motion: reduce) { .entry-step, .entry-cells b { animation: none; } }
 @media (max-width: 900px) {
   .entry { padding: 84px 24px 56px; } .entry-in { grid-template-columns: minmax(0, 440px); justify-content: center; gap: 14px; min-height: 0; } .entry-side { min-height: 170px; }
@@ -1761,8 +1782,49 @@ body:has(#tutor) .tutor-load { display: none; }
 [data-lite] .swap-in { animation: none; }
 @media (max-width: 480px) { .nav:has(.join) { gap: 8px; } .nav .join { padding: 0 16px; } }
 @media (max-width: 350px) { .nav:has(.join) .who { display: none; } }
-/* Phones and tablets don’t get the tutor (lib/power.ts). */
-[data-phone] :is(.tutor, .tutor-open, .tutor-dim, .tutor-load) { display: none; }
+/* Phones and tablets get the tutor only with an own key, so nothing is downloaded there (lib/power.ts). */
+[data-phone] .tutor-load { display: none; }
+/* The own key: components/TutorKey.tsx, in the chat and on the page of the learner. */
+.key { display: grid; justify-items: start; gap: 14px; max-width: 460px; } .tutor .key { margin-top: 18px; }
+.key-text { color: var(--soft); font-size: 15px; text-wrap: pretty; } .key-text.small { font-size: 14px; }
+.key-field { width: 100%; } .key-field .pick + .key-text { margin-top: 10px; }
+.key-label { min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; } .key-label a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration-color: var(--edge); text-underline-offset: 4px; }
+.key .entry-box input.key-in { height: 48px; font-size: 16px; } .key-in:not(:placeholder-shown) { -webkit-text-security: disc; }
+.key .tick { min-height: 44px; font-size: 15px; }
+.key-bad { color: var(--bad); font-size: 15px; } .key-good { color: var(--good); font-size: 15px; } :is(.key-bad, .key-good):empty { display: none; }
+.key-text a { color: var(--ink); text-decoration-color: var(--edge); text-underline-offset: 4px; }
+.key-list { list-style: none; width: 100%; margin: 0; padding: 0; } .key-list li + li { background: linear-gradient(90deg, var(--rule), transparent) top / 100% 1px no-repeat; } .key-list li > div:first-child:not(.key-sure) { display: flex; align-items: center; gap: 10px; }
+.key-list :is(li > button, li > a, li > div > button:first-child) { flex: 1; min-width: 0; width: 100%; min-height: 64px; padding: 9px 0; display: flex; align-items: center; gap: 13px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: opacity 0.3s; } .key-list :is(li > button, li > a, li > div > button:first-child):active { opacity: 0.55; }
+.key-list :is(button, a) > span:not(.key-tag) { flex: 1; min-width: 0; line-height: 1.35; } .key-list strong { display: block; font-size: 16px; font-weight: 500; } .key-list strong + span { color: var(--soft); font-size: 14px; } .key-list strong + .key-bad { color: var(--bad); } .key-list strong + .key-good { color: var(--good); }
+.key-list button > i { flex: none; width: 20px; height: 20px; border: 1.5px solid var(--edge); border-radius: 50%; transition: border 0.3s var(--glide); } .key-list .on button > i { border: 6px solid var(--brand-blue); }
+.key-tag { flex: none; min-height: 34px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid var(--edge); border-radius: 99px; background: none; color: var(--soft); font: inherit; font-size: 14px; cursor: pointer; position: relative; transition: color 0.3s, border-color 0.3s; } button.key-tag::before { content: ""; position: absolute; inset: -6px; } button.key-tag:active { opacity: 0.55; }
+.key-side { display: grid; gap: 22px; } .key-side > .key-text { margin-bottom: -14px; } .key-side h4 { margin: 0 0 2px; color: var(--soft); font-size: 14px; font-weight: 400; } .key-side .tick { margin-top: 6px; gap: 13px; } .key-side .tick input { width: 20px; height: 20px; border-radius: 6px; } .key-side .tick input::before { width: 5px; height: 9px; margin-top: -2px; }
+/* A page behind the list has its own way back, and one is enough. */
+.tutor:has(.key-head) > header button[aria-label="Back to the chat"], .tutor-choice:has(.key-head) > .btn { display: none; } .key-sure { padding: 14px 0; } .key-list strong + span:empty, .tutor-who small:empty { display: none; }
+.key-more { width: 100%; margin: 0; } .key-more summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; color: var(--soft); font-size: 14px; list-style: none; transition: color 0.3s; } .key-more summary::-webkit-details-marker { display: none; } .key-more .key-way { transition: rotate 0.3s var(--glide); } .key-more[open] .key-way { rotate: 180deg; } .key-more p + p { margin-top: 8px; } .key-more .btn { margin-top: 12px; } @media (hover: hover) { .key-more summary:hover { color: var(--ink); } }
+.key-side { width: 100%; } .key > .pick, .key-field .pick { width: 100%; flex-wrap: nowrap; } .key :is(.key-field, .key) .pick button, .key > .pick button { flex: 1 1 0; min-height: 42px; white-space: nowrap; }
+.tutor .tutor-choice { gap: 20px; padding-top: 12px; } .tutor .tutor-choice .key { margin: 0; max-width: none; } .tutor-choice > .btn { flex: none; width: 100%; margin-top: auto; }
+.tutor-tool.back { margin: 0 4px 0 -12px; }
+.tutor-moved { margin-bottom: 8px; padding-left: 12px; border-left: 2px solid var(--brand-blue); color: var(--soft); font-size: 14px; }
+.tutor-acts button ~ small { margin-left: auto; font-size: 13px; }
+.tutor-who { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 -8px; } .tutor-who small { flex: none; padding-right: 8px; color: var(--soft); font-size: 13px; }
+.tutor-who button { min-width: 0; min-height: 44px; padding: 0 8px; display: flex; align-items: center; gap: 7px; border: 0; border-radius: 99px; background: none; color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.3s, opacity 0.3s, scale 0.5s var(--glide); } .tutor-who button:active { scale: 0.96; opacity: 0.7; transition-duration: 0.12s; }
+.tutor-who button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .tutor-who button svg { width: 17px; height: 17px; color: var(--soft); } @media (hover: hover) { .tutor-who button:hover { background: var(--quiet); } }
+.board-tutor .key { max-width: 640px; gap: 18px; } .board-tutor .key > .pick { max-width: 360px; } .board-tutor .board-sum { padding: 6px 0 14px 33px; } @media (max-width: 640px) { .board-tutor .board-sum { padding-left: 0; } }
+/* Each service is a card of its own, and the switch between its models is small, below a line (the user asked for both). */
+.key-cards { display: grid; gap: 8px; margin-top: 6px; } .key-side .key-cards + .tick { margin-top: 16px; } .key-list.key-cards > li { position: relative; padding: 0 14px 0 16px; border-radius: 18px; background: var(--quiet); transition: background 0.3s; }
+.key-cards :is(li > button, li > div > button:first-child) { min-height: 58px; padding: 7px 0; } .key-side .key-text + .key-cards, .key-text + section > .key-cards { margin-top: 0; }
+.key-mine { margin-left: 33px; padding: 12px 0 14px; background: linear-gradient(90deg, var(--rule), transparent) top / 100% 1px no-repeat; }
+.key-side :is(.key-mine .key-field, .key-place) .pick { width: fit-content; padding: 3px; } .key-side :is(.key-mine .key-field, .key-place) .pick button { flex: none; min-height: 34px; padding: 0 14px; font-size: 14px; } .key-side :is(.key-mine .key-field, .key-place) .pick button::before { content: ""; position: absolute; inset: -5px 0; }
+.key-way { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .tutor .key-way { width: 16px; height: 16px; }
+.key-head { display: flex; align-items: center; gap: 12px; } .key-head strong { font-size: 18px; font-weight: 500; } .key .key-head .btn, .tutor .key .key-head .btn { width: 44px; margin: 0; padding: 0; display: grid; place-items: center; }
+@media (hover: hover) { .key-list :is(button, a):hover .key-way { stroke: var(--ink); } .key-list button:hover > i { border-color: var(--brand-blue); } .key-tag:hover, .key-list button:hover > .key-tag { color: var(--ink); border-color: var(--ink); } }
+.key-found strong { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; font-size: 16px; font-weight: 500; } .key-found strong::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.key-place .key-label { justify-content: flex-start; gap: 0; } .key-side .key-place h4 { margin: 0; } .key-i { width: 44px; height: 44px; margin-left: -6px; display: grid; place-items: center; border: 0; background: none; color: var(--soft); cursor: pointer; transition: color 0.3s; } .key-i svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; } .key-i[aria-expanded="true"] { color: var(--ink); } @media (hover: hover) { .key-i:hover { color: var(--ink); } } .key-place .pick { width: 100%; flex-wrap: nowrap; } .key-place .pick button { flex: 1 1 0; min-height: 42px; white-space: nowrap; } #key-why { margin-top: 14px; } #key-why p + p { margin-top: 8px; } #key-why b { color: var(--ink); font-weight: 500; } .key-place > [role="status"]:not(:empty) { margin-top: 10px; }
+.key-row { display: flex; flex-wrap: wrap; gap: 8px; } .key-text + .key-row { margin-top: 12px; } .key .btn { min-height: 44px; } .key .btn.bad { color: var(--bad); }
+.key > .btn, .tutor .key > .btn { width: 100%; margin: 0; } .tutor .key-row .btn { width: auto; margin: 0; padding: 0 18px; }
+.key-other { min-height: 44px; margin: -8px auto; padding: 0 12px; border: 0; background: none; color: var(--soft); font-size: 15px; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; transition: color 0.3s; } .key-other:hover { color: var(--ink); }
+.tutor-log[hidden] { display: none; } .tutor-tool[aria-pressed="true"] { color: var(--ink); background: var(--quiet); }
 .tutor-two > :only-child { grid-column: 1 / -1; }
 
 /* The page of the learner: components/Board.tsx. Tabs, and below them one card of glass with the open section. */
@@ -1822,5 +1884,5 @@ body:has(#tutor) .tutor-load { display: none; }
   .board > .pick { width: 100%; flex-wrap: nowrap; } .board > .pick button { flex: 1 1 auto; padding: 0 6px; } .board-head { flex-wrap: wrap; }
   .board-list > div { grid-template-columns: 72px minmax(0, 1fr); gap: 0 12px; }
 }
-@media (max-width: 480px) { .nav:has(.who.main) { gap: 10px; } .who.main b { max-width: calc(100vw - 284px); } }
-@media (max-width: 350px) { .nav a.who.main { padding: 0 6px; } .who.main b { display: none; } }
+@media (max-width: 480px) { .nav:has(.who.main) { gap: 10px; } .who.main b { max-width: calc(100vw - 289px); } }
+@media (max-width: 350px) { .nav a.who.main { padding: 0 9px; } .who.main b { display: none; } }

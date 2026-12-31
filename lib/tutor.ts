@@ -1,17 +1,23 @@
-/** The tutor: a language model that runs in the learner’s browser. This file holds the conversation, so it goes on when the lesson changes. */
+/** The tutor: a language model that runs in the learner’s browser, or one that the learner reaches with their own key (lib/keys.ts). This file holds the conversation, so it goes on when the lesson changes. */
+import * as keys from "./keys";
+import { added, align, keep, pending, remove as removeKey, where, type Saves } from "./key-sync";
 import { discard, forget, home, model, pick, refuse, type No } from "./tutor-model";
 import { phone } from "./power";
 import { about, choose, hint, see, tokens, type Screen } from "./screen";
 
 /** In tokens: all that the model can hold, and the parts kept free for its thoughts and its answer. */
-const ROOM = 3072, THINK = 1000, ANSWER = 450, KEY = "tutor-here", WANT = "tutor-want", PART = "tutor-at", RUN = "tutor-run", REST = 10 * 60_000;
+const ROOM = 3072, THINK = 1000, ANSWER = 450, KEY = "tutor-here", WANT = "tutor-want", PART = "tutor-at", RUN = "tutor-run", USE = "tutor-use", REST = 10 * 60_000;
 
-export type Turn = { id: number; q: string; marked: string; topic: string; thought: string; a: string; state: "wait" | "think" | "write" | "done" | "stopped" | "failed"; start: number; thinking: number; /** The hint of an exercise comes from the lesson, not from the model. */ lesson?: boolean; /** The section of the lesson that the question is about. */ part?: string };
+export type Turn = { id: number; q: string; marked: string; topic: string; thought: string; a: string; state: "wait" | "think" | "write" | "done" | "stopped" | "failed"; start: number; thinking: number; /** The hint of an exercise comes from the lesson, not from the model. */ lesson?: boolean; /** The section of the lesson that the question is about. */ part?: string; /** Answered with the learner’s own key. */ own?: boolean; /** Why there is no answer, in words for the learner. */ trouble?: string; /** Another key had to answer. */ moved?: string };
 /** unable: this device can’t run the model smoothly (`no` says why), so only the hints of the lesson are left. space: the storage was full during the download. ask: the model isn’t here yet. load: it comes from the internet. wake: it is here and gets ready. */
 export type Phase = "ask" | "load" | "wake" | "ready" | "unable" | "space" | "failed";
-export type Tutor = { open: boolean; phase: Phase; at: number; left: number | null; turns: Turn[]; /** The first look at the device is done. */ known: boolean; /** Why this device doesn’t get the tutor. */ no: No | null; /** The browser reports little free space. */ tight: boolean; /** A model or a part of it lies here. */ kept: boolean; /** The download waits for the connection. It goes on by itself. */ stuck: boolean; /** The download has ended, and nobody has opened the tutor since. */ fresh: boolean };
+export type Tutor = { open: boolean; phase: Phase; at: number; left: number | null; turns: Turn[]; /** The first look at the device is done. */ known: boolean; /** Why this device doesn’t get the tutor. */ no: No | null; /** The browser reports little free space. */ tight: boolean; /** A model or a part of it lies here. */ kept: boolean; /** The download waits for the connection. It goes on by itself. */ stuck: boolean; /** The download has ended, and nobody has opened the tutor since. */ fresh: boolean; /** A phone or tablet: only an own key works there. */ phone: boolean; /** What we may know about the learner’s own keys, and the one that answers. */ keys: keys.Note[]; key: keys.Note | null; /** The tutor may change to a key that costs money. */ paid: boolean; /** Where the keys are saved. */ saves: Saves; /** What is left at OpenRouter. */ spare: keys.Left | null; /** What the learner chose. It counts only while there is a key. */ use: "own" | "ours"; /** The way back from OpenRouter: “wait”, or what went wrong. */ link: string };
 
-const first: Tutor = { open: false, phase: "ask", at: 0, left: null, turns: [], known: false, no: null, tight: false, kept: false, stuck: false, fresh: false };
+const first: Tutor = { open: false, phase: "ask", at: 0, left: null, turns: [], known: false, no: null, tight: false, kept: false, stuck: false, fresh: false, phone: false, keys: [], key: null, paid: false, saves: "", spare: null, use: "own", link: "" };
+/** The answers come from the learner’s own key. */
+export const own = (s: Tutor = now) => !!s.key && (alone(s) || s.use === "own");
+/** Our own model can’t run here, so nothing shows it. If a part of it is still saved, the learner has to be able to delete it. */
+export const alone = (s: Tutor = now) => s.phone || (!!s.no && !s.kept);
 let now = first, worker: Worker | null = null, count = 0, began = 0, from = 0, rest = 0, frame = 0;
 let job: { id: number; screen: Screen | null; room: number; raw: string; think: boolean } | null = null;
 const seen = new Map<number, Screen | null>(), all = new Set<() => void>();
@@ -30,8 +36,11 @@ const mark = (is: boolean) => { try { if (is) localStorage.setItem(KEY, model.id
 export function open() {
   clearTimeout(rest); put({ open: true, fresh: false, ...(now.phase === "ask" && !here() ? { at: Number(stored(PART)) || 0 } : {}) });
   // Once downloaded, it wakes up by itself. The download itself always waits for a click.
-  if (!worker && now.phase !== "unable") { if (here()) wake(); else void look(); }
+  if (own()) void look(); void align();
+  if (!worker && !own() && !now.phone && now.phase !== "unable") { if (here()) wake(); else void gauge(); }
 }
+/** Looks at the device without waking the model up, so that a list shows our model only where it runs. */
+export function sense() { if (!worker && !now.phone && !now.known && now.phase === "ask" && !here()) void gauge(); }
 /** Whether the model runs smoothly here. If not, nothing is downloaded and nothing wakes up. */
 async function able() {
   if (phone()) return false;
@@ -42,9 +51,9 @@ async function able() {
   put({ known: true, tight: !!space }); return true;
 }
 const off = (no: No) => { store(WANT, null); drop(); put({ phase: "unable", no, known: true, stuck: false, kept: here() || !!stored(PART), turns: now.turns.filter((t) => t.state !== "wait") }); };
-async function look() { if ((await able()) && !worker && now.phase === "space") put({ phase: "ask" }); }
+async function gauge() { if ((await able()) && !worker && now.phase === "space") put({ phase: "ask" }); }
 /** Measures the device again, for example with the charger connected or without a heavy game beside it. */
-export function recheck() { forget(); put({ phase: "ask", no: null, known: false }); if (here()) wake(); else void look(); }
+export function recheck() { forget(); put({ phase: "ask", no: null, known: false }); if (here()) wake(); else void gauge(); }
 /** Gives the space of the model back on a device that can’t use it. */
 export function free() { mark(false); store(WANT, null); store(PART, null); put({ kept: false, at: 0 }); gone = discard().catch(() => {}); }
 
@@ -78,7 +87,8 @@ export function close() {
 }
 function drop() {
   worker?.terminate(); worker = null; job = null; runs(false); cancelAnimationFrame(eye);
-  if (now.turns.some((t) => t.state === "think" || t.state === "write")) put({ turns: now.turns.map((t) => (t.state === "think" || t.state === "write" ? { ...t, state: "failed" } : t)) });
+  const ours = (t: Turn) => !t.own && (t.state === "think" || t.state === "write");
+  if (now.turns.some(ours)) put({ turns: now.turns.map((t) => (ours(t) ? { ...t, state: "failed" } : t)) });
 }
 
 function start(type: "download" | "wake") {
@@ -103,19 +113,24 @@ export function load() {
 /** After a reload or on the next visit, a download goes on by itself, unless the learner paused it. */
 export function resume() {
   // What an earlier version of the site has downloaded to a phone only takes its space.
-  if (phone()) { if (here() || stored(WANT) || stored(PART)) free(); return; }
+  const read = () => put({ phone: phone(), ...held(), use: stored(USE) === "ours" ? "ours" : "own" }); read(); void keys.sweep();
+  const way = keys.returned(); if (way) { put({ link: "wait", open: true }); way.then((id) => { put({ link: "" }); turnTo("own"); void added(id); }, (e) => put({ link: e instanceof keys.Fault ? e.message : "Something went wrong. Try again." })); }
+  // Another tab, or logging out, changed the key.
+  const other = (e: StorageEvent) => { if (e.key === null || e.key.startsWith("tutor-key") || e.key === USE) read(); };
+  addEventListener("storage", other); const login = () => void align(true); addEventListener("tutor-key", read); addEventListener("tutor-login", login); const online = () => { if (pending()) login(); }; addEventListener("online", online); const leave = () => { removeEventListener("storage", other); removeEventListener("tutor-key", read); removeEventListener("tutor-login", login); removeEventListener("online", online); };
+  if (phone()) { if (here() || stored(WANT) || stored(PART)) free(); return leave; }
   addEventListener("pagehide", () => runs(false));
   if (stored(WANT) && !here()) load();
   // Another tab paused the download, so this one stops as well.
   const heard = (e: StorageEvent) => { if (e.key === KEY && !e.newValue) return empty(); if (e.key === PART && !e.newValue && !here() && now.at < 1) return empty(); if (e.key === WANT && !e.newValue && now.phase === "load" && !here()) { drop(); put({ phase: "ask", stuck: false }); } };
-  addEventListener("storage", heard); return () => removeEventListener("storage", heard);
+  addEventListener("storage", heard); return () => { leave(); removeEventListener("storage", heard); };
 }
 /** Stops the download. The parts that have arrived stay, so it goes on from there. */
 export function pause() { store(WANT, null); drop(); put({ phase: "ask", stuck: false }); }
 let gone: Promise<void> = Promise.resolve();
 function empty() {
   drop(); put({ phase: "ask", at: 0, left: null, stuck: false, known: false, turns: now.turns.filter((t) => t.state !== "wait") });
-  gone = discard().catch(() => {}); void gone.then(look);
+  gone = discard().catch(() => {}); void gone.then(gauge);
 }
 /** Ends the download and gives its space back. Other tabs hear it, too. */
 export function cancel() { if (here()) return; store(WANT, null); store(PART, null); empty(); }
@@ -129,7 +144,7 @@ export const seenIt = () => put({ fresh: false });
 /** The download has ended. The model wakes up only if somebody waits for it, because it takes a lot of memory. */
 function arrived() {
   mark(true); store(WANT, null); store(PART, null); drop();
-  const asked = now.open || now.turns.some((t) => t.state === "wait"); put({ phase: "ask", at: 1, stuck: false, fresh: !asked }); if (asked) wake();
+  const asked = !own() && (now.open || now.turns.some((t) => t.state === "wait")); put({ phase: "ask", at: 1, stuck: false, fresh: !asked }); if (asked) wake();
 }
 
 function hear(m: { type: string; id?: number; at?: number; got?: number; all?: number; stuck?: boolean; full?: boolean; text?: string; end?: string; long?: boolean; first?: number; rate?: number }) {
@@ -141,7 +156,7 @@ function hear(m: { type: string; id?: number; at?: number; got?: number; all?: n
     put({ at, left: gone > 4 && speed > 0 ? (1 - at) / speed : null });
   } else if (m.type === "here") arrived();
   else if (m.type === "ready") { runs(false); put({ phase: "ready" }); next(); }
-  else if (m.type === "missing") { mark(false); store(PART, null); drop(); put({ phase: "ask", at: 0, known: false }); void look(); }
+  else if (m.type === "missing") { mark(false); store(PART, null); drop(); put({ phase: "ask", at: 0, known: false }); void gauge(); }
   else if (m.type === "failed") { console.warn("Tutor:", m.text); drop(); store(WANT, null); put({ phase: m.full ? "space" : "failed", stuck: false }); }
   else if (!job || m.id !== job.id) return;
   else if (m.type === "text") { job.raw += m.text; frame ||= requestAnimationFrame(show); }
@@ -194,6 +209,7 @@ export async function ask(q: string, marked = "") {
     const h = await hint();
     if (h) return put({ turns: [...now.turns, { ...t, state: "done", lesson: true, a: `I won’t give the answer away, but this hint for **${h.name}** helps:\n${h.text}\nTry it. If it isn’t right yet, the exercise shows you what went wrong.` }] });
   }
+  if (own()) { put({ turns: [...now.turns, { ...t, own: true, state: "think", start: performance.now() }] }); return void far(t, screen); }
   if (now.phase === "unable") return put({ turns: [...now.turns, { ...t, state: "done", lesson: true, a: "This exercise has no hint. Try it, and it shows you what went wrong." }] });
   seen.set(t.id, screen); put({ turns: [...now.turns, t] });
   if (now.phase === "ask" && here()) wake();
@@ -201,9 +217,51 @@ export async function ask(q: string, marked = "") {
 }
 export function stop() {
   const t = now.turns.find(live); if (!t) return;
-  if (job?.id === t.id) { worker?.postMessage({ type: "stop" }); }
+  if (mine?.id === t.id) mine.end.abort(); else if (job?.id === t.id) worker?.postMessage({ type: "stop" });
   edit(t.id, { state: "stopped" });
 }
+/** Asks the provider of the learner’s own key. */
+let mine: { id: number; end: AbortController } | null = null;
+async function far(t: Turn, screen: Screen | null) {
+  const end = new AbortController(), got = { a: "", thought: "" }; mine = { id: t.id, end }; let soon = 0;
+  const past = now.turns.filter((x) => x.id !== t.id && x.topic === t.topic && x.a && !x.lesson && x.state === "done").slice(-3).flatMap((x): keys.Line[] => [{ role: "user", content: x.q }, { role: "assistant", content: x.a.slice(0, 2000) }]);
+  /** The question, if it still waits for this answer. */
+  const still = () => now.turns.find((x) => x.id === t.id && live(x));
+  const show = () => { cancelAnimationFrame(soon); soon = 0; const x = still(); if (!x) return; const a = got.a.replace(/<think>[\s\S]*?(<\/think>|$)/, "").trim(); edit(t.id, { a, thought: got.thought.trim(), state: a ? "write" : "think", thinking: a && x.thinking ? x.thinking : performance.now() - x.start }); };
+  let trouble = "The model sent no answer. Ask again.";
+  const system = keys.rules(screen, screen ? choose(screen, `${t.q} ${t.marked}`, 6000) : "", t.marked), first = now.key!, tried: Parameters<typeof keys.after>[0] = [];
+  for (let n: keys.Note | undefined = first; n; ) {
+    try { await keys.answer(n, system, [...past, { role: "user", content: t.q }], end.signal, (text, thought) => { got[thought ? "thought" : "a"] += text; soon ||= requestAnimationFrame(show); }); show(); if (still()?.a) edit(t.id, { state: "done" }); break; }
+    catch (e) {
+      show(); trouble = e instanceof keys.Fault ? e.message : "The connection broke. Ask again.";
+      // This key is used up, so the next one answers, and stays the chosen one.
+      let other: keys.Note | undefined; if (e instanceof keys.Fault && e.out && !got.a && still()) { tried.push({ key: n, out: e.out }); other = keys.after(tried); }
+      if (other) { got.thought = ""; keys.choose(other.id); put(held()); edit(t.id, { moved: `${keys.called(first)} is used up, so ${keys.called(other)} answers now.` }); }
+      n = other;
+    }
+  }
+  if (still()) { if (tried.length > 1) { trouble = "None of these keys can answer now. Their limits or credits are used up."; keys.choose(first.id); } edit(t.id, { state: "failed", trouble, moved: undefined }); }
+  if (mine?.id === t.id) mine = null;
+  put(held()); void look();
+}
+const held = () => ({ keys: keys.notes(), key: keys.note(), paid: keys.paid(), saves: where() });
+/** Asks OpenRouter what is left. Without an answer, the last one stays. */
+export async function look() { try { put({ spare: await keys.left() }); } catch {} }
+/** Chooses between our model and the own key. Our model gives its memory back when nobody needs it. */
+export function turnTo(use: Tutor["use"]) {
+  stop(); store(USE, use); put({ use, ...held() });
+  if (own()) { clearTimeout(rest); if (now.phase === "ready" || now.phase === "wake") { drop(); put({ phase: "ask" }); } }
+  else if (now.open) open();
+}
+export async function addKey(who: keys.Who, key: string, brief: boolean, model: string) { await keys.check(who, key); const id = await keys.save(who, key, brief, model); put({ link: "" }); turnTo("own"); void look(); if (!brief) void added(id); }
+export async function dropKey(id: string) { stop(); await removeKey(id); turnTo("own"); }
+export { align as alignKeys, keep as keepKeys };
+export function useKey(id: string) { keys.choose(id); turnTo("own"); }
+export function setModel(id: string, model: string) { keys.change(id, { model }); put(held()); }
+export function allowPaid(is: boolean) { keys.allow(is); put(held()); }
+/** Asks a question once more, with another key or with our model (“ours”). */
+export function askWith(id: number, key: string) { if (key === "ours") turnTo("ours"); else useKey(key); again(id); }
+
 /** Asks the last question once more, about what is on the screen now. */
 export function again(id: number) {
   const t = now.turns.find((x) => x.id === id); if (!t || now.turns.some(live)) return;

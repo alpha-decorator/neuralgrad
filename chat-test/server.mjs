@@ -19,6 +19,8 @@ async function answer(req, res) {
   res.writeHead(r.status, { "Content-Type": "application/json", "Cache-Control": "no-store", "Set-Cookie": r.headers.getSetCookie() }).end(await r.text());
 }
 
+/** The headers for every page (`/*` in public/_headers), also the ones that say what may load. The test page itself loads other libraries. */
+const common = Object.fromEntries(readFileSync(resolve(here, "../public/_headers"), "utf8").split(/\r?\n(?=\/)/).find((b) => b.startsWith("/*")).split(/\r?\n/).slice(1).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()]));
 /** Our own models. They have no place in out/, because one file is up to 200 MB. */
 const models = resolve(here, "../models");
 createServer((req, res) => {
@@ -40,6 +42,6 @@ createServer((req, res) => {
   const base = resolve(root, `.${path.slice(tex ? "/chat-test/katex".length : mine ? "/chat-test".length : 0)}`);
   const file = [base, `${base}.html`, join(base, "index.html")].find((f) => (f === root || f.startsWith(root + sep)) && existsSync(f) && statSync(f).isFile());
   if (!file) { res.writeHead(404).end("Not found"); return; }
-  res.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": "no-cache" });
+  res.writeHead(200, { ...(mine ? {} : common), "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": "no-cache" });
   createReadStream(file).pipe(res);
 }).on("error", (e) => { console.error(e.code === "EADDRINUSE" ? `Port ${port} is in use. Set another one in PORT.` : e.message); process.exit(1); }).listen(port, wifi ? "0.0.0.0" : "127.0.0.1", () => console.log(`Chatbot test: http://localhost:${port}/chat-test/`));

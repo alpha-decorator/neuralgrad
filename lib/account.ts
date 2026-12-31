@@ -1,4 +1,5 @@
 import { empty, merge, same, type Progress } from "./merge";
+import { forget } from "./keys";
 import { restore, snapshot, wipe } from "./place";
 
 /** Sign-in and saved progress. Neon keeps both; the browser talks only to /api/ on this site (worker/index.mjs). Learners without an account never cause a request. */
@@ -28,16 +29,18 @@ const SAYS: Record<string, string> = {
 };
 export class Trouble extends Error { constructor(public code: string) { super(SAYS[code] ?? "Something went wrong. Try again."); } }
 
-async function send<T = { user: User | null; signed: boolean; url?: string }>(path: string, body?: unknown, method = body ? "POST" : "GET"): Promise<T> {
+export async function send<T = { user: User | null; signed: boolean; url?: string }>(path: string, body?: unknown, method = body ? "POST" : "GET"): Promise<T> {
   const text = body ? JSON.stringify(body) : undefined;
   let r: Response; try { r = await fetch(`/api/${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: text, /* A save also arrives when the learner closes the page, if it is small enough for that. The limit of browsers counts bytes, not letters. */ keepalive: method === "PUT" && !!text && new Blob([text]).size < 60_000 }); } catch { throw new Trouble("OFFLINE"); }
   const d = await r.json().catch(() => ({})); if (!r.ok) throw new Trouble(r.status === 429 ? "TOO_MANY" : d.code ?? (r.status === 404 ? "NOT_READY" : "BUSY")); return d;
 }
 
+/** The own key of the tutor belongs to one person, so it goes when they do. */
+const dropKey = async () => { await forget(); dispatchEvent(new Event("tutor-key")); };
 /** The learner is in. What this browser already has moves into the account, unless it belongs to somebody else. */
 async function enter(user: User) {
-  const owner = get<string>(OWNER); if (owner && owner !== user.id) wipe(); if (owner !== user.id) put(SYNCED, null);
-  put(OWNER, user.id); put(WHO, user); set({ user }); await sync(true);
+  const owner = get<string>(OWNER); if (owner && owner !== user.id) { wipe(); await dropKey(); } if (owner !== user.id) put(SYNCED, null);
+  put(OWNER, user.id); put(WHO, user); set({ user }); dispatchEvent(new Event("tutor-login")); await sync(true);
 }
 const arrive = async () => { const d = await send("auth/get-session"); if (d.signed && d.user) { await enter(d.user); return true; } return false; };
 
@@ -62,7 +65,7 @@ export async function rename(name: string) { await send("auth/update-user", { na
 export async function logOut(anyway = false) {
   if (!anyway) { await sync(); if (state.sync !== "saved" || !state.user) throw new Trouble("BUSY"); }
   try { await send("auth/sign-out", {}); } catch (e) { if (!anyway) throw e; }
-  calm(); wipe(); for (const k of [WHO, OWNER, SYNCED]) put(k, null); set(none);
+  await dropKey(); calm(); wipe(); for (const k of [WHO, OWNER, SYNCED]) put(k, null); set(none);
 }
 
 let soon = 0, due = Infinity, running: Promise<void> | null = null, pulled = 0, failed = 0;

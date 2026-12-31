@@ -2,8 +2,8 @@
 // The model stays in the browser. Nothing that a learner writes leaves their computer.
 import { download } from "./download.js";
 
-// WebLLM comes only when the model wakes up, so a download can also go on without it.
-const library = () => import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js");
+// WebLLM (scripts/copy-python.mjs puts it there; a new version needs its name here) comes only when the model wakes up, so a download can also go on without it.
+const library = () => import("./lib/web-llm-0.2.89.js");
 let engine;
 const place = (home, id) => new URL(`${home}${id}/resolve/main/`, location.origin).href;
 const card = (home, id, room) => { const at = place(home, id); return { model: at, model_id: id, model_lib: `${at}lib.wasm`, required_features: ["shader-f16"], overrides: { context_window_size: room } }; };

@@ -3,15 +3,17 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, 
 import { HINT, ideas, next, type Ideas } from "@/lib/ideas";
 import { rich, settle, type Tex } from "@/lib/rich";
 import { marked as pickMarked, openTopic } from "@/lib/screen";
-import { again, ask, cancel, clear, close, free, load, open, pause, recheck, retry, stop, type Turn } from "@/lib/tutor";
+import { budget, called, title } from "@/lib/keys";
+import { again, alone, ask, askWith, cancel, clear, close, free, load, open, own, pause, recheck, retry, stands, stop, type Turn } from "@/lib/tutor";
 import { model, type No } from "@/lib/tutor-model";
 import { Arrow } from "./Arrow";
 import { TutorBanner, type Mood } from "./TutorBanner";
+import { NO, TutorChoice } from "./TutorKey";
 import { Digits, Slope, time, useTutor } from "./TutorLoad";
 
 const NONE: string[] = [];
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 20 20" aria-hidden><path d={d} /></svg>;
-const CROSS = "M5 5l10 10M15 5 5 15", UP = "M10 16V4.500M5 9.500l5-5 5 5", COPY = "M7.500 7.500V5A1.500 1.500 0 0 1 9 3.500h6A1.500 1.500 0 0 1 16.500 5v6a1.500 1.500 0 0 1-1.500 1.500h-2.500M5 7.500h6A1.500 1.500 0 0 1 12.500 9v6a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 15V9A1.500 1.500 0 0 1 5 7.500Z", TICK = "m4.500 10.500 3.500 3.500 7.500-8", TURN = "M15.500 8A6 6 0 1 0 16 11M16 4v4h-4", BOOK = "M10 5.500C8.500 4.300 6.300 4 3.500 4v11c2.800 0 5 .3 6.500 1.500 1.500-1.200 3.700-1.500 6.500-1.500V4c-2.800 0-5 .3-6.500 1.500Zm0 0v11", PEN = "M11 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16h9a1.500 1.500 0 0 0 1.500-1.500V9M9 11l7-7";
+const CROSS = "M5 5l10 10M15 5 5 15", UP = "M10 16V4.500M5 9.500l5-5 5 5", COPY = "M7.500 7.500V5A1.500 1.500 0 0 1 9 3.500h6A1.500 1.500 0 0 1 16.500 5v6a1.500 1.500 0 0 1-1.500 1.500h-2.500M5 7.500h6A1.500 1.500 0 0 1 12.500 9v6a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 15V9A1.500 1.500 0 0 1 5 7.500Z", TICK = "m4.500 10.500 3.500 3.500 7.500-8", TURN = "M15.500 8A6 6 0 1 0 16 11M16 4v4h-4", BOOK = "M10 5.500C8.500 4.300 6.300 4 3.500 4v11c2.800 0 5 .3 6.500 1.500 1.500-1.200 3.700-1.500 6.500-1.500V4c-2.800 0-5 .3-6.500 1.500Zm0 0v11", KEY = "M10.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0ZM9.500 10.500l7-7M13 7l2.500 2.500", LAPTOP = "M5 4.500h10a1 1 0 0 1 1 1V13H4V5.500a1 1 0 0 1 1-1ZM2.500 15.500h15", DOWN = "m6 8 4 4 4-4", BACK = "M12 4.500 6.500 10l5.500 5.500", PEN = "M11 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16h9a1.500 1.500 0 0 0 1.500-1.500V9M9 11l7-7";
 /** Where the lesson and the tutor stand side by side. Below it, the tutor lies above the lesson. */
 const SIDE = "(min-width: 960px)", PHONE = "(max-width: 640px)";
 /** Goes to a section of the open topic. */
@@ -27,18 +29,20 @@ const Quote = ({ text, tex }: { text: string; tex?: Tex }) => <q dangerouslySetI
 
 /** Opens the tutor. It stands on the line of the dock and leaves with it. */
 export function TutorButton() {
-  const { open: on, phase, at, turns, fresh, stuck } = useTutor(), loads = phase === "load", busy = turns.some((t) => t.state === "think" || t.state === "write");
+  const all = useTutor(), { open: on, phase, at, turns, fresh, stuck } = all, loads = phase === "load" && !own(all), busy = turns.some((t) => t.state === "think" || t.state === "write");
   return (
-    <button id="tutor-open" className={`tutor-open${on ? " on" : ""}${busy || fresh ? " busy" : ""}${loads ? " loads" : ""}`} onClick={open} aria-expanded={on} aria-controls="tutor" aria-label={loads ? `The tutor is ${Math.floor(at * 100)}% here. Open it` : "Ask the tutor about this topic"} tabIndex={on ? -1 : 0}>
-      {loads ? <><Slope at={at} state={stuck ? "stuck" : ""} /><b><Digits n={Math.floor(at * 100)} />%</b><span>{stuck ? "Waiting for the internet" : `${model.size - Math.floor(at * model.size)} MB left`}</span></> : <><svg viewBox="0 0 24 24" aria-hidden>
-        <path d="M12 4.200c4.700 0 8.300 3 8.300 7s-3.600 7-8.300 7c-.9 0-1.800-.1-2.600-.3L5 19.800l.9-3.300C4.500 15.200 3.700 13.300 3.700 11.200c0-4 3.600-7 8.300-7Z" /><circle className="ball" cx="12" cy="11.200" r="2.300" />
-      </svg><span>{fresh ? "The tutor is here" : "Ask the tutor"}</span></>}
+    <button id="tutor-open" className={`tutor-open${on ? " on" : ""}${busy || fresh ? " busy" : ""}${fresh ? " fresh" : ""}${loads ? " loads" : ""}`} onClick={open} aria-expanded={on} aria-controls="tutor" aria-label={loads ? `The tutor is ${Math.floor(at * 100)}% here. Open it` : fresh ? "The tutor is ready. Open it" : "Ask the tutor about this topic"} tabIndex={on ? -1 : 0}>
+      {loads ? <><Slope at={at} state={stuck ? "stuck" : ""} /><b><Digits n={Math.floor(at * 100)} />%</b><span>{stuck ? "Waiting for the internet" : `${model.size - Math.floor(at * model.size)} MB left`}</span></> : <><i aria-hidden><svg viewBox="0 0 40 40">
+        <defs><linearGradient id="tb" x1="0" y1="0" x2="0.700" y2="1"><stop className="tb-a" /><stop offset="1" className="tb-b" /></linearGradient><radialGradient id="to" cx="0.360" cy="0.300" r="0.800"><stop stopColor="#ffc56b" /><stop offset="0.550" stopColor="#ff9123" /><stop offset="1" stopColor="#ef6a10" /></radialGradient></defs>
+        <path className="bubble" d="M20 5.500c8.800 0 15.500 5.700 15.500 13.200S28.800 32 20 32c-1.900 0-3.700-.25-5.300-.75L8.600 34.400c-.7.35-1.450-.25-1.250-1l1.150-5C5.900 26 4.500 22.600 4.500 18.700 4.500 11.200 11.200 5.500 20 5.500Z" /><path className="gleam" d="M8.300 15.600C9.900 11.500 14.300 8.700 20 8.700" />
+        <path className="curve" pathLength="1" d="M11.500 24C18.500 24 17.500 14.500 25 13.900" /><circle className="ball" cx="27" cy="13.700" r="3.500" />
+      </svg></i><span aria-hidden>{fresh ? "The tutor is ready" : "Ask the tutor"}</span></>}
     </button>
   );
 }
 
 /** Thoughts and answer of one question. */
-function Answer({ t, tex, last, able, waits, topic, onAsk, onVisit }: { t: Turn; tex?: Tex; last: boolean; able: boolean; waits: string; topic: string; onAsk: (q: string) => void; onVisit: (part: string) => void }) {
+function Answer({ t, tex, last, able, waits, topic, others, onAsk, onVisit, onKey }: { t: Turn; tex?: Tex; last: boolean; able: boolean; waits: string; topic: string; /** Who else could answer. */ others: { id: string; name: string }[]; onAsk: (q: string) => void; onVisit: (part: string) => void; onKey: () => void }) {
   const [wide, setWide] = useState(false), [copied, setCopied] = useState(false), busy = t.state === "think" || t.state === "write";
   const blocks = useMemo(() => rich(t.state === "write" ? settle(t.a) : t.a, tex), [t.a, t.state, tex]);
   const copy = () => navigator.clipboard.writeText(t.a).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }, () => {});
@@ -46,7 +50,8 @@ function Answer({ t, tex, last, able, waits, topic, onAsk, onVisit }: { t: Turn;
   return (
     <div className="tutor-a" aria-busy={busy}>
       {t.state === "wait" && <p className="tutor-wait">{waits}</p>}
-      {t.start > 0 && t.state !== "wait" && <div className="tutor-mind">
+      {t.moved && <p className="tutor-moved swap-in">{t.moved}</p>}
+      {t.start > 0 && t.state !== "wait" && !(t.trouble && !t.thought) && <div className="tutor-mind">
         <button aria-expanded={wide} onClick={() => setWide(!wide)} disabled={!t.thought}>
           <span className={t.state === "think" ? "shine" : ""}>{t.state === "think" ? (t.thought ? "Thinking" : "Reading the lesson") : t.a && !t.thought ? "Read the lesson" : t.a ? `Thought for ${secs} second${secs === 1 ? "" : "s"}` : "Its thoughts"}</span>
           {t.thought && <Icon d="m5.500 8 4.500 4.500L14.500 8" />}
@@ -54,28 +59,32 @@ function Answer({ t, tex, last, able, waits, topic, onAsk, onVisit }: { t: Turn;
         <div className="tutor-fold" inert={!wide}><div><p>{t.thought}</p></div></div>
       </div>}
       {blocks.map((h, i) => <div key={i} className="tutor-block" dangerouslySetInnerHTML={{ __html: h }} />)}
-      {t.state === "failed" && <p className="tutor-wait">{t.thought && !t.a ? "It thought for too long and found no answer. Ask again, or ask for a smaller step." : able ? "The tutor stopped working. Ask again to restart it." : "The tutor was stopped."}</p>}
+      {t.state === "failed" && <p className="tutor-wait">{t.trouble ?? (t.thought && !t.a ? "It thought for too long and found no answer. Ask again, or ask for a smaller step." : able ? "The tutor stopped working. Ask again to restart it." : "The tutor was stopped.")}</p>}
       {t.state === "stopped" && <p className="tutor-wait">You stopped this answer.</p>}
       {t.state === "done" && t.part && t.topic === topic && !t.lesson && <button className="tutor-from swap-in" onClick={() => onVisit(t.part!)}><Icon d={BOOK} /><span>In the lesson: {t.part.replace(/^[\d.]+\s*/, "")}</span></button>}
       {!busy && t.state !== "wait" && <div className="tutor-acts">
         {t.a && <button onClick={copy}><Icon d={copied ? TICK : COPY} />{copied ? "Copied" : "Copy"}</button>}
         {last && able && !t.lesson && <button onClick={() => again(t.id)}><Icon d={TURN} />Ask again</button>}
+        {t.trouble && <button onClick={onKey}><Icon d={KEY} />Your keys</button>}
+        {last && t.a && !t.lesson && <small>Can be wrong</small>}
         {t.lesson && <small>From the lesson</small>}
       </div>}
+      {last && t.trouble && others.length > 0 && <div className="tutor-more swap-in">{others.map((o) => <button key={o.id} onClick={() => askWith(t.id, o.id)}>Ask {o.name} instead</button>)}</div>}
       {last && able && t.state === "done" && !t.lesson && <div className="tutor-more swap-in">{next(t.q, t.a, t.id).map((q) => <button key={q} onClick={() => onAsk(q)}>{q}</button>)}</div>}
     </div>
   );
 }
 
 /** The state of the model: not here yet, on its way, or not possible. */
-function Setup({ hint, onAsk, onHide }: { hint?: string; onAsk: (q: string) => void; onHide: () => void }) {
+function Setup({ hint, onAsk, onHide, onKey }: { hint?: string; onAsk: (q: string) => void; onHide: () => void; onKey: () => void }) {
   const { phase, at, left, stuck, known, no, tight, kept } = useTutor(), [sure, setSure] = useState(false);
   if (phase === "unable") return (
     <div className="tutor-setup">
       <h3>{NO[no ?? "gpu"][0]}</h3>
       <p>{NO[no ?? "gpu"][1]}</p>
       <p>{hint ? "The hints of the lesson work here, too." : "The lesson itself works as always, with a hint for each exercise."}</p>
-      {hint && <button className="btn" onClick={() => onAsk(hint)}>{hint}</button>}
+      <button className="btn" onClick={onKey}>Use your own API key</button>
+      {hint && <button className="btn quiet" onClick={() => onAsk(hint)}>{hint}</button>}
       {(no !== "memory" || kept) && <div className="tutor-two">{no !== "memory" && <button className="btn quiet" onClick={recheck}>Check again</button>}{kept && <button className="btn quiet" onClick={free}>Free its space</button>}</div>}
     </div>
   );
@@ -96,20 +105,14 @@ function Setup({ hint, onAsk, onHide }: { hint?: string; onAsk: (q: string) => v
       {trip && (sure
         ? <div className="tutor-sure swap-in" role="group" aria-label="Cancel the download"><p>{safe ? `This deletes the ${safe} MB that are here.` : "Nothing has arrived yet."} The next download starts from zero.</p><div className="tutor-two"><button className="btn quiet" autoFocus onClick={() => setSure(false)}>Don’t cancel</button><button className="btn quiet" onClick={() => { setSure(false); cancel(); }}>{safe ? "Delete it" : "Cancel it"}</button></div></div>
         : <button className="tutor-cancel" onClick={() => setSure(true)}>Cancel the download</button>)}
-      {state === "far" && !sure && <p className="tutor-fine">{known ? `${model.size} MB, once. After that it starts in seconds.` : "Checking this device…"}</p>}
+      {state === "far" && !sure && <p className="tutor-fine">{known ? `${model.size} MB, once` : "Checking this device…"}</p>}
+      {state === "far" && !sure && <button className="tutor-cancel" onClick={onKey}>Or use your own API key</button>}
       {state === "far" && tight && <p className="tutor-warn swap-in">This browser reports little free space. The download may stop before the end.</p>}
     </div>
   );
 }
-const NO: Record<No, [string, string]> = {
-  gpu: ["This browser can’t run the chat", "The tutor thinks on your own computer and needs WebGPU for that. A current Chrome, Edge or Brave on a laptop usually has it."],
-  memory: ["This computer is too small for the chat", "The tutor thinks on your own computer and needs more than 4 GB of memory. Here it would slow down everything else."],
-  slow: ["This computer is too slow for the chat", "The tutor thinks on your own graphics chip. On this one, you would wait too long for each answer, and other programs could lag."],
-  lag: ["The chat was too heavy for this computer", "The page began to lag while the tutor was answering, so it was turned off here."],
-  crash: ["The chat was too heavy for this computer", "The page closed while the tutor was running the last time, so it was turned off here."],
-};
 const SAYS: Record<string, [string, string]> = {
-  far: ["A tutor that reads along", "It sees the topic that is open and answers from it. It runs on your own computer, so nothing you write is sent away."],
+  far: ["A tutor that reads along", "It answers from the topic that is open, and runs on your own computer."],
   load: ["The tutor is on its way", "Go anywhere on the site, or to another tab. You can already write your question."],
   stuck: ["The connection is gone", "Nothing is lost. The download goes on by itself, as soon as the internet is back."],
   held: ["The download is paused", "Everything up to here is saved. It goes on from exactly this place."],
@@ -119,7 +122,9 @@ const SAYS: Record<string, [string, string]> = {
 };
 
 export function Tutor() {
-  const { open: on, phase, turns, at, stuck } = useTutor();
+  const all = useTutor(), { open: on, phase, turns, at, stuck, key, link, spare } = all, mine = own(all), weak = alone(all), [asks, setAsks] = useState<"" | "all" | "api">("");
+  // The view of the key: asked for, or the only thing that a phone or a weak computer can offer.
+  const keys = !!asks || !!link || (weak && !key), local = !!key && !weak && on && stands().here, others = [...all.keys.filter((k) => k.id !== key?.id).map((k) => ({ id: k.id, name: called(k) })), ...(local ? [{ id: "ours", name: "NeuralGrad" }] : [])], ready = mine || phase === "ready" || phase === "wake";
   const [starts, setStarts] = useState<Ideas>({ part: "", list: [], words: [], task: false }), visits = useRef(0), asked = useRef<string[]>([]), [text, setText] = useState(""), [topic, setTopic] = useState(""), [marked, setMarked] = useState(""), [tex, setTex] = useState<Tex>();
   const box = useRef<HTMLElement>(null), log = useRef<HTMLDivElement>(null), field = useRef<HTMLTextAreaElement>(null), stick = useRef(true), was = useRef(on);
   const busy = turns.some((t) => t.state === "wait" || t.state === "think" || t.state === "write"), said = turns[turns.length - 1], formula = /\$|\\\(|\\\[/.test(marked + turns.map((t) => t.marked + t.a).join());
@@ -201,41 +206,45 @@ export function Tutor() {
   const pull = (e: PointerEvent) => { const d = drag.current; if (!d) return; const dt = e.timeStamp - d.at; if (dt > 0) d.speed = 0.6 * d.speed + 0.4 * ((e.clientY - d.last) / dt); d.at = e.timeStamp; d.last = e.clientY; box.current!.style.transform = `translateY(${Math.max(0, e.clientY - d.y)}px)`; };
   const drop = (e: PointerEvent) => { const d = drag.current; if (!d) return; drag.current = null; const s = box.current!; s.style.transition = ""; s.offsetHeight; s.style.transform = ""; if (e.type === "pointerup" && (d.last - d.y > s.offsetHeight / 4 || d.speed > 0.4)) shut(); };
 
+  const leave = () => { setAsks(""); if (matchMedia("(pointer: fine)").matches) requestAnimationFrame(() => field.current?.focus({ preventScroll: true })); };
   const waits = phase === "ready" ? "Your question is next." : phase === "wake" ? "The tutor is waking up. Your question is next." : phase === "load" ? "Your question is answered as soon as the tutor is here." : "Your question waits until the tutor is downloaded.";
-  const half = at > 0 && at < 1, scene = phase !== "unable";
-  const mood: Mood = phase === "load" ? stuck ? "stuck" : "load" : phase === "failed" || phase === "space" ? "failed" : phase === "ask" && half ? "held" : phase === "ready" || phase === "wake" ? "rest" : "far";
-  const state = phase === "load" ? stuck ? "Waiting for the internet" : "On its way" : phase === "failed" || phase === "space" ? "Stopped" : phase === "ask" && half ? "Paused" : phase === "wake" ? "Waking up" : said?.state === "think" ? "Thinking" : said?.state === "write" ? "Answering" : phase === "unable" ? "Hints from the lesson" : topic ? `Reads “${topic}”` : "Open a topic to ask about it";
+  const half = at > 0 && at < 1, scene = mine || phase !== "unable";
+  const mood: Mood = mine || keys ? "rest" : phase === "load" ? stuck ? "stuck" : "load" : phase === "failed" || phase === "space" ? "failed" : phase === "ask" && half ? "held" : phase === "ready" || phase === "wake" ? "rest" : "far";
+  const reads = said?.state === "think" ? "Thinking" : said?.state === "write" ? "Answering" : topic ? `Reads “${topic}”` : "Open a topic to ask about it";
+  const state = keys ? "" : mine ? reads : phase === "load" ? stuck ? "Waiting for the internet" : "On its way" : phase === "failed" || phase === "space" ? "Stopped" : phase === "ask" && half ? "Paused" : phase === "wake" ? "Waking up" : phase === "unable" ? "Hints from the lesson" : reads;
   return (
     <>
       <div className="tutor-dim" data-on={on || undefined} onClick={shut} aria-hidden />
-      <aside id="tutor" ref={box} className="tutor airy" data-on={on || undefined} data-scene={scene ? (phase === "ready" || phase === "wake" ? "idle" : "way") : undefined} inert={!on} aria-label="Tutor">
+      <aside id="tutor" ref={box} className="tutor airy" data-on={on || undefined} data-scene={keys ? "key" : scene ? (ready ? "idle" : "way") : undefined} inert={!on} aria-label="Tutor">
         <header onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}>
           <i className="tutor-grip" aria-hidden />
-          <div><strong>Tutor</strong><span key={state} className="swap-in">{state}</span></div>
-          {turns.length > 0 && <button className="tutor-tool" onClick={() => { clear(); field.current?.focus(); }} aria-label="New chat" title="New chat"><Icon d={PEN} /></button>}
+          {asks && !(weak && !key) && <button className="tutor-tool back" autoFocus onClick={leave} aria-label="Back to the chat" title="Back to the chat"><Icon d={BACK} /></button>}
+          <div><strong>{keys ? "Model" : "Tutor"}</strong>{state && <span key={state} className="swap-in">{state}</span>}</div>
+          {turns.length > 0 && !keys && <button className="tutor-tool" onClick={() => { clear(); field.current?.focus(); }} aria-label="New chat" title="New chat"><Icon d={PEN} /></button>}
           <button className="tutor-tool" onClick={shut} aria-label="Close the tutor" title="Close"><Icon d={CROSS} /></button>
         </header>
-        <div className="tutor-log" ref={log} onScroll={(e) => { const l = e.currentTarget; if (performance.now() > glides.current) stick.current = l.scrollHeight - l.scrollTop - l.clientHeight < 60; }} tabIndex={-1}>
+        {keys && <div className="tutor-log tutor-choice swap-in"><TutorChoice api={asks === "api"} onDone={leave} />{!(weak && !key) && <button className="btn" onClick={leave}>Back to the chat</button>}</div>}
+        <div className="tutor-log" hidden={keys} ref={log} onScroll={(e) => { const l = e.currentTarget; if (performance.now() > glides.current) stick.current = l.scrollHeight - l.scrollTop - l.clientHeight < 60; }} tabIndex={-1}>
           {/* The top of the conversation: it scrolls away with the first question, and comes back to whoever scrolls up. */}
           <TutorBanner mood={mood} at={at} words={on ? starts.words : NONE} />
-          {(phase === "ready" || phase === "wake") && !turns.length && <div className="tutor-hello swap-in">
+          {ready && !turns.length && <div className="tutor-hello swap-in">
             <h3 key={starts.part || "none"} className="swap-in">{starts.part ? `Stuck on “${starts.part}”?` : starts.list[0] === HINT ? "Stuck on an exercise?" : "What is unclear?"}</h3>
             <p>Ask anything, or mark a sentence in the lesson.</p>
             <ul key={starts.list.join()}>{starts.list.map((s, i) => <li key={s} style={{ animationDelay: `${i * 60}ms` }}><button onClick={() => put(s)}>{s}<Arrow /></button></li>)}</ul>
           </div>}
           {turns.map((t, i) => <div key={t.id} className="tutor-turn">
             <div className="tutor-q">{t.marked && <Quote text={t.marked} tex={tex} />}<p>{t.q}</p></div>
-            <Answer t={t} tex={tex} last={i === turns.length - 1} able={phase !== "unable"} waits={waits} topic={topic} onAsk={put} onVisit={(p) => { if (matchMedia(PHONE).matches) shut(); visit(p); }} />
+            <Answer t={t} tex={tex} last={i === turns.length - 1} able={mine || phase !== "unable"} others={others} onKey={() => setAsks("api")} waits={waits} topic={topic} onAsk={put} onVisit={(p) => { if (matchMedia(PHONE).matches) shut(); visit(p); }} />
           </div>)}
-          {phase !== "ready" && phase !== "wake" && <Setup hint={starts.task ? HINT : undefined} onAsk={put} onHide={shut} />}
+          {!ready && <Setup onKey={() => setAsks("api")} hint={starts.task ? HINT : undefined} onAsk={put} onHide={shut} />}
         </div>
-        {phase !== "unable" && <form onSubmit={send}>
+        {!keys && (mine || phase !== "unable") && <form onSubmit={send}>
           {marked && <div className="tutor-mark swap-in"><Quote text={marked} tex={tex} /><button type="button" onClick={() => setMarked("")} aria-label="Remove the marked text"><Icon d={CROSS} /></button></div>}
           <div className="tutor-in">
             <textarea ref={field} rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter} placeholder={marked ? "Ask about the marked text" : "Ask about this topic"} aria-label="Your question" enterKeyHint="send" maxLength={1200} />
             <button className="btn" disabled={!busy && !text.trim()} aria-label={busy ? "Stop" : "Send"}><Icon d={UP} /><i className={busy ? "on" : ""} aria-hidden /></button>
           </div>
-          <p className="tutor-fine">{"The tutor can be wrong. Compare it with the lesson."}</p>
+          <div className="tutor-who"><button type="button" onClick={() => setAsks("all")} aria-label={`${mine ? title(key!) : model.name} answers. Change it`}><Icon d={mine ? KEY : LAPTOP} /><span>{mine ? title(key!) : model.name}</span><Icon d={DOWN} /></button><small>{mine && budget(key!, spare)}</small></div>
         </form>}
         <p className="tutor-say" role="status">{said?.state === "think" ? "The tutor is thinking." : said?.state === "done" ? `The tutor answered: ${said.a.slice(0, 600)}` : ""}</p>
       </aside>

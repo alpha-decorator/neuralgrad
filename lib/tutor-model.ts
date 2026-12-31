@@ -1,6 +1,8 @@
-/** The language model of the tutor. There is no smaller one, because it gave wrong answers. */
-export type Model = { id: string; /** The download in MB. */ size: number };
-export const model: Model = { id: "NeuralGrad-1.7B", size: 916 };
+/** The language models of the tutor that run on the learner’s computer, as the chat and the account page list them. There is no smaller one, because it gave wrong answers. */
+export type Model = { id: string; name: string; /** The download in MB. */ size: number };
+export const models: Model[] = [{ id: "NeuralGrad-1.7B", name: "NeuralGrad 1.7B", size: 916 }];
+/** The one that answers. Before a second one is listed, this has to become a choice: `tidy` deletes every other model, and lib/tutor.ts remembers only one download. */
+export const model = models[0];
 /** Where the files are: our public account at Hugging Face, which costs nothing. `chat-test/trim.mjs` makes them. For a model that isn’t there yet, “/models/” takes them from this computer (npm run chat-test). */
 export const home = "https://huggingface.co/neuralgrad/";
 

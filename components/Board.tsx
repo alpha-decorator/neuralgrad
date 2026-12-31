@@ -12,6 +12,7 @@ import { Arrow } from "./Arrow";
 import { Dial } from "./Dial";
 import { firstName, Fit } from "./Fit";
 import { Pick } from "./Pick";
+import { TutorChoice } from "./TutorKey";
 import { useTutor } from "./TutorLoad";
 
 const subjects = groups.flatMap((g) => g.subjects), lessons = subjects.flatMap((s) => [...s.lessons, ...s.deep]), total = lessons.reduce((n, l) => n + l.topics.length, 0);
@@ -129,13 +130,14 @@ function Profile({ user, how }: { user: User; how: string }) {
   );
 }
 
-/** The model lies in this browser and not in the account, so everything here is only about this computer. */
-function Tutor() {
+/** Who answers. Our model lies in this browser. The keys are also saved in the account, unless the learner wants them only here. */
+const Tutor = () => <div className="board-tutor"><TutorChoice><Ours /></TutorChoice></div>;
+function Ours() {
   const { phase, at, no } = useTutor(), [sure, setSure] = useState<"" | "load" | "delete">(""), [gone, setGone] = useState(false);
-  if (phone()) return <p className="board-text">The tutor answers questions about the lesson. It needs a computer, so there is nothing of it on this device.</p>;
+  if (phone()) return <p className="board-text">The tutor answers questions about the lesson. Our own model needs a computer, so it isn’t on this device.</p>;
   const { here, at: kept } = stands(), loads = phase === "load", part = here ? 1 : loads ? Math.max(at, kept) : kept, mb = Math.round(part * model.size);
-  const text = here ? "Ask it about anything in a lesson. It runs in your browser, and your questions stay on this computer." : loads ? "It is on its way. You can go on learning, and it comes along." : part ? "The download is paused. It goes on from here whenever you like."
-    : no ? "This computer can’t run the tutor smoothly. The hints in the lessons work without it." : `The tutor answers questions about the lesson. It runs on your own computer, and needs a download of ${model.size} MB.`;
+  const text = here ? "" : loads ? "It is on its way. You can go on learning." : part ? "The download is paused."
+    : no ? "This computer can’t run the tutor smoothly. The hints in the lessons work without it." : `It needs a download of ${model.size} MB, once.`;
   return (
     <div className={part > 0 || !no ? "board-sum mid" : undefined}>
       {(part > 0 || !no) && <Dial value={part}><strong>{mb}</strong><span>{here ? "MB, ready" : `of ${model.size} MB`}</span></Dial>}

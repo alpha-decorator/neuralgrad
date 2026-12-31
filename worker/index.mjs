@@ -2,6 +2,8 @@
 // It stands between the browser and Neon, so that the session cookie belongs to our own domain: Safari blocks cookies of other domains, and no script can read this one.
 // The addresses are in wrangler.jsonc. They aren’t secret: the database lets each learner see only their own row (db/progress.sql).
 
+import { keys } from "./keys.mjs";
+
 const COOKIE = "__Secure-neon-auth", BIG = 700_000;
 /** Everything that a learner needs. Other parts of Neon Auth, such as its admin functions, can’t be reached from here. */
 const PATHS = {
@@ -63,17 +65,18 @@ async function auth(request, env, url) {
   return say(200, { user: person(data?.user), signed: path === "get-session" ? !!data?.session : !!(data?.token ?? data?.session), url: path === "sign-in/social" ? data?.url : undefined }, [...ours(r), /* Another learner, or nobody: the old pass is void. */ NONE]);
 }
 
-async function progress(request, env) {
+/** Finds the learner’s token for the database, and hands it to `use`, which answers null if the database no longer takes it. */
+async function known(request, env, use) {
   if (!sent(request)) return wrong(401, "SIGNED_OUT");
   const kept = held(request);
-  if (kept) { const r = await rows(request.clone(), env, kept, []); if (r) return r; }
+  if (kept) { const r = await use(request.clone(), env, kept, []); if (r) return r; }
   // The cookie is exchanged for a token of 15 minutes, which tells the database whose row it is.
   const s = await call(env, request, "get-session"), who = s.ok ? await s.json().catch(() => null) : null;
   if (s.status >= 500 || s.status === 429) return wrong(503, "BUSY");
   if (!who?.session) return wrong(401, "SIGNED_OUT", ours(s));
   let token = s.headers.get("set-auth-jwt"); if (!token) { const t = await call(env, request, "token"); token = t.ok ? (await t.json()).token : null; }
   if (!token) return wrong(503, "BUSY");
-  return (await rows(request, env, token, [...ours(s), ...pass(token)])) ?? wrong(503, "BUSY");
+  return (await use(request, env, token, [...ours(s), ...pass(token)])) ?? wrong(503, "BUSY");
 }
 
 /** Reads or writes the learner’s row. Null if the database no longer takes the token. */
@@ -106,7 +109,8 @@ export async function api(request, env) {
   if (request.method !== "GET" && request.headers.get("Origin") !== url.origin) return wrong(403, "INVALID_ORIGIN");
   try {
     if (url.pathname.startsWith("/api/auth/")) return await auth(request, env, url);
-    if (url.pathname === "/api/progress") return await progress(request, env);
+    if (url.pathname === "/api/progress") return await known(request, env, rows);
+    if (url.pathname === "/api/keys") return await known(request, env, (q, e, token, cookies) => keys(q, e, token, cookies, { say, wrong, reach }));
     return wrong(404, "NOT_FOUND");
   } catch (e) { console.error("Neon:", e?.name, e?.message, e?.cause?.code ?? ""); return wrong(503, "BUSY"); }
 }

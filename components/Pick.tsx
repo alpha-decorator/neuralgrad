@@ -20,7 +20,7 @@ export function Pick({ label, items, at, onPick }: { label: string; items: (stri
   return (
     <div className={pill ? "pick slid" : "pick"} role="group" aria-label={label} ref={box}>
       {pill && <i className="pill" style={pill} aria-hidden />}
-      {items.map((t, i) => <button key={t} aria-pressed={at === i} onClick={() => onPick(i)}>{t}</button>)}
+      {items.map((t, i) => <button key={t} type="button" aria-pressed={at === i} onClick={() => onPick(i)}>{t}</button>)}
     </div>
   );
 }

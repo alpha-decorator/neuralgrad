@@ -14,6 +14,7 @@ import { firstName, Fit } from "./Fit";
 import { Pick } from "./Pick";
 import { TutorChoice } from "./TutorKey";
 import { useTutor } from "./TutorLoad";
+import { VoiceSpace } from "./Voice";
 
 const subjects = groups.flatMap((g) => g.subjects), lessons = subjects.flatMap((s) => [...s.lessons, ...s.deep]), total = lessons.reduce((n, l) => n + l.topics.length, 0);
 const count = (n: number, one: string) => `${n.toLocaleString("en")} ${one}${n === 1 ? "" : "s"}`;
@@ -131,7 +132,7 @@ function Profile({ user, how }: { user: User; how: string }) {
 }
 
 /** Who answers. Our model lies in this browser. The keys are also saved in the account, unless the learner wants them only here. */
-const Tutor = () => <div className="board-tutor"><TutorChoice><Ours /></TutorChoice></div>;
+const Tutor = () => <div className="board-tutor"><TutorChoice><Ours /></TutorChoice><VoiceSpace /></div>;
 function Ours() {
   const { phase, at, no } = useTutor(), [sure, setSure] = useState<"" | "load" | "delete">(""), [gone, setGone] = useState(false);
   if (phone()) return <p className="board-text">The tutor answers questions about the lesson. Our own model needs a computer, so it isn’t on this device.</p>;

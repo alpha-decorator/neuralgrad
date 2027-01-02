@@ -105,6 +105,7 @@ Rough estimate: 6 months for ML and deep learning alone. Revisit after the first
 - Code runs in the visitor’s browser for early ML, with Pyodide served from our own site, so it is free and needs no server. Deep learning is still to be decided.
 - File reading is taught in the Move on level of Python, because every ML project starts with it. The Python Deep dive centers on classes and objects, and ends with a small PyTorch, to prepare for the real one.
 - Hosting: Cloudflare Workers (static pages). Accounts and database: Neon, with Google, GitHub and email.
+- Learners can speak their question to the tutor. The speech is turned into text on their own device (TinyASR), after a download of 35 MB.
 - The tutor in the lessons is free for everybody: a small language model runs in the browser and is downloaded from Hugging Face. The download asks first, and can be paused or cancelled. Learners can use their own API keys instead (OpenRouter, Claude, OpenAI, Hugging Face, or another key that the site recognizes; with an account, it is saved there encrypted and works on all their devices, unless they choose “Only this device”), also on phones and tablets.
 
 ## First lesson

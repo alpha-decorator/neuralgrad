@@ -12,6 +12,8 @@ import { TutorBanner, type Mood } from "./TutorBanner";
 import { GiftHello, GiftInvite, GiftSpent } from "./TutorGift"; // GIFT
 import { NO, TutorChoice } from "./TutorKey";
 import { Digits, Slope, time, useTutor } from "./TutorLoad";
+import { Mic, MicSays, useVoice } from "./Voice";
+import { finish, quit } from "@/lib/voice";
 
 const NONE: string[] = [];
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 20 20" aria-hidden><path d={d} /></svg>;
@@ -125,6 +127,7 @@ const SAYS: Record<string, [string, string]> = {
 };
 
 export function Tutor() {
+  const { phase: mic, heard } = useVoice(), speaks = mic === "hear" || mic === "write";
   const all = useTutor(), { open: on, phase, turns, at, stuck, key, link, spare } = all, gift = gives(all), over = spent(all) /* GIFT: both can be false */, mine = own(all) || gift, weak = alone(all), bare = weak && !key && !gift && !over, [asks, setAsks] = useState<"" | "all" | "api">("");
   // The view of the key: asked for, or the only thing that a phone or a weak computer can offer.
   const keys = !!asks || !!link || bare, local = (!!key || gift || over) && !weak && on && stands().here, others = [...all.keys.filter((k) => gift || over || k.id !== key?.id).map((k) => ({ id: k.id, name: called(k) })), ...(local ? [{ id: "ours", name: "NeuralGrad" }] : [])], ready = mine || phase === "ready" || phase === "wake";
@@ -160,7 +163,7 @@ export function Tutor() {
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
   }, [on]);
-  const shut = () => { const inside = box.current?.contains(document.activeElement); close(); if (inside) document.getElementById("tutor-open")?.focus({ preventScroll: true }); };
+  const shut = () => { quit(); const inside = box.current?.contains(document.activeElement); close(); if (inside) document.getElementById("tutor-open")?.focus({ preventScroll: true }); };
 
   // The open topic, and the words that the learner marked in it.
   useEffect(() => {
@@ -189,8 +192,10 @@ export function Tutor() {
     if (more && !matchMedia("(prefers-reduced-motion: reduce)").matches) { glides.current = performance.now() + 700; l.scrollTo({ top: l.scrollHeight, behavior: "smooth" }); setTimeout(end, 720); }
     else if (performance.now() > glides.current) end();
   }, [turns, tex, on]);
+  // While somebody speaks, the field shows the words so far. They become its text when the recording is over.
+  const plus = (t: string, said: string) => `${t.trim() ? `${t.trimEnd()} ` : ""}${said}`.slice(0, 1200), shown = speaks && heard ? plus(text, heard) : text;
   // The field grows with the text.
-  useLayoutEffect(() => { const f = field.current; if (f) { f.style.height = "0"; f.style.height = `${Math.min(140, f.scrollHeight)}px`; } }, [text]);
+  useLayoutEffect(() => { const f = field.current; if (f) { f.style.height = "0"; f.style.height = `${Math.min(140, f.scrollHeight)}px`; if (speaks) f.scrollTop = f.scrollHeight; } }, [shown, speaks]);
   // On a phone, the keyboard covers a part of the page. The sheet stays above it.
   useEffect(() => {
     const v = visualViewport; if (!v || !on) return;
@@ -200,8 +205,10 @@ export function Tutor() {
   }, [on]);
 
   const put = (q: string) => { if (!q.trim() || busy) return; asked.current = [...asked.current, q].slice(-12); setStarts(ideas(++visits.current, asked.current)); stick.current = true; void ask(q.trim(), marked); setText(""); setMarked(""); };
-  const send = (e: FormEvent) => { e.preventDefault(); if (busy) stop(); else put(text); };
-  const enter = (e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); put(text); } };
+  // What was said stands behind what was typed, and waits there, so that a wrong word can be corrected.
+  const spoke = (said: string) => { setText((t) => plus(t, said)); if (matchMedia("(pointer: fine)").matches) field.current?.focus({ preventScroll: true }); };
+  const send = (e: FormEvent) => { e.preventDefault(); if (speaks) finish(); else if (busy) stop(); else put(text); };
+  const enter = (e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (speaks) finish(); else put(text); } };
 
   // On a phone, the sheet follows the finger, and closes after a quarter of its height or a quick flick.
   const drag = useRef<{ y: number; at: number; last: number; speed: number } | null>(null);
@@ -244,8 +251,10 @@ export function Tutor() {
         </div>
         {!keys && !over && (mine || phase !== "unable") && <form onSubmit={send}>
           {marked && <div className="tutor-mark swap-in"><Quote text={marked} tex={tex} /><button type="button" onClick={() => setMarked("")} aria-label="Remove the marked text"><Icon d={CROSS} /></button></div>}
+          <MicSays />
           <div className="tutor-in">
-            <textarea ref={field} rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter} placeholder={marked ? "Ask about the marked text" : "Ask about this topic"} aria-label="Your question" enterKeyHint="send" maxLength={1200} />
+            <textarea ref={field} rows={1} value={shown} readOnly={speaks} className={speaks ? "heard" : undefined} onChange={(e) => setText(e.target.value)} onKeyDown={enter} placeholder={marked ? "Ask about the marked text" : "Ask about this topic"} aria-label="Your question" enterKeyHint="send" maxLength={1200} />
+            <Mic onText={spoke} />
             <button className="btn" disabled={!busy && !text.trim()} aria-label={busy ? "Stop" : "Send"}><Icon d={UP} /><i className={busy ? "on" : ""} aria-hidden /></button>
           </div>
           <div className="tutor-who"><button type="button" onClick={() => setAsks("all")} aria-label={`Model: ${who}. Change it`}><Icon d={gift ? BUBBLE : mine ? KEY : LAPTOP} /><span>{who}</span><Icon d={DOWN} /></button><small>{gift ? `${all.gift!.left} of ${all.gift!.of} left today` : mine && budget(key!, spare)}</small></div>

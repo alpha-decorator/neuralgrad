@@ -1,7 +1,8 @@
-// The only server code of the site. Pages are static files; requests to /api/ come here.
+// The only server code of the site. Pages are static files; requests to /api/ come here, and those for the film (film.mjs).
 // It stands between the browser and Neon, so that the session cookie belongs to our own domain: Safari blocks cookies of other domains, and no script can read this one.
 // The addresses are in wrangler.jsonc. They aren’t secret: the database lets each learner see only their own row (db/progress.sql).
 
+import { film } from "./film.mjs";
 import { gift } from "./gift.mjs"; // GIFT
 import { keys } from "./keys.mjs";
 
@@ -124,4 +125,10 @@ async function missing(request, env) {
   return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers: h });
 }
 
-export default { fetch: (request, env) => (new URL(request.url).pathname.startsWith("/api/") ? api(request, env) : missing(request, env)) };
+export default {
+  fetch: async (request, env) => {
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith("/api/")) return api(request, env);
+    return (/^\/videos\/[\w-]+\.mp4$/.test(pathname) && (await film(request, env))) || missing(request, env);
+  },
+};

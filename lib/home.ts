@@ -1,8 +1,14 @@
 /** Everything on the home page that changes now and then: the film, the beliefs, the harder things, and where NeuralGrad is going. */
 
-/** The film. Put the files into public/film/ and write their addresses here, such as "/film/neuralgrad.mp4". Until `video` is set, visitors don’t see the section at all, and `npm run dev` shows an empty frame in its place.
- *  Cloudflare takes no file above 25 MiB. A larger film needs another host, and that host needs `media-src 'self' https://…` in public/_headers. */
-export const film: { video: string; poster: string; /** Subtitles in English, a .vtt file. */ captions: string } = { video: "", poster: "", captions: "" };
+/** The film. For another one, put its three files into public/videos/ with the next number in their names, delete the old three, and change `version` and the texts here. The new number makes sure that nobody sees the old film from a cache.
+ *    neuralgrad-film-1080-v2.mp4, neuralgrad-film-720-v2.mp4 (for phones), neuralgrad-film-poster-v2.webp
+ *  Cloudflare takes no file above 25 MiB. `version: 0` hides the whole section. */
+export const film = {
+  version: 2,
+  line: "The idea behind NeuralGrad, in two and a half minutes.",
+  /** For screen readers. */
+  about: "A film of two and a half minutes with music and words on the screen, but no speech. One dot becomes thousands, and they form the face of a cat. Then the film follows the photo through a network: numbers, edges, textures, shapes, parts, the whole face, and the answer, a cat. A landscape shows how a model learns in small steps, two spirals and a formula stand for seeing, coding and working out an idea, and a sound wave for the tutor. A path shows the 18 sections, which open one after another. Marked as coming: labs, building with AI, AI for your own work, AI that runs anywhere, and a community. At the end, the dots form the NeuralGrad logo with the words: See how AI really works.",
+};
 
 /** The tiles of the Vision section, in words that a newcomer understands at once. The first is the cat (components/CatNet.tsx), the others have a picture in components/DotTile.tsx. What doesn’t exist yet is an aim: keep “we want” and “we are building”. */
 export const beliefs: [name: string, text: string, picture: string][] = [
@@ -14,19 +20,18 @@ export const beliefs: [name: string, text: string, picture: string][] = [
 
 /** What each stage is called on the page. */
 export const stages = { live: "Live now", next: "Next", planned: "Planned" } as const;
-/** Where NeuralGrad is going: one journey, in this order. To move a stage on, change its `status`; the live ones have to come first. `{lessons}` becomes the number of open lessons. */
-export const journey: { intro: string; stops: { name: string; text: string; status: keyof typeof stages }[] } = {
-  // “You will open”, because the labs are not live yet.
-  intro: "From your first lesson to using AI in your own field. Along the way, you will open real models, change them and see what happens, with a tutor you can talk to.",
-  stops: [
-    { name: "Foundations for everyone", text: "{lessons} lessons on the ideas, the math and the code behind AI, starting from zero.", status: "live" },
-    { name: "The core of AI", text: "How machines learn, from a single neuron to the Transformer. Deep Learning comes first, then machine learning and reinforcement learning.", status: "next" },
-    { name: "Every major kind of model", text: "Models that see, listen, speak, create images and work with language, each one opened up so you can look inside.", status: "planned" },
-    { name: "From learning to building", text: "Assistants, search and agents that solve real problems, and how to test them, secure them and use them responsibly.", status: "planned" },
-    { name: "AI that runs anywhere", text: "Make models smaller and faster, until they run on the phone in your pocket.", status: "planned" },
-    { name: "AI for every field", text: "Paths made for the people who will use it, starting with chemistry, then growing into medicine, biology, chip design and more.", status: "planned" },
-    { name: "A community that builds together", text: "A place to learn from each other, share what you make and take on real projects.", status: "planned" },
+/** Where NeuralGrad is going: how a person grows with it, in this order, in the user’s own words. Topics belong on /curriculum. To move a step on, change its `status`; the live ones have to come first. */
+export const journey: { intro: string; steps: { name: string; text: string; status: keyof typeof stages }[]; end: string } = {
+  intro: "We are starting with lessons. We are building a place where anyone can understand AI, shape it and use it for what matters to them.",
+  steps: [
+    { name: "Understand", status: "live", text: "Start from zero. See the idea, run the code and work out the math, until AI stops feeling like magic." },
+    { name: "Explore", status: "next", text: "Open up real models, change them and see what happens. Nothing should stay a black box." },
+    { name: "Create", status: "planned", text: "Go from learning about AI to making useful things with it, that run anywhere and that people can trust." },
+    { name: "Apply", status: "planned", text: "Bring AI into the work you care about, from science and health to engineering, business and art. We begin with chemistry." },
+    { name: "Together", status: "planned", text: "A community where people from every field learn from each other, share what they make and move forward together." },
   ],
+  /** Only once on the page. */
+  end: "The future of AI should not belong only to the people who build it.",
 };
 
 /** “Work it out” on the home page: the chain rule for one weight of the network in lib/spiral.ts before training (neuron 7, and the orange point number 41). $…$ is a formula. */

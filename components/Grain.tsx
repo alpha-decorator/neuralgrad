@@ -16,6 +16,8 @@ function make(of: string): P[] {
   const put = (x: number, y: number, c: number, wide = 2.2) => dot(x + wide * r.normal(), y + wide * r.normal(), c);
   const disc = (x: number, y: number, size: number, c: number, n: number) => { for (let i = 0; i < n; i++) { const a = r.u() * 6.283, d = size * Math.sqrt(r.u()); put(x + d * Math.cos(a), y + d * Math.sin(a), c, 0.3); } };
   const path = (p: number[], c: number, n: number, wide: number) => { for (let i = 0; i < n; i++) { const [x, y] = bend(p, r.u()); put(x, y, c, wide); } };
+  /** Dots all over a shape inside a box. */
+  const fill = (x0: number, y0: number, x1: number, y1: number, c: number, n: number, inside: (x: number, y: number) => boolean) => { for (let i = 0; i < n;) { const x = x0 + (x1 - x0) * r.u(), y = y0 + (y1 - y0) * r.u(); if (inside(x, y)) { dot(x, y, c); i++; } } };
   const line = (x0: number, y0: number, x1: number, y1: number, c: number, n: number, wide: number) => { for (let i = 0; i < n; i++) { const t = r.u(); put(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, c, wide); } };
   if (of === "basics") {
     const s = [[30, 128, 30, 56, 46, 24, 72, 24], [72, 24, 106, 24, 106, 122, 146, 122], [146, 122, 196, 122, 226, 78, 236, 22]];
@@ -45,8 +47,11 @@ function make(of: string): P[] {
   } else if (of === "llm-leaderboard") { // the three best
     for (const [x, h, c] of [[46, 62, 1], [104, 98, 2], [162, 42, 1]]) for (let n = 0; n < h * 5.2; n++) dot(x + 50 * r.u(), 138 - h * r.u(), c);
     disc(71, 58, 10, 0, 130); disc(129, 21, 12, 0, 180); disc(187, 78, 10, 0, 130);
-  } else if (of === "compression-leaderboard") { // the same model, smaller at each rank
-    [[28, 196], [65, 128], [102, 78], [131, 42]].forEach(([y, w], k) => { const c = k === 3 ? 2 : 1; for (let n = 0; n < w * 2.1; n++) dot(44 + w * r.u(), y - 9 + 18 * r.u(), c); disc(26, y, 5, 0, 50); });
+  } else if (of === "compression-leaderboard") { // a cup for the winner
+    const star = (x: number, y: number, size: number) => { const a = Math.atan2(x - 130, 44 - y) + 6.2832, k = Math.abs(((a / 1.25664) % 1) * 2 - 1) * 0.62832, h = 0.62832 - k; return Math.hypot(x - 130, y - 44) < (size * 0.2245) / (0.2245 * Math.cos(h) + 0.4532 * Math.sin(h)); };
+    fill(84, 10, 176, 88, 2, 1180, (x, y) => Math.abs(x - 130) < (y < 40 ? 42 : 42 * Math.sqrt(Math.max(0, 1 - ((y - 40) / 48) ** 2))) && !star(x, y, 27)); fill(106, 20, 154, 68, 0, 330, (x, y) => star(x, y, 20)); line(84, 10, 176, 10, 2, 170, 1.2);
+    for (const m of [-1, 1]) path([130 + 43 * m, 21, 130 + 76 * m, 16, 130 + 72 * m, 64, 130 + 32 * m, 67], 2, 250, 1.7);
+    fill(123, 86, 137, 114, 2, 170, () => true); fill(102, 114, 158, 125, 1, 260, () => true); fill(90, 128, 170, 142, 1, 420, () => true);
   } else if (of === "papers") { // a page with a folded corner, and one line that is marked
     for (const [a, b, c, d] of [[74, 10, 158, 10], [158, 10, 186, 38], [186, 38, 186, 140], [74, 140, 186, 140], [74, 10, 74, 140], [158, 10, 158, 38], [158, 38, 186, 38]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.7, 1.4);
     line(90, 34, 140, 34, 0, 120, 2.6); for (const y of [58, 74, 106, 122]) line(90, y, 170, y, 0, 90, 1.4); line(90, 90, 170, 90, 2, 210, 3);
@@ -59,22 +64,32 @@ function make(of: string): P[] {
     for (const x of [-1, 1]) for (const y of [-1, 1]) { line(130 + 98 * x, 75 + 64 * y, 130 + 68 * x, 75 + 64 * y, 0, 75, 1.2); line(130 + 98 * x, 75 + 64 * y, 130 + 98 * x, 75 + 38 * y, 0, 65, 1.2); }
   } else if (of === "speech") { // a sound wave
     [10, 24, 46, 30, 66, 104, 130, 88, 116, 60, 78, 38, 52, 22, 10].forEach((h, i) => { const x = 25 + i * 15, c = i === 6 ? 2 : i % 3 ? 1 : 0; line(x, 75 - h / 2, x, 75 + h / 2, c, 24 + h * 1.5, 1.9); });
-  } else if (of === "generative-models") { // noise on the left becomes a flower on the right
-    for (let i = 0; i < 420; i++) dot(12 + 92 * r.u(), 24 + 102 * r.u(), i % 3);
-    line(112, 75, 138, 75, 0, 60, 1); line(138, 75, 130, 68, 0, 25, 0.8); line(138, 75, 130, 82, 0, 25, 0.8);
-    for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3; disc(200 + 28 * Math.cos(a), 75 + 28 * Math.sin(a), 15, 1, 150); } disc(200, 75, 12, 2, 200);
-  } else if (of === "llms") { // a speech bubble with its next word in orange
-    for (const [a, b, c, d] of [[46, 20, 214, 20], [46, 110, 84, 110], [110, 110, 214, 110], [46, 20, 46, 110], [214, 20, 214, 110], [84, 110, 84, 136], [84, 136, 110, 110]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.7, 1.5);
-    for (const [x, y, to] of [[66, 44, 118], [130, 44, 194], [66, 65, 148], [160, 65, 194], [66, 86, 104]]) line(x, y, to, y, 0, (to - x) * 1.5, 2); line(118, 86, 158, 86, 2, 120, 2.6);
-  } else if (of === "fine-tuning") { // three sliders
-    [[32, 92], [75, 176], [118, 124]].forEach(([y, x]) => { line(30, y, x, y, 1, (x - 30) * 1.5, 1.8); line(x, y, 230, y, 0, (230 - x) * 0.9, 1.2); disc(x, y, 13, 2, 230); });
+  } else if (of === "generative-models") { // a picture that comes out of noise
+    const clear = (x: number) => Math.max(0, Math.min(1, (x - 40) / 76)) ** 1.1, grow = (x: number, y: number, c: number) => { const k = 1 - clear(x); dot(Math.max(4, x + 13 * k * r.normal()), Math.max(6, Math.min(144, y + 24 * k * r.normal())), r.u() < k * 0.75 ? Math.floor(3 * r.u()) : c); };
+    const hill = (x: number) => Math.min(132 - 74 * Math.max(0, 1 - Math.abs(x - 116) / 66), 132 - 50 * Math.max(0, 1 - Math.abs(x - 184) / 52));
+    for (let i = 0; i < 2900; i++) { const x = 30 + 200 * r.u(), top = hill(x); if (r.u() < (132 - top) / 66) grow(x, top + (132 - top) * r.u(), 1); }
+    for (let i = 0; i < 330; i++) { const a = r.u() * 6.283, d = 15 * Math.sqrt(r.u()); grow(192 + d * Math.cos(a), 46 + d * Math.sin(a), 2); }
+    for (let i = 0; i < 620; i++) { const t = r.u() * 636, [x, y] = t < 204 ? [28 + t, 14] : t < 408 ? [28 + t - 204, 136] : t < 522 ? [232, 14 + t - 400] : [28, 14 + t - 514]; if (y < 137) grow(x + 1.1 * r.normal(), y + 1.1 * r.normal(), 0); }
+  } else if (of === "llms") { // a question and the answer of the model
+    const bubble = (x0: number, y0: number, x1: number, y1: number, x: number, y: number) => Math.hypot(Math.max(x0 + 20 - x, x - x1 + 20, 0), Math.max(y0 + 20 - y, y - y1 + 20, 0)) < 20;
+    const mine = (x: number, y: number, more = 0) => bubble(112 - more, 62 - more, 236 + more, 124 + more, x, y) || (x > 196 - more && x < 222 + more && y >= 120 && y < 143 + more && x > 196 - more + (y - 120) * 0.95);
+    fill(20, 8, 170, 112, 1, 1500, (x, y) => (bubble(22, 10, 168, 84, x, y) || (x > 42 && x < 68 - (y - 84) * 0.95 && y >= 80 && y < 108)) && !mine(x, y, 6) && !(Math.abs(y - 34) < 6 && x > 38 && x < 152) && !(Math.abs(y - 54) < 6 && x > 38 && x < 106)); line(44, 34, 146, 34, 0, 230, 1.5); line(44, 54, 98, 54, 0, 130, 1.5);
+    fill(110, 60, 238, 144, 2, 1400, (x, y) => mine(x, y) && [148, 174, 200].every((u) => Math.hypot(x - u, y - 93) > 10)); for (const u of [148, 174, 200]) disc(u, 93, 6.5, 0, 90);
+  } else if (of === "fine-tuning") { // a dial, turned to the right place
+    for (let i = 0; i < 620; i++) { const a = r.u() * 6.283; put(130 + 37 * Math.cos(a), 80 + 37 * Math.sin(a), 1, 1.5); }
+    for (let i = 0; i < 380; i++) { const a = r.u() * 6.283, d = 31 * Math.sqrt(r.u()); dot(130 + d * Math.cos(a), 80 + d * Math.sin(a), 1); }
+    for (let i = 0; i < 1150; i++) { const t = r.u(), a = ((135 + 270 * t) * Math.PI) / 180, d = 56 + 9 * r.u(); if (Math.abs(t - 2 / 3) > 0.018 && (t < 2 / 3 || i % 2)) dot(130 + d * Math.cos(a), 80 + d * Math.sin(a), t < 2 / 3 ? 2 : 0); }
+    const to = (315 * Math.PI) / 180; line(130 + 8 * Math.cos(to), 80 + 8 * Math.sin(to), 130 + 33 * Math.cos(to), 80 + 33 * Math.sin(to), 2, 210, 2.2);
   } else if (of === "compression") { // the same grid, much smaller
     for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++) disc(26 + i * 21, 22 + k * 21, 7, (i + k) % 3 ? 1 : 0, 26);
     line(152, 75, 180, 75, 0, 60, 1); line(180, 75, 172, 68, 0, 25, 0.8); line(180, 75, 172, 82, 0, 25, 0.8);
     for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) disc(202 + i * 15, 60 + k * 15, 5.5, 2, 48);
-  } else if (of === "prompting") { // a prompt that waits for words
-    for (const [a, b, c, d] of [[34, 18, 226, 18], [34, 132, 226, 132], [34, 18, 34, 132], [226, 18, 226, 132]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.6, 1.5);
-    line(58, 50, 82, 75, 2, 110, 2.2); line(82, 75, 58, 100, 2, 110, 2.2); line(100, 75, 176, 75, 0, 130, 2); line(192, 58, 192, 92, 2, 90, 2.2);
+  } else if (of === "prompting") { // a prompt goes in, structured output comes out
+    const bubble = (x: number, y: number) => Math.hypot(Math.max(28 - x, x - 78, 0), Math.max(38 - y, y - 88, 0)) < 20 || (x > 26 && x < 52 - (y - 104) * 0.95 && y >= 104 && y < 132), rows = [[42, 72], [63, 78], [84, 56]];
+    fill(6, 16, 100, 134, 1, 1250, (x, y) => bubble(x, y) && rows.every(([v, to]) => Math.abs(y - v) > 6 || x < 22 || x > to + 8)); rows.forEach(([v, to]) => line(28, v, to, v, 0, (to - 28) * 2.3, 1.5));
+    line(107, 66, 137, 66, 0, 90, 1); line(137, 66, 126, 54, 0, 55, 1); line(137, 66, 126, 78, 0, 55, 1);
+    for (const m of [-1, 1]) { const x = 200 + 30 * m, o = 11 * m; path([x, 12, x + o, 12, x + o * 0.9, 20, x + o * 0.9, 40], 2, 170, 1.9); path([x + o * 0.9, 40, x + o * 0.9, 58, x + o * 1.1, 66, x + o * 1.8, 66], 2, 170, 1.9); path([x + o * 0.9, 92, x + o * 0.9, 74, x + o * 1.1, 66, x + o * 1.8, 66], 2, 170, 1.9); path([x, 120, x + o, 120, x + o * 0.9, 112, x + o * 0.9, 92], 2, 170, 1.9); }
+    for (const [v, to] of [[42, 218], [66, 224], [90, 212]]) { disc(180, v, 4, 2, 50); line(191, v, to, v, 0, (to - 191) * 2.6, 1.6); }
   } else if (of === "rag") { // a page, and a lens over the line that matters
     for (const [a, b, c, d] of [[48, 14, 156, 14], [48, 136, 156, 136], [48, 14, 48, 136], [156, 14, 156, 136]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.6, 1.5);
     for (const y of [38, 58, 98, 118]) line(64, y, 138, y, 0, 80, 1.5); line(64, 78, 138, 78, 2, 150, 2.4);
@@ -83,10 +98,17 @@ function make(of: string): P[] {
     const hub = [130, 75], tools = [[48, 34], [212, 34], [48, 116], [212, 116]];
     for (const [x, y] of tools) { line(hub[0], hub[1], x, y, 0, 110, 1); for (const [a, b, c, d] of [[-14, -14, 14, -14], [-14, 14, 14, 14], [-14, -14, -14, 14], [14, -14, 14, 14]]) line(x + a, y + b, x + c, y + d, 1, 62, 1.3); }
     disc(130, 75, 23, 2, 480);
-  } else if (of === "production") { // servers with their lights
-    for (const y of [14, 57, 100]) { for (const [a, b, c, d] of [[54, y, 206, y], [54, y + 34, 206, y + 34], [54, y, 54, y + 34], [206, y, 206, y + 34]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.5, 1.4); disc(76, y + 17, 6, 2, 80); line(98, y + 17, 184, y + 17, 0, 100, 1.8); }
-  } else if (of === "llm-evaluation") { // answers, checked one by one
-    [30, 75, 120].forEach((y, i) => { if (i === 1) { line(50, y - 12, 74, y + 12, 2, 110, 2); line(50, y + 12, 74, y - 12, 2, 110, 2); } else { line(46, y, 58, y + 12, 1, 80, 2); line(58, y + 12, 80, y - 13, 1, 130, 2); } line(104, y, [216, 186, 204][i], y, 0, 190, 2.2); });
+  } else if (of === "production") { // a rocket that takes off
+    const turn = (x: number, y: number): [number, number] => [134 + 0.766 * x - 0.643 * y, 70 + 0.643 * x + 0.766 * y], ship = (x0: number, y0: number, x1: number, y1: number, c: number, n: number, inside: (x: number, y: number) => boolean) => { for (let i = 0; i < n;) { const x = x0 + (x1 - x0) * r.u(), y = y0 + (y1 - y0) * r.u(); if (inside(x, y)) { dot(...turn(x, y), c); i++; } } };
+    const half = (y: number) => 19 * Math.sqrt(Math.max(0, 1 - (Math.max(0, 6 - y) / 64) ** 1.7)) * (y > 6 ? 1 - ((y - 6) / 30) ** 2 * 0.3 : 1);
+    ship(-20, -58, 20, 34, 1, 1050, (x, y) => Math.abs(x) < half(y) && Math.hypot(x, y + 14) > 10.5); ship(-7, -21, 7, -7, 0, 90, (x, y) => Math.hypot(x, y + 14) < 7);
+    for (const m of [-1, 1]) ship(Math.min(17 * m, 36 * m), 4, Math.max(17 * m, 36 * m), 46, 0, 170, (x, y) => { const e = (Math.abs(x) - 17) / 19; return y > 6 + 26 * e && y < 32 + 13 * e; });
+    ship(-13, 38, 13, 84, 2, 430, (x, y) => Math.abs(x) < 12 * (1 - ((y - 38) / 46) ** 1.3)); for (const x of [-24, 24]) line(...turn(x, 56), ...turn(x, 78), 2, 60, 1.2);
+  } else if (of === "llm-evaluation") { // a model, and how it did in each test
+    const head = (x: number, y: number) => Math.hypot(Math.max(28 - x, x - 92, 0), Math.max(56 - y, y - 106, 0)) < 16;
+    fill(10, 38, 110, 124, 1, 1350, (x, y) => head(x, y) && Math.hypot(x - 41, y - 74) > 13 && Math.hypot(x - 79, y - 74) > 13 && !(Math.abs(y - 103) < 6 && Math.abs(x - 60) < 22));
+    for (const x of [41, 79]) disc(x, 74, 8.5, 0, 130); line(44, 103, 76, 103, 0, 90, 1.4); line(60, 38, 60, 22, 1, 70, 1.6); disc(60, 16, 7, 2, 120); for (const x of [6, 114]) line(x, 70, x, 92, 1, 90, 1.8);
+    [[32, 246], [80, 228], [128, 204]].forEach(([y, to], k) => { if (k < 2) { line(138, y, 146, y + 9, 2, 75, 1.9); line(146, y + 9, 164, y - 12, 2, 150, 1.9); } else { line(141, y - 10, 161, y + 10, 0, 110, 1.9); line(141, y + 10, 161, y - 10, 0, 110, 1.9); } fill(178, y - 6, to, y + 6, k < 2 ? 1 : 0, (to - 178) * 5, () => true); });
   } else if (of === "security") { // a shield with a keyhole
     line(130, 10, 78, 28, 1, 130, 1.7); line(130, 10, 182, 28, 1, 130, 1.7); for (const m of [-1, 1]) path([130 + 52 * m, 28, 130 + 54 * m, 88, 130 + 34 * m, 122, 130, 142], 1, 330, 1.7);
     disc(130, 64, 13, 2, 240); line(130, 72, 130, 98, 2, 150, 3.4);

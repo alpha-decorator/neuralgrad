@@ -10,3 +10,6 @@ public/pyodide
 public/tutor/lib
 
 models
+
+# The original films. The site uses the compressed ones in public/videos/.
+/videos

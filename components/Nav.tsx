@@ -15,15 +15,13 @@ type Props = {
   more?: boolean;
   /** The next subject, on the last lesson of a book. */
   next?: { href: string; name: string };
-  /** The main button, on the home page. */
-  action?: ReactNode;
   /** Stands beside the logo: the open subject, and the way to the others. */
   subject?: ReactNode;
   /** Takes the place of the links where they don’t fit. */
   menu?: ReactNode;
 };
 
-export function Nav({ links, here: page, action, subject, more, next, menu }: Props) {
+export function Nav({ links, here: page, subject, more, next, menu }: Props) {
   const [here, setHere] = useState(page);
   const [dark, setDark] = useState(false);
   const [away, setAway] = useState(false);
@@ -74,7 +72,6 @@ export function Nav({ links, here: page, action, subject, more, next, menu }: Pr
         {menu}
         <Who />
         <ThemeButton />
-        {action}
       </header>
     </>
   );

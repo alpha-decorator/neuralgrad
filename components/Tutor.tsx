@@ -4,16 +4,18 @@ import { HINT, ideas, next, type Ideas } from "@/lib/ideas";
 import { rich, settle, type Tex } from "@/lib/rich";
 import { marked as pickMarked, openTopic } from "@/lib/screen";
 import { budget, called, title } from "@/lib/keys";
-import { again, alone, ask, askWith, cancel, clear, close, free, load, open, own, pause, recheck, retry, stands, stop, type Turn } from "@/lib/tutor";
+import { NAME } from "@/lib/gift"; // GIFT
+import { again, alone, ask, askWith, cancel, clear, close, free, gives, load, online, open, own, pause, recheck, retry, spent, stands, stop, type Turn } from "@/lib/tutor"; // GIFT: without gives, online and spent before
 import { model, type No } from "@/lib/tutor-model";
 import { Arrow } from "./Arrow";
 import { TutorBanner, type Mood } from "./TutorBanner";
+import { GiftHello, GiftInvite, GiftSpent } from "./TutorGift"; // GIFT
 import { NO, TutorChoice } from "./TutorKey";
 import { Digits, Slope, time, useTutor } from "./TutorLoad";
 
 const NONE: string[] = [];
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 20 20" aria-hidden><path d={d} /></svg>;
-const CROSS = "M5 5l10 10M15 5 5 15", UP = "M10 16V4.500M5 9.500l5-5 5 5", COPY = "M7.500 7.500V5A1.500 1.500 0 0 1 9 3.500h6A1.500 1.500 0 0 1 16.500 5v6a1.500 1.500 0 0 1-1.500 1.500h-2.500M5 7.500h6A1.500 1.500 0 0 1 12.500 9v6a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 15V9A1.500 1.500 0 0 1 5 7.500Z", TICK = "m4.500 10.500 3.500 3.500 7.500-8", TURN = "M15.500 8A6 6 0 1 0 16 11M16 4v4h-4", BOOK = "M10 5.500C8.500 4.300 6.300 4 3.500 4v11c2.800 0 5 .3 6.500 1.500 1.500-1.200 3.700-1.500 6.500-1.500V4c-2.800 0-5 .3-6.500 1.500Zm0 0v11", KEY = "M10.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0ZM9.500 10.500l7-7M13 7l2.500 2.500", LAPTOP = "M5 4.500h10a1 1 0 0 1 1 1V13H4V5.500a1 1 0 0 1 1-1ZM2.500 15.500h15", DOWN = "m6 8 4 4 4-4", BACK = "M12 4.500 6.500 10l5.500 5.500", PEN = "M11 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16h9a1.500 1.500 0 0 0 1.500-1.500V9M9 11l7-7";
+const CROSS = "M5 5l10 10M15 5 5 15", UP = "M10 16V4.500M5 9.500l5-5 5 5", COPY = "M7.500 7.500V5A1.500 1.500 0 0 1 9 3.500h6A1.500 1.500 0 0 1 16.500 5v6a1.500 1.500 0 0 1-1.500 1.500h-2.500M5 7.500h6A1.500 1.500 0 0 1 12.500 9v6a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 15V9A1.500 1.500 0 0 1 5 7.500Z", TICK = "m4.500 10.500 3.500 3.500 7.500-8", TURN = "M15.500 8A6 6 0 1 0 16 11M16 4v4h-4", BOOK = "M10 5.500C8.500 4.300 6.300 4 3.500 4v11c2.800 0 5 .3 6.500 1.500 1.500-1.200 3.700-1.500 6.500-1.500V4c-2.800 0-5 .3-6.500 1.500Zm0 0v11", BUBBLE = "M10 4c4 0 7 2.500 7 5.700s-3 5.800-7 5.800c-.8 0-1.600-.1-2.300-.3L4.500 16.700l.6-2.900C3.800 12.700 3 11.300 3 9.700 3 6.500 6 4 10 4Z", KEY = "M10.500 13a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0ZM9.500 10.500l7-7M13 7l2.500 2.500", LAPTOP = "M5 4.500h10a1 1 0 0 1 1 1V13H4V5.500a1 1 0 0 1 1-1ZM2.500 15.500h15", DOWN = "m6 8 4 4 4-4", BACK = "M12 4.500 6.500 10l5.500 5.500", PEN = "M11 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16h9a1.500 1.500 0 0 0 1.500-1.500V9M9 11l7-7";
 /** Where the lesson and the tutor stand side by side. Below it, the tutor lies above the lesson. */
 const SIDE = "(min-width: 960px)", PHONE = "(max-width: 640px)";
 /** Goes to a section of the open topic. */
@@ -29,7 +31,7 @@ const Quote = ({ text, tex }: { text: string; tex?: Tex }) => <q dangerouslySetI
 
 /** Opens the tutor. It stands on the line of the dock and leaves with it. */
 export function TutorButton() {
-  const all = useTutor(), { open: on, phase, at, turns, fresh, stuck } = all, loads = phase === "load" && !own(all), busy = turns.some((t) => t.state === "think" || t.state === "write");
+  const all = useTutor(), { open: on, phase, at, turns, fresh, stuck } = all, loads = phase === "load" && !online(all), busy = turns.some((t) => t.state === "think" || t.state === "write");
   return (
     <button id="tutor-open" className={`tutor-open${on ? " on" : ""}${busy || fresh ? " busy" : ""}${fresh ? " fresh" : ""}${loads ? " loads" : ""}`} onClick={open} aria-expanded={on} aria-controls="tutor" aria-label={loads ? `The tutor is ${Math.floor(at * 100)}% here. Open it` : fresh ? "The tutor is ready. Open it" : "Ask the tutor about this topic"} tabIndex={on ? -1 : 0}>
       {loads ? <><Slope at={at} state={stuck ? "stuck" : ""} /><b><Digits n={Math.floor(at * 100)} />%</b><span>{stuck ? "Waiting for the internet" : `${model.size - Math.floor(at * model.size)} MB left`}</span></> : <><i aria-hidden><svg viewBox="0 0 40 40">
@@ -107,6 +109,7 @@ function Setup({ hint, onAsk, onHide, onKey }: { hint?: string; onAsk: (q: strin
         : <button className="tutor-cancel" onClick={() => setSure(true)}>Cancel the download</button>)}
       {state === "far" && !sure && <p className="tutor-fine">{known ? `${model.size} MB, once` : "Checking this device…"}</p>}
       {state === "far" && !sure && <button className="tutor-cancel" onClick={onKey}>Or use your own API key</button>}
+      {state === "far" && !sure && <GiftInvite />}{/* GIFT */}
       {state === "far" && tight && <p className="tutor-warn swap-in">This browser reports little free space. The download may stop before the end.</p>}
     </div>
   );
@@ -122,9 +125,9 @@ const SAYS: Record<string, [string, string]> = {
 };
 
 export function Tutor() {
-  const all = useTutor(), { open: on, phase, turns, at, stuck, key, link, spare } = all, mine = own(all), weak = alone(all), [asks, setAsks] = useState<"" | "all" | "api">("");
+  const all = useTutor(), { open: on, phase, turns, at, stuck, key, link, spare } = all, gift = gives(all), over = spent(all) /* GIFT: both can be false */, mine = own(all) || gift, weak = alone(all), bare = weak && !key && !gift && !over, [asks, setAsks] = useState<"" | "all" | "api">("");
   // The view of the key: asked for, or the only thing that a phone or a weak computer can offer.
-  const keys = !!asks || !!link || (weak && !key), local = !!key && !weak && on && stands().here, others = [...all.keys.filter((k) => k.id !== key?.id).map((k) => ({ id: k.id, name: called(k) })), ...(local ? [{ id: "ours", name: "NeuralGrad" }] : [])], ready = mine || phase === "ready" || phase === "wake";
+  const keys = !!asks || !!link || bare, local = (!!key || gift || over) && !weak && on && stands().here, others = [...all.keys.filter((k) => gift || over || k.id !== key?.id).map((k) => ({ id: k.id, name: called(k) })), ...(local ? [{ id: "ours", name: "NeuralGrad" }] : [])], ready = mine || phase === "ready" || phase === "wake";
   const [starts, setStarts] = useState<Ideas>({ part: "", list: [], words: [], task: false }), visits = useRef(0), asked = useRef<string[]>([]), [text, setText] = useState(""), [topic, setTopic] = useState(""), [marked, setMarked] = useState(""), [tex, setTex] = useState<Tex>();
   const box = useRef<HTMLElement>(null), log = useRef<HTMLDivElement>(null), field = useRef<HTMLTextAreaElement>(null), stick = useRef(true), was = useRef(on);
   const busy = turns.some((t) => t.state === "wait" || t.state === "think" || t.state === "write"), said = turns[turns.length - 1], formula = /\$|\\\(|\\\[/.test(marked + turns.map((t) => t.marked + t.a).join());
@@ -208,43 +211,44 @@ export function Tutor() {
 
   const leave = () => { setAsks(""); if (matchMedia("(pointer: fine)").matches) requestAnimationFrame(() => field.current?.focus({ preventScroll: true })); };
   const waits = phase === "ready" ? "Your question is next." : phase === "wake" ? "The tutor is waking up. Your question is next." : phase === "load" ? "Your question is answered as soon as the tutor is here." : "Your question waits until the tutor is downloaded.";
-  const half = at > 0 && at < 1, scene = mine || phase !== "unable";
-  const mood: Mood = mine || keys ? "rest" : phase === "load" ? stuck ? "stuck" : "load" : phase === "failed" || phase === "space" ? "failed" : phase === "ask" && half ? "held" : phase === "ready" || phase === "wake" ? "rest" : "far";
+  const who = gift ? NAME : mine ? title(key!) : model.name; // GIFT: without NAME before
+  const half = at > 0 && at < 1, scene = mine || over || phase !== "unable";
+  const mood: Mood = mine || over || keys ? "rest" : phase === "load" ? stuck ? "stuck" : "load" : phase === "failed" || phase === "space" ? "failed" : phase === "ask" && half ? "held" : phase === "ready" || phase === "wake" ? "rest" : "far";
   const reads = said?.state === "think" ? "Thinking" : said?.state === "write" ? "Answering" : topic ? `Reads “${topic}”` : "Open a topic to ask about it";
-  const state = keys ? "" : mine ? reads : phase === "load" ? stuck ? "Waiting for the internet" : "On its way" : phase === "failed" || phase === "space" ? "Stopped" : phase === "ask" && half ? "Paused" : phase === "wake" ? "Waking up" : phase === "unable" ? "Hints from the lesson" : reads;
+  const state = keys ? "" : over ? "" : mine ? reads : phase === "load" ? stuck ? "Waiting for the internet" : "On its way" : phase === "failed" || phase === "space" ? "Stopped" : phase === "ask" && half ? "Paused" : phase === "wake" ? "Waking up" : phase === "unable" ? "Hints from the lesson" : reads;
   return (
     <>
       <div className="tutor-dim" data-on={on || undefined} onClick={shut} aria-hidden />
       <aside id="tutor" ref={box} className="tutor airy" data-on={on || undefined} data-scene={keys ? "key" : scene ? (ready ? "idle" : "way") : undefined} inert={!on} aria-label="Tutor">
         <header onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}>
           <i className="tutor-grip" aria-hidden />
-          {asks && !(weak && !key) && <button className="tutor-tool back" autoFocus onClick={leave} aria-label="Back to the chat" title="Back to the chat"><Icon d={BACK} /></button>}
+          {asks && !bare && <button className="tutor-tool back" autoFocus onClick={leave} aria-label="Back to the chat" title="Back to the chat"><Icon d={BACK} /></button>}
           <div><strong>{keys ? "Model" : "Tutor"}</strong>{state && <span key={state} className="swap-in">{state}</span>}</div>
           {turns.length > 0 && !keys && <button className="tutor-tool" onClick={() => { clear(); field.current?.focus(); }} aria-label="New chat" title="New chat"><Icon d={PEN} /></button>}
           <button className="tutor-tool" onClick={shut} aria-label="Close the tutor" title="Close"><Icon d={CROSS} /></button>
         </header>
-        {keys && <div className="tutor-log tutor-choice swap-in"><TutorChoice api={asks === "api"} onDone={leave} />{!(weak && !key) && <button className="btn" onClick={leave}>Back to the chat</button>}</div>}
+        {keys && <div className="tutor-log tutor-choice swap-in"><TutorChoice api={asks === "api"} onDone={leave} />{!bare && <button className="btn" onClick={leave}>Back to the chat</button>}</div>}
         <div className="tutor-log" hidden={keys} ref={log} onScroll={(e) => { const l = e.currentTarget; if (performance.now() > glides.current) stick.current = l.scrollHeight - l.scrollTop - l.clientHeight < 60; }} tabIndex={-1}>
           {/* The top of the conversation: it scrolls away with the first question, and comes back to whoever scrolls up. */}
           <TutorBanner mood={mood} at={at} words={on ? starts.words : NONE} />
           {ready && !turns.length && <div className="tutor-hello swap-in">
             <h3 key={starts.part || "none"} className="swap-in">{starts.part ? `Stuck on “${starts.part}”?` : starts.list[0] === HINT ? "Stuck on an exercise?" : "What is unclear?"}</h3>
-            <p>Ask anything, or mark a sentence in the lesson.</p>
+            <p>Ask anything, or mark a sentence in the lesson.</p><GiftHello />{/* GIFT */}
             <ul key={starts.list.join()}>{starts.list.map((s, i) => <li key={s} style={{ animationDelay: `${i * 60}ms` }}><button onClick={() => put(s)}>{s}<Arrow /></button></li>)}</ul>
           </div>}
           {turns.map((t, i) => <div key={t.id} className="tutor-turn">
             <div className="tutor-q">{t.marked && <Quote text={t.marked} tex={tex} />}<p>{t.q}</p></div>
-            <Answer t={t} tex={tex} last={i === turns.length - 1} able={mine || phase !== "unable"} others={others} onKey={() => setAsks("api")} waits={waits} topic={topic} onAsk={put} onVisit={(p) => { if (matchMedia(PHONE).matches) shut(); visit(p); }} />
+            <Answer t={t} tex={tex} last={i === turns.length - 1} able={!over && (mine || phase !== "unable")} others={others} onKey={() => setAsks("api")} waits={waits} topic={topic} onAsk={put} onVisit={(p) => { if (matchMedia(PHONE).matches) shut(); visit(p); }} />
           </div>)}
-          {!ready && <Setup onKey={() => setAsks("api")} hint={starts.task ? HINT : undefined} onAsk={put} onHide={shut} />}
+          {over ? <GiftSpent onKey={() => setAsks("all")} /> /* GIFT */ : !ready && <Setup onKey={() => setAsks("api")} hint={starts.task ? HINT : undefined} onAsk={put} onHide={shut} />}
         </div>
-        {!keys && (mine || phase !== "unable") && <form onSubmit={send}>
+        {!keys && !over && (mine || phase !== "unable") && <form onSubmit={send}>
           {marked && <div className="tutor-mark swap-in"><Quote text={marked} tex={tex} /><button type="button" onClick={() => setMarked("")} aria-label="Remove the marked text"><Icon d={CROSS} /></button></div>}
           <div className="tutor-in">
             <textarea ref={field} rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter} placeholder={marked ? "Ask about the marked text" : "Ask about this topic"} aria-label="Your question" enterKeyHint="send" maxLength={1200} />
             <button className="btn" disabled={!busy && !text.trim()} aria-label={busy ? "Stop" : "Send"}><Icon d={UP} /><i className={busy ? "on" : ""} aria-hidden /></button>
           </div>
-          <div className="tutor-who"><button type="button" onClick={() => setAsks("all")} aria-label={`${mine ? title(key!) : model.name} answers. Change it`}><Icon d={mine ? KEY : LAPTOP} /><span>{mine ? title(key!) : model.name}</span><Icon d={DOWN} /></button><small>{mine && budget(key!, spare)}</small></div>
+          <div className="tutor-who"><button type="button" onClick={() => setAsks("all")} aria-label={`Model: ${who}. Change it`}><Icon d={gift ? BUBBLE : mine ? KEY : LAPTOP} /><span>{who}</span><Icon d={DOWN} /></button><small>{gift ? `${all.gift!.left} of ${all.gift!.of} left today` : mine && budget(key!, spare)}</small></div>
         </form>}
         <p className="tutor-say" role="status">{said?.state === "think" ? "The tutor is thinking." : said?.state === "done" ? `The tutor answered: ${said.a.slice(0, 600)}` : ""}</p>
       </aside>

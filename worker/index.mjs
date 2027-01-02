@@ -2,6 +2,7 @@
 // It stands between the browser and Neon, so that the session cookie belongs to our own domain: Safari blocks cookies of other domains, and no script can read this one.
 // The addresses are in wrangler.jsonc. They aren’t secret: the database lets each learner see only their own row (db/progress.sql).
 
+import { gift } from "./gift.mjs"; // GIFT
 import { keys } from "./keys.mjs";
 
 const COOKIE = "__Secure-neon-auth", BIG = 700_000;
@@ -111,6 +112,7 @@ export async function api(request, env) {
     if (url.pathname.startsWith("/api/auth/")) return await auth(request, env, url);
     if (url.pathname === "/api/progress") return await known(request, env, rows);
     if (url.pathname === "/api/keys") return await known(request, env, (q, e, token, cookies) => keys(q, e, token, cookies, { say, wrong, reach }));
+    if (url.pathname === "/api/gift") return await known(request, env, (q, e, token, cookies) => gift(q, e, token, cookies, { say, wrong, reach })); // GIFT
     return wrong(404, "NOT_FOUND");
   } catch (e) { console.error("Neon:", e?.name, e?.message, e?.cause?.code ?? ""); return wrong(503, "BUSY"); }
 }

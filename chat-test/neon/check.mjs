@@ -30,6 +30,17 @@ r = await go("progress", { data: { a: "x".repeat(800000) }, rev: 2 }, "PUT"); ok
   await go("keys", { do: "drop", id: one }); r = await go("keys"); ok("key dropped", r.d.keys.length === 4 && !r.d.keys.some((k) => k.id === one), r);
   r = await go("keys", { do: "only", is: true }); r = await go("keys"); ok("only here empties the account", r.d.only && !r.d.keys.length, r); r = await add("claude", "sk-ant-PLAINone"); ok("then nothing is added", r.s === 409, r); await go("keys", { do: "only", is: false }); r = await go("keys"); ok("on again", !r.d.only, r);
 }
+{ // GIFT: free answers. The server needs GIFT_KEY and GIFT_URL for this.
+  const ask = async (q, x = {}) => { const r = await fetch(`${at}/api/gift`, { method: "POST", headers: { "Content-Type": "application/json", Origin: at, Cookie: jar }, body: JSON.stringify({ lesson: "L", topic: "T", text: "x", lines: [{ role: "system", content: q }], ...x }) }); return { s: r.status, left: r.headers.get("x-gift-left"), t: await r.text() }; };
+  r = await go("gift"); if (r.s === 503) console.log("no GIFT_KEY: the free answers were not checked"); else {
+    ok("gift at first", r.d.left === 10, r); r = await ask("", { lines: [] }); ok("no question", r.s === 400, r); r = await go("gift"); ok("a bad question costs nothing", r.d.left === 10, r);
+    r = await ask("hello"); const first = JSON.stringify(r); ok("gift answers", r.s === 200 && r.left === "9" && r.t.includes("hello") && r.t.includes("claude-haiku-5-5, 1, true"), r);
+    const many = await Promise.all(Array.from({ length: 14 }, () => ask("more"))); ok("ten, also all at once", many.filter((x) => x.s === 200).length === 9 && many.filter((x) => x.s === 429 && x.t.includes("GIFT_USED")).length === 5, many.map((x) => x.s));
+    r = await go("gift"); ok("nothing left", r.d.left === 0, r); r = await go("gift", { lines: [{ content: "x" }] }, "POST", "https://evil.example"); ok("gift from another site", r.s === 403, r);
+    { const all = []; for (const [m, b] of [["GET"], ["POST", "{}"], ["PUT", "{}"], ["POST", "x"]]) { const x = await fetch(`${at}/api/gift`, { method: m, body: b, headers: { Origin: at, Cookie: jar } }); all.push(JSON.stringify([...x.headers]) + await x.text()); } ok("the key never comes out", !/SECRET-KEY|api.?key/i.test(all.join() + first), all); }
+    const good = jar; jar = "none=1"; r = await ask("hello"); ok("gift without login", r.s === 401, r); jar = good;
+  }
+}
 r = await go("auth/sign-out", {}, "POST", "https://evil.example"); ok("other site", r.s === 403, r);
 r = await go("auth/admin/list-users"); ok("admin", r.s === 404, r); r = await go("auth/../../x"); ok("dots", r.s === 404, r); r = await go("auth/%2e%2e/token"); ok("dots 2", r.s === 404, r);
 r = await go("auth/update-user", { name: " New name ", email: "x@example.com" }); ok("rename", r.s === 200, r); r = await go("auth/get-session"); ok("new name", r.d.user.name === "New name" && r.d.user.email === mail, r); r = await go("auth/update-user", { name: " " }); ok("no name", r.s === 400, r);

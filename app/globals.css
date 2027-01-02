@@ -1886,3 +1886,6 @@ body:has(#tutor) .tutor-load { display: none; }
 }
 @media (max-width: 480px) { .nav:has(.who.main) { gap: 10px; } .who.main b { max-width: calc(100vw - 289px); } }
 @media (max-width: 350px) { .nav a.who.main { padding: 0 9px; } .who.main b { display: none; } }
+
+/* GIFT: the free answers of Claude. lib/gift.ts says how to remove them. */
+.key-list[aria-label="Free answers"] button:disabled { opacity: 0.6; cursor: default; } .key-list .gift-sent { margin-left: 33px; padding-bottom: 12px; } .tutor-setup .gift-in { width: fit-content; display: flex; align-items: center; margin-top: 0; } .tutor-hello > p + p { font-size: 14px; }

@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { called, choice, connect, count, Fault, offered, providers, recheck, rest, whose, type Note, type Who } from "@/lib/keys";
-import { addKey, alignKeys, allowPaid, alone, keepKeys, dropKey, look, own, recheck as remeasure, sense, setModel, stands, turnTo, useKey } from "@/lib/tutor";
+import { addKey, alignKeys, allowPaid, alone, gives, keepKeys, dropKey, look, own, recheck as remeasure, sense, setModel, spent, stands, turnTo, useKey } from "@/lib/tutor";
 import { model, models, type No } from "@/lib/tutor-model";
 import { Pick } from "./Pick";
+import { GiftRow } from "./TutorGift"; // GIFT
 import { useTutor } from "./TutorLoad";
 
 const said = (e: unknown) => (e instanceof Fault ? e.message : "Something went wrong. Try again.");
@@ -45,22 +46,23 @@ const Row = ({ on, name, text, onClick, onManage, more, children }: { on: boolea
 
 /** Who answers: a model on this computer, or a service that the learner has a key for. The chat and the account page show the same. */
 export function TutorChoice({ api, onDone, children }: { /** Starts with the services. */ api?: boolean; /** Something is chosen, so the chat can go on. */ onDone?: () => void; /** More about the model on this computer. */ children?: ReactNode }) {
-  const all = useTutor(), weak = alone(all), { key, keys, link, spare, paid, phase, at, no } = all, mine = own(all), [seen, setSeen] = useState<number | null>(api ? 1 : null), [who, setWho] = useState<Who | "other" | null>(null), [open, setOpen] = useState("");
+  const all = useTutor(), weak = alone(all), { key, keys, link, spare, paid, phase, at, no } = all, mine = own(all), gift = gives(all), free = gift || spent(all) /* GIFT: both can be false */, [seen, setSeen] = useState<number | null>(api ? 1 : null), [who, setWho] = useState<Who | "other" | null>(null), [open, setOpen] = useState("");
   useEffect(() => { void look(); void alignKeys(); sense(); }, []);
   if (link === "wait") return <p className="key-text" role="status">Connecting to OpenRouter…</p>;
   if (who) return <Add who={who} onBack={() => setWho(null)} onDone={() => { setWho(null); setOpen(""); onDone?.(); }} />;
   const shown = keys.find((k) => k.id === open); if (shown) return <Manage k={shown} onBack={() => setOpen("")} onMore={() => setWho(shown.who)} />;
   const tab = weak || link ? 1 : seen ?? (mine || (no && !children) ? 1 : 0), { here } = stands(), others = offered.filter((w) => !providers[w].extra && !keys.some((k) => k.who === w));
   // The slider also chooses, as soon as there is something to choose on that side.
-  const turn = (i: number) => { setSeen(i); if (i && key && !mine) turnTo("own"); if (!i && mine && here) turnTo("ours"); };
+  const turn = (i: number) => { setSeen(i); if (i && key && !mine && !gift) turnTo("own"); if (!i && mine && here) turnTo("ours"); };
   const state = here ? "Ready" : phase === "load" ? `${Math.floor(at * 100)}% downloaded` : no ? "Too heavy for this computer" : `Free, ${model.size} MB to download`;
   return (
     <div className="key">
+      <GiftRow onDone={onDone} />{/* GIFT */}
       {!weak && <Pick label="Who answers" items={["This computer", "API"]} at={tab} onPick={turn} />}
       <div key={tab} className="key-side swap-in">
         {link && <p className="key-bad" role="alert">{link}</p>}
         {!tab ? <>
-          <ul className="key-list" aria-label="Models">{models.map((m) => <Row key={m.id} more on={!mine} name={m.name} text={state} onClick={() => { if (mine) turnTo("ours"); onDone?.(); }}>{children}</Row>)}</ul>
+          <ul className="key-list" aria-label="Models">{models.map((m) => <Row key={m.id} more on={!mine && !free} name={m.name} text={state} onClick={() => { if (mine || free) turnTo("ours"); onDone?.(); }}>{children}</Row>)}</ul>
           <More><p>The model runs in your browser, so your questions stay on this computer.</p></More>
         </> : <>
           {keys.length ? <section>

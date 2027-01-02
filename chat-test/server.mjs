@@ -16,7 +16,9 @@ const vars = resolve(here, "../.dev.vars"), env = { ...Object.fromEntries((exist
 async function answer(req, res) {
   const parts = []; for await (const p of req) parts.push(p);
   const r = await api(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers: req.headers, body: parts.length ? Buffer.concat(parts) : undefined }), env);
-  res.writeHead(r.status, { "Content-Type": "application/json", "Cache-Control": "no-store", "Set-Cookie": r.headers.getSetCookie() }).end(await r.text());
+  res.writeHead(r.status, { ...Object.fromEntries([...r.headers].filter(([k]) => k !== "set-cookie")), "Set-Cookie": r.headers.getSetCookie() });
+  // Piece by piece, as a stream arrives.
+  for await (const c of r.body ?? []) res.write(c); res.end();
 }
 
 /** The headers for every page (`/*` in public/_headers), also the ones that say what may load. The test page itself loads other libraries. */
@@ -42,6 +44,7 @@ createServer((req, res) => {
   const base = resolve(root, `.${path.slice(tex ? "/chat-test/katex".length : mine ? "/chat-test".length : 0)}`);
   const file = [base, `${base}.html`, join(base, "index.html")].find((f) => (f === root || f.startsWith(root + sep)) && existsSync(f) && statSync(f).isFile());
   if (!file) { res.writeHead(404).end("Not found"); return; }
-  res.writeHead(200, { ...(mine ? {} : common), "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": "no-cache" });
+  // The test page shows a lesson in a frame, which these headers forbid.
+  res.writeHead(200, { ...(mine || req.headers["sec-fetch-dest"] === "iframe" ? {} : common), "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": "no-cache" });
   createReadStream(file).pipe(res);
 }).on("error", (e) => { console.error(e.code === "EADDRINUSE" ? `Port ${port} is in use. Set another one in PORT.` : e.message); process.exit(1); }).listen(port, wifi ? "0.0.0.0" : "127.0.0.1", () => console.log(`Chatbot test: http://localhost:${port}/chat-test/`));

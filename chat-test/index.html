@@ -61,7 +61,7 @@ form { border-top: 1px solid var(--line); } textarea { resize: none; width: 100%
 import { choose, read, see, tokens } from "./screen.js";
 import katex from "/chat-test/katex/katex.mjs";
 const LIB = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js"; // The same version as in worker.js.
-const WINDOW = 3072, ANSWER = 450, THINK = 1000; // Tokens: all that the model can hold, the part kept free for its answer, and for its thoughts.
+const WINDOW = 3072, ANSWER = 550, THINK = 1000; // Tokens: all that the model can hold, the part kept free for its answer, and for its thoughts.
 /** How to ask. “Think” lets the model reason first, unseen: slower, but better at calculating. “Auto” does it only when a question needs a calculation. */
 const styles = ["Think", "Auto", "Plain"];
 let style = "Think"; // The owner wants the chain of thought on.
@@ -94,7 +94,7 @@ function html(md) {
 }
 
 const rules = (screen, text) => `You are the tutor of NeuralGrad, a course for complete beginners. The learner is reading the lesson "${screen.lesson}", topic "${screen.topic}". The text of the screen is below.
-Answer the learner's question from this text, with its example and its numbers. Use short sentences and simple words, at most 120 words. If the text doesn't answer the question, say so first, and then answer briefly. If you aren't sure, say that. Write formulas between $ signs.
+Answer the learner's question from this text, with its example and its numbers. Judge the question first: if it is simple, answer in one to three sentences. If it asks why or how, or needs several steps, explain it in detail, in at most 250 words. Use short sentences and simple words. If the text doesn't answer the question, say so first, and then answer it. If you aren't sure, say that. Write formulas between $ signs.
 
 === SCREEN ===
 ${text}${screen.marked ? `\n\n=== THE LEARNER MARKED THIS ===\n${screen.marked}` : ""}`;

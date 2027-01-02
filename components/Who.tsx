@@ -18,14 +18,18 @@ function Ring() {
 /** The letter of the learner in its ring. */
 const Face = ({ of }: { of: string }) => <span className="face" aria-hidden><Ring />{of.trim().charAt(0).toUpperCase()}</span>;
 
-/** The account in the header: “Log in”, or the first letter of the learner’s name. On the main page it is a button with the name, and “Sign up” stands there, too. */
+/** The account in the header: “Log in”, or the first letter of the learner’s name. “Sign up” is on the login page. */
 export function Who() {
   const { user } = useSyncExternalStore(watch, read, readFirst), path = usePathname();
-  const main = path === "/", name = user ? user.name.trim().split(/\s+/)[0] || "Account" : "";
-  if (user) return <Link className={main ? "btn quiet who on main" : "who on"} href="/account" aria-label={`Your account, ${user.name || user.email}`} aria-current={path === "/account" ? "page" : undefined}><Face of={user.name || user.email} />{main && <b>{name}</b>}</Link>;
+  if (user) return <Link className="who on" href="/account" aria-label={`Your account, ${user.name || user.email}`} aria-current={path === "/account" ? "page" : undefined}><Face of={user.name || user.email} /></Link>;
   // The two pages link to each other below the form.
   if (!linked || path === "/login" || path === "/signup") return null;
-  return <><Link className="who out" href="/login">Log in</Link>{main && <Link className="btn quiet join out" href="/signup">Sign up</Link>}</>;
+  return <Link className="who out" href="/login">Log in</Link>;
+}
+/** The same as a link in the footer. */
+export function WhoLink() {
+  const { user } = useSyncExternalStore(watch, read, readFirst);
+  return user ? <Link href="/account">Your account</Link> : linked ? <Link href="/login">Log in</Link> : null;
 }
 /** The same as a row of the contents on phones. */
 export function WhoRow() {

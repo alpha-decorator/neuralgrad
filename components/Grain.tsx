@@ -35,6 +35,64 @@ function make(of: string): P[] {
     const cols = [[28, 75, 122], [50, 100], [28, 75, 122], [75]].map((ys, c) => ys.map((y) => [34 + c * 64, y]));
     for (let c = 0; c < 3; c++) for (const a of cols[c]) for (const b of cols[c + 1]) line(a[0], a[1], b[0], b[1], 0, 38, 0.5);
     cols.forEach((col, c) => col.forEach(([x, y]) => disc(x, y, 9, c === 3 ? 2 : 1, 110)));
+  } else if (of === "reinforcement-learning") { // a robot acts, and a reward comes back
+    for (const [a, b, c, d] of [[28, 50, 92, 50], [28, 104, 92, 104], [28, 50, 28, 104], [92, 50, 92, 104]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 2.6, 1.6);
+    line(60, 50, 60, 36, 1, 50, 1.1); disc(60, 31, 6, 1, 80); disc(46, 71, 6.5, 0, 90); disc(74, 71, 6.5, 0, 90); line(48, 90, 72, 90, 0, 60, 1.2);
+    const star = Array.from({ length: 10 }, (_, k) => { const a = (k * Math.PI) / 5 - Math.PI / 2, d = k % 2 ? 14 : 33; return [203 + d * Math.cos(a), 78 + d * Math.sin(a)]; });
+    star.forEach(([x, y], k) => { const [u, v] = star[(k + 1) % 10]; for (let n = 0; n < 62; n++) { let a = r.u(), b = r.u(); if (a + b > 1) { a = 1 - a; b = 1 - b; } dot(203 + a * (x - 203) + b * (u - 203), 78 + a * (y - 78) + b * (v - 78), 2); } });
+    path([84, 34, 108, 8, 156, 8, 182, 36], 0, 190, 1.1); line(182, 36, 169, 33, 0, 36, 0.8); line(182, 36, 182, 22, 0, 36, 0.8);
+    path([182, 120, 156, 146, 108, 146, 84, 120], 2, 190, 1.1); line(84, 120, 97, 123, 2, 36, 0.8); line(84, 120, 84, 134, 2, 36, 0.8);
+  } else if (of === "llm-leaderboard") { // the three best
+    for (const [x, h, c] of [[46, 62, 1], [104, 98, 2], [162, 42, 1]]) for (let n = 0; n < h * 5.2; n++) dot(x + 50 * r.u(), 138 - h * r.u(), c);
+    disc(71, 58, 10, 0, 130); disc(129, 21, 12, 0, 180); disc(187, 78, 10, 0, 130);
+  } else if (of === "compression-leaderboard") { // the same model, smaller at each rank
+    [[28, 196], [65, 128], [102, 78], [131, 42]].forEach(([y, w], k) => { const c = k === 3 ? 2 : 1; for (let n = 0; n < w * 2.1; n++) dot(44 + w * r.u(), y - 9 + 18 * r.u(), c); disc(26, y, 5, 0, 50); });
+  } else if (of === "papers") { // a page with a folded corner, and one line that is marked
+    for (const [a, b, c, d] of [[74, 10, 158, 10], [158, 10, 186, 38], [186, 38, 186, 140], [74, 140, 186, 140], [74, 10, 74, 140], [158, 10, 158, 38], [158, 38, 186, 38]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.7, 1.4);
+    line(90, 34, 140, 34, 0, 120, 2.6); for (const y of [58, 74, 106, 122]) line(90, y, 170, y, 0, 90, 1.4); line(90, 90, 170, 90, 2, 210, 3);
+  } else if (of === "glossary") { // an open book with its marker
+    for (const m of [-1, 1]) { path([130, 34, 130 + 28 * m, 16, 130 + 62 * m, 16, 130 + 96 * m, 26], 1, 260, 1.4); path([130, 132, 130 + 28 * m, 114, 130 + 62 * m, 114, 130 + 96 * m, 124], 1, 260, 1.4); line(130 + 96 * m, 26, 130 + 96 * m, 124, 1, 150, 1.4); for (const y of [50, 70, 90]) line(130 + 22 * m, y - 4, 130 + 78 * m, y - 5, 0, 70, 1.4); }
+    line(130, 34, 130, 132, 1, 150, 1.4); line(190, 20, 190, 62, 2, 190, 3.6);
+  } else if (of === "computer-vision") { // an eye inside the frame of a detector
+    for (const m of [-1, 1]) path([58, 75, 96, 75 + 56 * m, 164, 75 + 56 * m, 202, 75], 1, 420, 1.3);
+    disc(130, 75, 22, 2, 420); disc(130, 75, 8, 0, 130);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) { line(130 + 98 * x, 75 + 64 * y, 130 + 68 * x, 75 + 64 * y, 0, 75, 1.2); line(130 + 98 * x, 75 + 64 * y, 130 + 98 * x, 75 + 38 * y, 0, 65, 1.2); }
+  } else if (of === "speech") { // a sound wave
+    [10, 24, 46, 30, 66, 104, 130, 88, 116, 60, 78, 38, 52, 22, 10].forEach((h, i) => { const x = 25 + i * 15, c = i === 6 ? 2 : i % 3 ? 1 : 0; line(x, 75 - h / 2, x, 75 + h / 2, c, 24 + h * 1.5, 1.9); });
+  } else if (of === "generative-models") { // noise on the left becomes a flower on the right
+    for (let i = 0; i < 420; i++) dot(12 + 92 * r.u(), 24 + 102 * r.u(), i % 3);
+    line(112, 75, 138, 75, 0, 60, 1); line(138, 75, 130, 68, 0, 25, 0.8); line(138, 75, 130, 82, 0, 25, 0.8);
+    for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3; disc(200 + 28 * Math.cos(a), 75 + 28 * Math.sin(a), 15, 1, 150); } disc(200, 75, 12, 2, 200);
+  } else if (of === "llms") { // a speech bubble with its next word in orange
+    for (const [a, b, c, d] of [[46, 20, 214, 20], [46, 110, 84, 110], [110, 110, 214, 110], [46, 20, 46, 110], [214, 20, 214, 110], [84, 110, 84, 136], [84, 136, 110, 110]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.7, 1.5);
+    for (const [x, y, to] of [[66, 44, 118], [130, 44, 194], [66, 65, 148], [160, 65, 194], [66, 86, 104]]) line(x, y, to, y, 0, (to - x) * 1.5, 2); line(118, 86, 158, 86, 2, 120, 2.6);
+  } else if (of === "fine-tuning") { // three sliders
+    [[32, 92], [75, 176], [118, 124]].forEach(([y, x]) => { line(30, y, x, y, 1, (x - 30) * 1.5, 1.8); line(x, y, 230, y, 0, (230 - x) * 0.9, 1.2); disc(x, y, 13, 2, 230); });
+  } else if (of === "compression") { // the same grid, much smaller
+    for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++) disc(26 + i * 21, 22 + k * 21, 7, (i + k) % 3 ? 1 : 0, 26);
+    line(152, 75, 180, 75, 0, 60, 1); line(180, 75, 172, 68, 0, 25, 0.8); line(180, 75, 172, 82, 0, 25, 0.8);
+    for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) disc(202 + i * 15, 60 + k * 15, 5.5, 2, 48);
+  } else if (of === "prompting") { // a prompt that waits for words
+    for (const [a, b, c, d] of [[34, 18, 226, 18], [34, 132, 226, 132], [34, 18, 34, 132], [226, 18, 226, 132]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.6, 1.5);
+    line(58, 50, 82, 75, 2, 110, 2.2); line(82, 75, 58, 100, 2, 110, 2.2); line(100, 75, 176, 75, 0, 130, 2); line(192, 58, 192, 92, 2, 90, 2.2);
+  } else if (of === "rag") { // a page, and a lens over the line that matters
+    for (const [a, b, c, d] of [[48, 14, 156, 14], [48, 136, 156, 136], [48, 14, 48, 136], [156, 14, 156, 136]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.6, 1.5);
+    for (const y of [38, 58, 98, 118]) line(64, y, 138, y, 0, 80, 1.5); line(64, 78, 138, 78, 2, 150, 2.4);
+    for (let i = 0; i < 460; i++) { const a = r.u() * 6.283; put(168 + 34 * Math.cos(a), 78 + 34 * Math.sin(a), 2, 1.4); } line(193, 103, 222, 132, 2, 170, 2.6);
+  } else if (of === "agents") { // one model in the middle and its tools around it
+    const hub = [130, 75], tools = [[48, 34], [212, 34], [48, 116], [212, 116]];
+    for (const [x, y] of tools) { line(hub[0], hub[1], x, y, 0, 110, 1); for (const [a, b, c, d] of [[-14, -14, 14, -14], [-14, 14, 14, 14], [-14, -14, -14, 14], [14, -14, 14, 14]]) line(x + a, y + b, x + c, y + d, 1, 62, 1.3); }
+    disc(130, 75, 23, 2, 480);
+  } else if (of === "production") { // servers with their lights
+    for (const y of [14, 57, 100]) { for (const [a, b, c, d] of [[54, y, 206, y], [54, y + 34, 206, y + 34], [54, y, 54, y + 34], [206, y, 206, y + 34]]) line(a, b, c, d, 1, Math.hypot(c - a, d - b) * 1.5, 1.4); disc(76, y + 17, 6, 2, 80); line(98, y + 17, 184, y + 17, 0, 100, 1.8); }
+  } else if (of === "llm-evaluation") { // answers, checked one by one
+    [30, 75, 120].forEach((y, i) => { if (i === 1) { line(50, y - 12, 74, y + 12, 2, 110, 2); line(50, y + 12, 74, y - 12, 2, 110, 2); } else { line(46, y, 58, y + 12, 1, 80, 2); line(58, y + 12, 80, y - 13, 1, 130, 2); } line(104, y, [216, 186, 204][i], y, 0, 190, 2.2); });
+  } else if (of === "security") { // a shield with a keyhole
+    line(130, 10, 78, 28, 1, 130, 1.7); line(130, 10, 182, 28, 1, 130, 1.7); for (const m of [-1, 1]) path([130 + 52 * m, 28, 130 + 54 * m, 88, 130 + 34 * m, 122, 130, 142], 1, 330, 1.7);
+    disc(130, 64, 13, 2, 240); line(130, 72, 130, 98, 2, 150, 3.4);
+  } else if (of === "safety") { // scales
+    line(130, 18, 130, 130, 0, 210, 1.7); line(98, 132, 162, 132, 0, 130, 1.8); line(58, 36, 202, 36, 1, 260, 1.7); disc(130, 22, 8, 2, 100);
+    for (const x of [58, 202]) { line(x, 36, x - 30, 92, 0, 80, 0.9); line(x, 36, x + 30, 92, 0, 80, 0.9); path([x - 32, 92, x - 24, 118, x + 24, 118, x + 32, 92], x < 130 ? 1 : 2, 260, 1.8); line(x - 32, 92, x + 32, 92, x < 130 ? 1 : 2, 130, 1.3); }
   } else if (of.endsWith("what-is-ml")) { // a machine that learns: a robot over an open book
     for (const [a, b, c, d] of [[88, 28, 172, 28], [88, 84, 172, 84], [88, 28, 88, 84], [172, 28, 172, 84]]) line(a, b, c, d, 1, 210, 1.7);
     line(130, 26, 130, 13, 1, 50, 1); disc(130, 9, 6, 2, 90); disc(111, 54, 8, 0, 120); disc(149, 54, 8, 0, 120); line(118, 72, 142, 72, 0, 60, 1);
@@ -94,12 +152,12 @@ function make(of: string): P[] {
   return out;
 }
 
-/** Scattered at rest, sharp when its button or link is hovered, focused or open. On touch screens the picture of a row gathers as it reaches the middle. */
+/** Scattered at rest, sharp when its button, link or section is hovered, focused or open. On touch screens the picture of a row or a section gathers as it reaches the middle. */
 export function Grain({ of, on = false }: { of: string; on?: boolean }) {
   const box = useRef<HTMLCanvasElement>(null), want = useRef(on), kick = useRef(() => {});
   useEffect(() => {
-    const el = box.current!, c = el.getContext("2d")!, pts = make(of), host = el.closest("a, button")!;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(hover: none)").matches && host.matches("a, .part");
+    const el = box.current!, c = el.getContext("2d")!, pts = make(of), host = el.closest<HTMLElement>("a, button, .tile")!;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(hover: none)").matches && host.matches("a, .part, .tile");
     let near = false, seen = false, v = LOOSE, id = 0, float = 0, before = 0, size = 0.6, tone = colors(el, "--p0", "--p1", "--p2");
     // It floats for some seconds after it comes into view or is touched, and then rests.
     const air = clock(3500);

@@ -50,7 +50,7 @@ const tidy = (s: string) => s.toLowerCase().replace(/[“”"’‘]/g, "'").rep
 const agrees = (said: string, { answer, ok = [] }: NonNullable<Snippet["guess"]>) => [answer, ...ok].some((a) => tidy(a) === tidy(said) || tidy(a) === `'${tidy(said)}'`);
 
 /** A small Python workspace. A sample is predicted, run and then changed; a task has a problem beside the editor and test cases below it. */
-export function Code({ id, file, code, files = {}, guess, steps: canStep, task, move, onSolved }: Snippet & { onSolved?: () => void }) {
+export function Code({ id, file, code, files = {}, guess, steps: canStep, task, move, onSolved, late }: Snippet & { onSolved?: () => void; /** Load Python only when something runs. */ late?: boolean }) {
   const python = useSyncExternalStore(watch, current, () => "off" as const);
   const job = task ?? move;
   const [text, setText] = useState(code), [tab, setTab] = useState(file), [wrote, setWrote] = useState<Record<string, string>>({});
@@ -84,7 +84,7 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
   useEffect(() => {
     const kept = mine(id); if (kept !== null) { latest.current = kept; setText(kept); }
     const guessed = answered(`guess-${id}`); if (guessed !== null) { setSaid(guessed); setTold(true); }
-    setDone(solved(id)); setCanGrow("showPopover" in HTMLElement.prototype); warm(libraries(code));
+    setDone(solved(id)); setCanGrow("showPopover" in HTMLElement.prototype); if (!late) warm(libraries(code));
     let gone = false;
     const see = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -128,7 +128,7 @@ export function Code({ id, file, code, files = {}, guess, steps: canStep, task, 
   const now = cases[one], got = now && marks?.[now.n];
   // A sample asks for its change only once it has been run.
   const asks = !!task || (!!move && (ran || done));
-  const state = busy ? (waiting ? "Starting Python…" : busy === "check" ? "Testing…" : "Running…") : e ? (e.kind in ended ? "Stopped" : e.kind) : marks ? `${right} of ${marks.length} tests passed` : reply ? "Finished" : python === "ready" ? "Ready" : python === "failed" ? "Offline" : "Python is loading";
+  const state = busy ? (waiting ? "Starting Python…" : busy === "check" ? "Testing…" : "Running…") : e ? (e.kind in ended ? "Stopped" : e.kind) : marks ? `${right} of ${marks.length} tests passed` : reply ? "Finished" : python === "ready" || (late && python !== "failed") ? "Ready" : python === "failed" ? "Offline" : "Python is loading";
   const undo = old !== null && text === code, again = undo || ((tries > 0 || done) && (text !== code || !!reply));
   const helpers = job && <>
     <button className="btn quiet" aria-expanded={help === "hint"} onClick={() => setHelp(help === "hint" ? "" : "hint")}>Hint</button>

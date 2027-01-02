@@ -1,6 +1,7 @@
 /** The tutor: a language model that runs in the learner’s browser, or one that the learner reaches with their own key (lib/keys.ts). This file holds the conversation, so it goes on when the lesson changes. */
 import * as account from "./account"; // GIFT: only used for it.
 import * as gift from "./gift"; // GIFT: free answers for a while. lib/gift.ts says how to remove them.
+import { aboutCourse, outlook } from "./course";
 import * as keys from "./keys";
 import { added, align, keep, pending, remove as removeKey, where, type Saves } from "./key-sync";
 import { discard, forget, home, model, pick, refuse, type No } from "./tutor-model";
@@ -204,8 +205,8 @@ function show() {
   edit(t.id, { thought, a, state: a ? "write" : "think", thinking: a && t.thinking ? t.thinking : performance.now() - t.start });
 }
 
-const rules = (s: Screen | null, text: string, marked: string) => `You are the tutor of NeuralGrad, a course for complete beginners. ${s ? `The learner is reading the lesson "${s.lesson}", topic "${s.topic}". The text of the screen is below.` : "The learner has finished a lesson."}
-Answer the learner's question from this text, with its example and its numbers. Judge the question first: if it is simple, answer in one to three sentences. If it asks why or how, or needs several steps, explain it in detail, in at most 250 words. Use short sentences and simple words. If the text doesn't answer the question, say so first, and then answer it. If you aren't sure, say that. Write formulas between $ signs.${text && `\n\n=== SCREEN ===\n${text}`}${marked && `\n\n=== THE LEARNER MARKED THIS ===\n${marked}`}`;
+const rules = (s: Screen | null, text: string, marked: string, q: string) => `You are the tutor of NeuralGrad, a course for complete beginners. ${s ? `The learner is reading the lesson "${s.lesson}", topic "${s.topic}". The text of the screen is below.` : "The learner has finished a lesson."}
+Answer the learner's question from this text, with its example and its numbers. Judge the question first: if it is simple, answer in one to three sentences. If it asks why or how, or needs several steps, explain it in detail, in at most 250 words. Use short sentences and simple words. If the text doesn't answer the question, say so first, and then answer it. If you aren't sure, say that. Write formulas between $ signs.${aboutCourse(q) ? ` ${outlook.brief}` : ""}${text && `\n\n=== SCREEN ===\n${text}`}${marked && `\n\n=== THE LEARNER MARKED THIS ===\n${marked}`}`;
 /** Beside the question, a small model follows a rule best. Longer rules made the answers worse. */
 const remind = "\n\n(Reply in simple English.)", steps = "\n\n(Reply in simple English. If there is something to calculate, write the formula first, then put the numbers in, step by step.)";
 
@@ -218,9 +219,9 @@ function next() {
 function send() {
   const { id, screen, room, think } = job!, end = think ? remind : steps, spare = ANSWER + (think ? THINK : 0), at = now.turns.findIndex((x) => x.id === id), t = now.turns[at], old = now.turns[at - 1];
   const past = old?.topic === t.topic && old.a ? [{ role: "user", content: old.q.slice(0, 300) }, { role: "assistant", content: old.a.slice(0, 700) }] : [];
-  const fixed = tokens(rules(screen, "", t.marked) + t.q + end + past.map((m) => m.content).join("")) + 40;
+  const fixed = tokens(rules(screen, "", t.marked, t.q) + t.q + end + past.map((m) => m.content).join("")) + 40;
   const text = screen ? choose(screen, `${t.q} ${t.marked}`, Math.min(room, ROOM - spare - fixed)) : "";
-  worker!.postMessage({ type: "ask", id, think, tokens: spare, messages: [{ role: "system", content: rules(screen, text, t.marked) }, ...past, { role: "user", content: t.q + end }] });
+  worker!.postMessage({ type: "ask", id, think, tokens: spare, messages: [{ role: "system", content: rules(screen, text, t.marked, t.q) }, ...past, { role: "user", content: t.q + end }] });
 }
 
 /** No prompt keeps a small model from giving an exercise away, often with wrong numbers. So the hint comes from the lesson. */

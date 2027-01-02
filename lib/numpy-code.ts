@@ -242,3 +242,33 @@ print((order == again).all())
 
 const samples: Record<string, Snippet> = Object.fromEntries(Object.entries(raw).map(([id, { move: { add, swap, ...m }, ...s }]) => [id, { id, ...s, move: { ...m, solution: swap ? s.code.replace(swap[0], () => swap[1]) : `${s.code}\n\n${add}` } }]));
 export const np: Record<string, Snippet> = { ...samples, ...tasks };
+
+/** The program of the home page. Its numbers are those of lib/spiral.ts, which the picture above it uses. */
+np.homeNet = { id: "homeNet", file: "network.py", code: py`
+import numpy as np
+
+rng = np.random.default_rng(1)
+t = np.linspace(0.6, 7, 70)
+arm = np.c_[t * np.cos(t), t * np.sin(t)] / 7
+X = np.r_[arm, -arm] + rng.normal(0, 0.04, (140, 2))  # two spirals
+y = np.repeat([0, 1], 70)                             # 0 is blue, 1 is orange
+
+W, b = rng.normal(0, 1.5, (2, 16)), np.zeros(16)      # the 16 hidden neurons
+v, c = rng.normal(0, 1, 16), 0.0                      # the output neuron
+rate = 2.0
+
+for step in range(1, 1501):
+    # Forward: from a point to the chance of orange
+    H = np.tanh(X @ W + b)
+    p = 1 / (1 + np.exp(-(H @ v + c)))
+
+    # Backward: the chain rule, from the error to every weight
+    error = (p - y) / len(y)
+    back = np.outer(error, v) * (1 - H ** 2)
+    v, c = v - rate * H.T @ error, c - rate * error.sum()
+    W, b = W - rate * X.T @ back, b - rate * back.sum(axis=0)
+
+    if step in (1, 100, 500, 1500):
+        loss = -np.log(np.where(y == 1, p, 1 - p)).mean()
+        print(f"step {step:4}  loss {loss:.3f}  right {np.mean((p > 0.5) == y):.0%}")
+` };

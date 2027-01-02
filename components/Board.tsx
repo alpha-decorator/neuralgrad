@@ -166,7 +166,7 @@ export function Board({ user, tasks, out }: { user: User; tasks: Record<string, 
         <div>
           <h1>Hello, {user.name || user.email}</h1>
           <p className="entry-lead">{seen.topics || seen.tasks ? <>You have finished <b>{count(seen.topics, "topic")}</b> and solved <b>{count(seen.tasks, "exercise")}</b>.</> : "Your progress will stand here after the first topic."}{next && part && <> You stopped at <b>{next.name}</b>, in {part.name}.</>}</p>
-          <Link className="btn big" href={next?.href ?? (seen.topics ? "/#curriculum" : lessons[0].href)}>{next ? "Go on" : seen.topics ? "Choose a lesson" : "Start the first lesson"}<Arrow /></Link>
+          <Link className="btn big" href={next?.href ?? (seen.topics ? "/curriculum" : lessons[0].href)}>{next ? "Go on" : seen.topics ? "Choose a lesson" : "Start the first lesson"}<Arrow /></Link>
         </div>
         <div className="entry-side"><Fit at={Math.max(0.06, Math.min(1, seen.topics / total))} word={firstName(user.name) || "Hello"} /></div>
       </header>

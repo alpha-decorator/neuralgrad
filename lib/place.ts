@@ -41,6 +41,8 @@ export const place = (paths: string[]): number | null => {
   while (n < paths.length - 1 && known(paths[n])) n++;
   return n;
 };
+/** Whether anything was opened or finished in this browser yet. */
+export const begun = () => { const s = read(); return Object.keys(s.spots).length + Object.keys(s.done).length > 0; };
 /** The lesson that was open most recently, if any. */
 export const latest = () => { const s = Object.entries(read().spots).filter(([, p]) => p.step !== "finish").sort((a, b) => b[1].at - a[1].at)[0]; return s ? s[0] : null; };
 

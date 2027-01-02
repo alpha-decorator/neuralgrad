@@ -60,27 +60,59 @@ We study each topic properly ourselves before building its lesson.
 
 ## Curriculum
 
-Four sections:
+Six groups with 18 sections. Two are live, Deep Learning is next, and the others are coming soon.
+
+**Start Here**
 
 1. Basics of AI and ML (built): what ML is, regression, classification. No code, no formulas.
-2. Pre-ML foundations: two separate tracks. The Move on level of the code track is written (`/python/*`, `/numpy/*`, `/pandas/*` and `/matplotlib/*`, each with a practice set), and so are Basic math and both levels of Linear algebra, of Calculus, of Descriptive statistics, of Probability, of Inferential statistics and of Graphs; the rest is an outline.
+2. Pre-ML Foundations: two separate tracks. The Move on level of the code track is written (`/python/*`, `/numpy/*`, `/pandas/*` and `/matplotlib/*`, each with a practice set), and so are Basic math and both levels of Linear algebra, of Calculus, of Descriptive statistics, of Probability, of Inferential statistics and of Graphs; the rest is an outline.
    - **Math**: basic math (skippable), linear algebra, calculus and optimization, descriptive statistics, probability, inferential statistics, graphs. Each part except basic math has two levels: *Move on* holds what later lessons need, and *Deep dive* what is very mathematical or rarely used in ML. The split goes by need, not by difficulty, and nothing in *Move on* depends on *Deep dive*. Sections 3 and 4 will use the same two levels.
    - **Code**: Python, NumPy, Pandas and Matplotlib, each in three levels. *Move on* is just enough to continue, *Deep dive* is junior developer level, and *Expert* comes later. The *Move on* level of all four is written, and so are the *Deep dive* of Python (nine lessons and a practice set, from unpacking to a small PyTorch), of NumPy (six and a practice set, around a film of forty noisy pictures), of Pandas (six and a practice set, around a report and a bank that disagree) and of Matplotlib (five and a practice set, around a misleading chart in the newspaper). When Section 3 is written, its lessons on judging a model should link to the optional Matplotlib lesson “Advanced charts”.
    - Every lesson ends with easy exercises. Moderate and hard exercises also sit inside the lessons. Every level, in math and in code, ends with a practice set: moderate, hard and really hard. Basic math is written completely: eight lessons (`/math/*`) and its practice set. Linear algebra has seven lessons and a practice set in *Move on*, and three lessons and a practice set in *Deep dive* (`/linear-algebra/*`). Calculus has five lessons and a practice set in *Move on*, and two lessons and a practice set in *Deep dive* (`/calculus/*`); its optimizers beyond gradient descent are taught in Section 4. Descriptive statistics has six lessons and a practice set in *Move on*, and one lesson and a practice set in *Deep dive* (`/statistics/*`). Probability has eight lessons and a practice set in *Move on*, and three lessons and a practice set in *Deep dive* (`/probability/*`). Inferential statistics has five lessons and a practice set in *Move on*, and one lesson and a practice set in *Deep dive* (`/inference/*`). Graphs has three lessons and a practice set in *Move on*, and three lessons and a practice set in *Deep dive* (`/graphs/*`). With it, the Math track is written completely.
    - A wrong answer is a chance to teach: the exercise finds out which mistake was made and explains that one.
-3. ML algorithms and workflows: content to be added
-4. Deep learning: content to be added
 
-The outline of Pre-ML lives in `lib/foundations.ts`. The sections, pages and topics live in `lib/course.ts`, which also draws the curriculum on the home page and the contents list of each page. A topic leaves out code or math when it adds nothing.
+**Core Machine Learning**
+
+3. Machine Learning: Supervised and unsupervised learning, messy data, evaluation, recommendations, time series
+4. Deep Learning (next): From a single neuron to the Transformer, with theory, code and build-it-yourself labs
+5. Reinforcement Learning: Rewards, Q-learning, policy gradients, PPO
+
+**Vision, Voice and Image Generation**
+
+6. Computer Vision: Detection, segmentation, vision transformers
+7. Speech and Voice AI: Audio basics, speech recognition, text to speech, voice assistants
+8. Generative Models: Autoencoders, VAEs, GANs, diffusion
+
+**Language Models**
+
+9. Large Language Models: Tokenization, embeddings, how LLMs work, how they are trained, multimodal models
+10. Fine-Tuning LLMs: Preparing data, LoRA and QLoRA, preference tuning
+11. Model Compression and Quantization: Quantization, pruning, distillation, fast inference, on-device models
+
+**Build with AI**
+
+12. Prompt Engineering and LLM APIs: Prompt design, structured output, tool calling, streaming
+13. RAG: Chunking, embeddings, vector search, reranking
+14. AI Agents and Context Engineering: Tools, MCP, memory, and choosing what the model sees
+15. AI in Production: System design, deployment, monitoring, cost
+
+**Test and Trust**
+
+16. LLM Evaluation: Benchmarks, LLM as a judge, testing RAG and agents
+17. AI Security: Prompt injection, jailbreaks, data leaks, defences
+18. AI Safety, Ethics and Policy: Bias, privacy, explaining models, AI laws
+
+Two areas stand beside the sections, without numbers: **Practice** (Projects, Interview Prep) and **Explore** (LLM Leaderboard, Compression Leaderboard, Papers Explained, Glossary).
+
+Groups, sections, order, descriptions and statuses are in `curriculum` and `areas` in `lib/course.ts`. To open a section, give it lessons and change its `status` to `"live"`. To open a page of Practice or Explore, set its `href`, too. All of them are on `/curriculum`. The home page only presents the project; its film and its plans are in `lib/home.ts`. Practice is hidden until one of its pages is open.
+
+The outline of Pre-ML lives in `lib/foundations.ts`. The sections, pages and topics live in `lib/course.ts`, which also draws `/curriculum` and the contents list of each page. A topic leaves out code or math when it adds nothing.
 
 Parked for Section 3: `/linear-regression` (theory part), `/start/find-groups` (clustering) and `/start/a-whole-project` (workflow). They work, but nothing links to them.
 
 ### Later: separate tracks
 
 - NLP
-- Computer vision
-- Agents and agentic workflows
-- Deployment
 
 ## UI principles
 
@@ -127,5 +159,4 @@ Later, use AI to judge each learner's level from how they are doing, and give di
 ## Open questions
 
 - How are the hardest exercises graded?
-- Where do LLMs go: inside Deep learning, or a section of their own?
 - Where does code run for larger deep learning models?

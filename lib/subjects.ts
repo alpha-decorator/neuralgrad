@@ -1,18 +1,21 @@
-import { basics, sections, type Lesson } from "./course.ts";
+import { curriculum, opens, type Lesson } from "./course.ts";
 
 export type Subject = { name: string; lessons: Lesson[]; /** The lessons of Deep dive, where they are written. */ deep: Lesson[] };
 
-/** Every subject with written lessons, read from the outline, so that a new one appears here by itself. */
-export const groups: { name: string; subjects: Subject[] }[] = [
-  { name: "Start", subjects: [{ name: sections[0].name, lessons: basics, deep: [] }] },
-  ...sections.flatMap((s) => s.tracks ?? []).map((t) => ({
-    name: t.name,
-    subjects: t.parts.map((p) => {
-      const [first, second] = [p.lessons ?? p.levels?.[0]?.lessons ?? [], p.levels?.[1]?.lessons ?? []].map((us) => us.flatMap((u) => u.lesson ?? []));
-      return { name: p.name, lessons: first, deep: second };
-    }).filter((p) => p.lessons.length),
-  })),
-];
+/** Every subject with written lessons, read from the open sections, so that a new one appears here by itself. A section without tracks is a subject of its own. */
+export const groups: { name: string; subjects: Subject[] }[] = curriculum.flatMap((g) => {
+  const open = g.sections.filter(opens);
+  return [
+    { name: g.name, subjects: open.filter((s) => s.lessons.length).map((s): Subject => ({ name: s.name, lessons: s.lessons, deep: [] })) },
+    ...open.flatMap((s) => s.tracks ?? []).map((t) => ({
+      name: t.name,
+      subjects: t.parts.map((p): Subject => {
+        const [first, second] = [p.lessons ?? p.levels?.[0]?.lessons ?? [], p.levels?.[1]?.lessons ?? []].map((us) => us.flatMap((u) => u.lesson ?? []));
+        return { name: p.name, lessons: first, deep: second };
+      }).filter((p) => p.lessons.length),
+    })),
+  ].filter((x) => x.subjects.length);
+});
 const all = groups.flatMap((g) => g.subjects);
 export const has = (s: Subject, path: string) => [...s.lessons, ...s.deep].some((l) => l.href === path);
 /** The name of a subject for the header, where “and optimization” has no room. */

@@ -26,8 +26,8 @@ How NeuralGrad tells its lessons, and what the owner of the project asked for, s
 
 1. Rules for every section
 2. Section 1: Basics of AI and ML
-3. Section 2: Pre-ML foundations, Math track
-4. Section 2: Pre-ML foundations, Code track
+3. Section 2: Pre-ML Foundations, Math track
+4. Section 2: Pre-ML Foundations, Code track
 5. Sections 3 and 4: what is known so far
 6. How to write the brief of a new section
 7. How we work on a new part
@@ -164,7 +164,7 @@ Situation → idea → the learner tries it → what it showed → the proper na
 
 ---
 
-## 3. Section 2: Pre-ML foundations, Math track
+## 3. Section 2: Pre-ML Foundations, Math track
 
 **Purpose.** All the math that later lessons need, for a person whose last math class was long ago or went badly.
 
@@ -228,7 +228,7 @@ None: every subject of the Math track is written. All of 3.1 applies to changes.
 
 ---
 
-## 4. Section 2: Pre-ML foundations, Code track
+## 4. Section 2: Pre-ML Foundations, Code track
 
 **Purpose.** To write real programs with the four tools of every ML project.
 
@@ -293,7 +293,7 @@ None: every subject of the Math track is written. All of 3.1 applies to changes.
 
 These sections have **no brief yet**. Don’t assume that the Pre-ML brief fits. The owner said on 28 December 2026 that the requests may change here. Part 1 stays the starting point.
 
-### 5.1 Section 3: ML algorithms and workflows
+### 5.1 Section 3: Machine Learning
 
 Known:
 
@@ -305,7 +305,7 @@ Known:
 - Link to the optional Matplotlib lesson “Advanced charts” when a model is judged.
 - Three finished pages are parked for it: `/linear-regression`, `/start/find-groups` and `/start/a-whole-project`.
 
-### 5.2 Section 4: Deep learning
+### 5.2 Section 4: Deep Learning
 
 Mentioned by the owner as **possible** directions, not decided:
 

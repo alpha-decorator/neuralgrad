@@ -1,11 +1,9 @@
 "use client";
-import { Arrow } from "./Arrow";
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { basics } from "@/lib/course";
-import { latest } from "@/lib/place";
 import { clock, lite, sharp, slow } from "@/lib/power";
 import { colors } from "@/lib/theme";
+import { Start } from "./Start";
 
 type Dot = { x: number; y: number; k: number; born: number };
 const names = ["Blue", "Orange", "Green"], tint = ["var(--t0)", "var(--t1)", "var(--t2)"];
@@ -27,18 +25,13 @@ function votes(dots: { x: number; y: number; k: number; s: number }[], x: number
 }
 
 /** The cover is a small learning machine. The large marks are examples. Every grain takes the color the machine would guess there. */
-export function Paint({ start }: { start: string }) {
+export function Paint() {
   const box = useRef<HTMLElement>(null), view = useRef<HTMLCanvasElement>(null);
   const dots = useRef<Dot[]>(seed()), wake = useRef(() => {});
   const [k, setK] = useState(0);
   const [n, setN] = useState(0);
   const [probe, setProbe] = useState<{ x: number; y: number; k: number; p: number } | null>(null);
-  const [go, setGo] = useState({ href: start, name: "Start learning" });
 
-  useEffect(() => {
-    const l = basics.find((b) => b.href === latest());
-    if (l) setGo({ href: l.href, name: `Continue: ${l.short}` });
-  }, []);
   useEffect(() => {
     const el = box.current!, sheet = view.current!, c = sheet.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const kind = new Uint8Array(W * H), sure = new Float32Array(W * H);
@@ -101,18 +94,18 @@ export function Paint({ start }: { start: string }) {
     setProbe({ x, y, k: m, p: sum > 0.004 ? v[m] / sum : 0 });
   };
   const spot = (e: MouseEvent) => { const q = box.current!.getBoundingClientRect(); return [(e.clientX - q.left) / q.width, (e.clientY - q.top) / q.height] as const; };
-  const add = (x: number, y: number, of = k) => { dots.current = [...dots.current, { x, y, k: of, born: performance.now() }].slice(-MOST); setN(n + 1); wake.current(); };
+  const add = (x: number, y: number, of = k) => { dots.current = [...dots.current, { x, y, k: of, born: performance.now() }].slice(-MOST); setN((v) => v + 1); wake.current(); };
   const tools = (e: MouseEvent) => !!(e.target as Element).closest("a, button, .palette");
   const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; if (tools(e)) setProbe(null); else ask(...spot(e)); };
-  const say = n === 0 ? "Then tap anywhere on the page. Your mark teaches the machine." : n < 4 ? "The tiny dots are its guesses. Add a few more." : n < 9 ? "See the colors spread? It is learning from you." : "You just trained a classifier.";
+  const say = n === 0 ? "Then tap anywhere. Each mark teaches the machine." : n < 4 ? "The tiny dots are its guesses. Add a few more." : n < 9 ? "See the colors spread? It is learning from you." : "You just trained a classifier.";
   return (
     <section className="scene paint" ref={box} onClick={(e) => { if (tools(e)) return; add(...spot(e)); if (probe) ask(...spot(e)); }} onPointerMove={move} onPointerLeave={() => setProbe(null)}>
       <canvas ref={view} aria-hidden />
       {probe && probe.p > 0 && <span className="probe" style={{ left: `${probe.x * 100}%`, top: `${probe.y * 100}%`, transform: `translate(${probe.x > 0.8 ? "calc(-100% - 16px)" : "16px"}, ${probe.y < 0.2 ? "18px" : "-44px"})` }}><i style={{ background: tint[probe.k] }} />{names[probe.k]}, {Math.round(probe.p * 100)}% sure</span>}
       <div className="wrap">
-        <h1>Learn AI by <br />playing with it</h1>
-        <p className="lead">From zero. No experience needed.</p>
-        <div className="row center"><Link className="btn big" href={go.href}>{go.name}<Arrow /></Link><a className="btn quiet big" href="#curriculum">Curriculum</a></div>
+        <h1>See how AI <br />really works.</h1>
+        <p className="lead">NeuralGrad turns AI into lessons you can touch. See the idea, run the code, and work out the math.</p>
+        <div className="row center"><Start className="btn big" arrow /><Link className="btn quiet big" href="/curriculum">See the curriculum</Link></div>
       </div>
       <div className="palette">
         <strong>Pick a color</strong>

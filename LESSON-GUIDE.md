@@ -8,7 +8,7 @@ Best models to copy from: `app/matplotlib/basic/page.tsx` (code lesson), `app/ma
 
 | Part | What it is | Example |
 |---|---|---|
-| Section | A large step of the course | Section 1 Basics, Section 2 Pre-ML foundations, Section 3 machine learning |
+| Section | A large step of the course | Section 1 Basics, Section 2 Pre-ML Foundations, Section 3 Machine Learning |
 | Track | Only in Section 2: Math and Code are kept apart | Code |
 | Module | One subject, with its own story | Matplotlib |
 | Level | Code: Move on, Deep dive, Expert. Math: Move on, Deep dive | Move on |

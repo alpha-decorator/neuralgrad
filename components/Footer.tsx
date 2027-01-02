@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { basics } from "@/lib/course";
+import { Logo } from "./Logo";
+import { WhoLink } from "./Who";
 
 export function Footer() {
   return (
     <footer className="scene footer">
       <div className="wrap">
-        <nav aria-label="Lessons">{basics.map((l) => <Link key={l.href} href={l.href}>{l.name}</Link>)}<a href="/#curriculum">Curriculum</a></nav>
+        <Link className="footer-mark" href="/"><Logo /></Link>
+        <nav aria-label="Site"><Link href="/curriculum">Curriculum</Link><Link href="/#vision">Vision</Link><WhoLink /></nav>
         <p>Lesson data is simulated. © 2026 NeuralGrad</p>
       </div>
     </footer>

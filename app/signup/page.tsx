@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Create an account" };
 export default function Page() {
   return (
     <>
-      <Nav links={[{ href: "/#curriculum", name: "Curriculum" }]} />
+      <Nav links={[{ href: "/curriculum", name: "Curriculum" }]} />
       <main id="top" className="scene airy entry">
         <div className="air" aria-hidden><Dust /></div>
         <Entry kind="signup" />

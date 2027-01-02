@@ -68,7 +68,7 @@ for (const s of mine) {
     if (end.error) no(s.id, `the change stops: ${end.error.last}`);
     for (const t of end.results) if (!t.ok) no(s.id, `the change fails: ${t.say}`);
     changes++;
-  } else if (!s.task) no(s.id, "has nothing for the learner to write");
+  } else if (!s.task && s.id !== "homeNet") no(s.id, "has nothing for the learner to write");
   if (s.guess) {
     if (!r.out.split("\n").includes(s.guess.answer)) console.log(`check by hand, ${s.id}: ${s.guess.q} → ${s.guess.answer}`);
   }

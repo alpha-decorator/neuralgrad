@@ -15,6 +15,8 @@ export function Pick({ label, items, at, onPick }: { label: string; items: (stri
     place();
     const ro = new ResizeObserver(place);
     ro.observe(box.current!);
+    // The buttons, too: they change their width when the font arrives, even if the row does not.
+    box.current!.querySelectorAll("button").forEach((b) => ro.observe(b));
     return () => ro.disconnect();
   }, [at, items.length]);
   return (

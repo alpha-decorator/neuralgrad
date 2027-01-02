@@ -14,8 +14,9 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--inter" });
 
 export const metadata: Metadata = {
-  title: { default: "NeuralGrad | Learn AI by playing with it", template: "%s | NeuralGrad" },
-  description: "Learn AI from zero through interactive lessons: see it, code it, work out the math.",
+  metadataBase: new URL("https://neuralgrad.com"),
+  title: { default: "NeuralGrad | See how AI really works", template: "%s | NeuralGrad" },
+  description: "NeuralGrad turns AI into lessons you can touch. See the idea, run the code, and work out the math.",
   // Quiet launch: remove this line when the site goes public.
   robots: { index: false, follow: false },
 };

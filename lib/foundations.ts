@@ -1,16 +1,16 @@
 /** The outline of Section 2. Math and Code are separate tracks. */
-import { algebra, algebraDeep } from "./algebra";
-import { calculus, calculusDeep } from "./calculus";
+import { algebra, algebraDeep } from "./algebra.ts";
+import { calculus, calculusDeep } from "./calculus.ts";
 import type { Lesson } from "./course";
-import { math as mathLessons } from "./math";
-import { matplotlib, matplotlibDeep } from "./matplotlib";
-import { numpy, numpyDeep } from "./numpy";
-import { pandas, pandasDeep } from "./pandas";
-import { python, pythonDeep } from "./python";
-import { statistics, statisticsDeep } from "./statistics";
-import { probability, probabilityDeep } from "./probability";
-import { inference, inferenceDeep } from "./inference";
-import { graphs, graphsDeep } from "./graphs";
+import { math as mathLessons } from "./math.ts";
+import { matplotlib, matplotlibDeep } from "./matplotlib.ts";
+import { numpy, numpyDeep } from "./numpy.ts";
+import { pandas, pandasDeep } from "./pandas.ts";
+import { python, pythonDeep } from "./python.ts";
+import { statistics, statisticsDeep } from "./statistics.ts";
+import { probability, probabilityDeep } from "./probability.ts";
+import { inference, inferenceDeep } from "./inference.ts";
+import { graphs, graphsDeep } from "./graphs.ts";
 
 /** `lesson` is set once it is written. */
 export type Unit = { name: string; topics: string[]; lesson?: Lesson };
